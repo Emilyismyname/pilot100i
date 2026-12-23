@@ -5,7 +5,7 @@
 | What | Status on 2026-12-22 |
 |---|---|
 | Swift core and its tests | Compiled, 20 of 20 tests pass on GitHub's macOS runner (run 51211699055, commit ebfe7a2) |
-| SwiftUI app | Compiles for the iOS Simulator in the same run. **Never launched**: no screen has been seen or used |
+| SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit a567e1a) and its pictures were reviewed: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, the destination airport, larger text sizes, VoiceOver |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
 | Cruise table transcription | Matches a second reading from the PDF's text: RPM, TAS, fuel flow, temperatures (`Tools/check_cruise_tables.py`) |
 | Independent check of any dataset by an instructor | **Not done** |

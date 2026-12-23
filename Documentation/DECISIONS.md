@@ -12,6 +12,7 @@
 | 8 | POH and page images stay out of the repository | Copyright |
 | 9 | A CG that meets the limit only after rounding to 0.1 in shows as a caution, not exceeded | Owner's decision, 2026-12-22. The POH accepts it in Fig. 6-9 |
 | 10 | An instructor verifies each dataset against the POH | Owner's decision, 2026-12-22 |
+| 11 | A pass against unverified POH limits shows neutral, not green | The brief reserves neutral for unverified status |
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

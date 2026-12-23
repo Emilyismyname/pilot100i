@@ -1,16 +1,16 @@
 # Roadmap
 
-States: **done** (compiled and tested), **untested** (compiles, never launched), **planned**.
+States: **done** (compiled and tested), **simulator** (used in an automated walkthrough, never on a real iPhone), **planned**.
 
 ## Phase 1, discovery and foundation
 - [x] Environment, POH review, data inventory, architecture, documentation, test strategy
 
 ## Phase 2, interface and infrastructure
-- Untested: navigation, input component, dashboard, aircraft profiles, shared flight, calculation details, settings
+- Simulator: navigation, input component, dashboard, aircraft profiles, shared flight, calculation details, settings
 - Done: saving and loading of state (in the core)
 - Planned: units, input increments, dashboard order, recent airports and calculations
 - [x] First CI run on a Mac
-- [ ] Launch the app and check every screen
+- [x] Launch the app and look at its screens
 
 ## Phase 3, core calculations
 - Done: atmosphere, wind, strict interpolation, input validation, weight and balance
