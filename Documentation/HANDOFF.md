@@ -5,10 +5,10 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 ## Where things stand
 - Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
 - Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent, fuel planning.
-- Fuel planning is on `feature/fuel-planning` and not in `main` until the owner says yes. Core tests pass at d06ac72. The walkthrough there showed every fuel number right but failed one check, the landing weight on the weight and balance screen (the dashboard had it right). 54e7003 moves that check and shortens a cut-off label. Look at its walkthrough result and picture `16i-weight-from-plan` first.
-- Not built: METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 67% of the listed features existed before fuel planning.
+- Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
+- Not built: METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 77% of the listed features exist with fuel planning.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 4f09654, 29 pictures) and the climb, descent, cruise and dashboard pictures were looked at.
+- The last walkthrough passed (commit 54e7003, 35 pictures) and the fuel, weight and dashboard pictures were looked at.
 
 ## Next steps
 1. The small open items in `ROADMAP.md`: runway left over and percentage used, climb gradient, custom margin, chosen runway on the dashboard. Then METAR.
