@@ -7,7 +7,7 @@
 - Climb gradient, averaged over the climb in still air.
 - Save flights and open them again. Start a new flight with your own margin and reserve.
 - Settings: °F and hPa for entries, larger slider steps, dashboard order.
-- App icon. A tailwind is marked on the dashboard too. The keyboard closes when an airport is fetched, and number fields grow with the text size.
+- App icon: a compass ring with a heading arrow. A tailwind is marked on the dashboard too. The keyboard closes when an airport is fetched, and number fields grow with the text size.
 - Fuel planning: fuel needed, fuel on landing and above your reserve, trip time, groundspeed, endurance and range. New flights start with a 45 minute reserve. The planned burn fills in weight and balance unless you type your own. Fuel is on the dashboard.
 - Climb and descent: time, fuel and distance between the airport and cruise altitude, and rate of climb, from POH Figs. 5-15, 5-17 and 5-37. Also on the dashboard.
 - Notes that are the same on every flight have a "Got it" button. They return when the aircraft data changes or preferences are reset. Warnings about the current flight have no button.
