@@ -1,0 +1,7 @@
+# The POH is Piper's copyright. Keep it out of the repository.
+*.pdf
+.build/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+__pycache__/

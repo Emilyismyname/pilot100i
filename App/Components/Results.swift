@@ -1,0 +1,115 @@
+import PerformanceCore
+import SwiftUI
+
+enum Status {
+    case good, caution, exceeded, neutral
+
+    var color: Color {
+        switch self {
+        case .good: .green
+        case .caution: .orange
+        case .exceeded: .red
+        case .neutral: .primary
+        }
+    }
+
+    /// Shown with the color so the meaning never depends on color alone.
+    var icon: String? {
+        switch self {
+        case .good: "checkmark.circle"
+        case .caution: "exclamationmark.triangle"
+        case .exceeded: "xmark.octagon"
+        case .neutral: nil
+        }
+    }
+}
+
+struct ResultRow: View {
+    let label: String
+    let value: String
+    var note: String?
+    var status = Status.neutral
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label)
+                Spacer()
+                if let icon = status.icon { Image(systemName: icon).foregroundStyle(status.color) }
+                Text(value).font(.title2.monospacedDigit().bold())
+            }
+            if let note { Text(note).font(.footnote).foregroundStyle(status == .neutral ? .secondary : status.color) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Shows the result, or the reason there is none.
+struct Outcome<Value, Content: View>: View {
+    let result: Result<Value, any Error>
+    @ViewBuilder let content: (Value) -> Content
+
+    init(_ compute: @autoclosure () throws -> Value, @ViewBuilder content: @escaping (Value) -> Content) {
+        result = Result { try compute() }
+        self.content = content
+    }
+
+    var body: some View {
+        switch result {
+        case let .success(value): content(value)
+        case let .failure(error):
+            Label(error.localizedDescription, systemImage: "minus.circle").foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct DetailsLink: View {
+    let trace: CalculationTrace
+    let dataset: AircraftDataset
+
+    var body: some View {
+        ForEach(trace.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.footnote) }
+        if dataset.verification != .independentlyVerified {
+            Label("POH data not independently verified. Check against your POH.", systemImage: "exclamationmark.triangle").font(.footnote)
+        }
+        NavigationLink("Calculation details") { TraceView(trace: trace, dataset: dataset) }
+    }
+}
+
+struct TraceView: View {
+    let trace: CalculationTrace
+    let dataset: AircraftDataset
+
+    var body: some View {
+        List {
+            Section("Source") {
+                LabeledContent("Kind of result", value: trace.category.rawValue)
+                LabeledContent("Document", value: dataset.document)
+                LabeledContent("Revision", value: dataset.revision)
+                if let source = trace.source {
+                    LabeledContent("Figure or paragraph", value: source.item)
+                    LabeledContent("Page", value: "\(source.page) (PDF page \(source.pdfPage))")
+                }
+                LabeledContent("Dataset status", value: dataset.verification == .independentlyVerified ? "Independently verified" : "Not independently verified")
+            }
+            lines("Inputs", trace.inputs)
+            lines("Steps", trace.steps)
+            texts("Assumptions", trace.assumptions)
+            texts("Warnings", trace.warnings)
+        }
+        .navigationTitle("Calculation details")
+    }
+
+    @ViewBuilder private func lines(_ title: String, _ lines: [CalculationTrace.Line]) -> some View {
+        if !lines.isEmpty { Section(title) { ForEach(lines, id: \.self) { LabeledContent($0.label, value: $0.value) } } }
+    }
+
+    @ViewBuilder private func texts(_ title: String, _ texts: [String]) -> some View {
+        if !texts.isEmpty { Section(title) { ForEach(texts, id: \.self) { Text($0) } } }
+    }
+}
+
+extension Double {
+    /// Rounded for display only. Calculations keep full precision.
+    func shown(_ decimals: Int = 0) -> String { formatted(.number.precision(.fractionLength(decimals))) }
+}

@@ -1,0 +1,68 @@
+import SwiftUI
+
+/// A number entered by typing or by slider, always in step. Nil means not entered.
+/// Typed values outside the slider's range are kept and flagged, never clamped.
+struct NumericInput: View {
+    let label: String
+    let unit: String
+    @Binding var value: Double?
+    let range: ClosedRange<Double>
+    var step = 1.0
+    var decimals = 0
+
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                Spacer()
+                TextField("Not set", text: $text)
+                    .keyboardType(range.lowerBound < 0 ? .numbersAndPunctuation : .decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(.title3.monospacedDigit().weight(.semibold))
+                    .frame(maxWidth: 110, minHeight: 44)
+                    .focused($editing)
+                    .accessibilityLabel("\(label), \(unit)")
+                Text(unit).foregroundStyle(.secondary)
+            }
+            Slider(value: sliderValue, in: range, step: step)
+                .accessibilityLabel(label)
+                .accessibilityValue(value.map { "\(formatted($0)) \(unit)" } ?? "Not set")
+            if let message { Text(message).font(.footnote).foregroundStyle(.red) }
+        }
+        .onAppear { text = value.map(formatted) ?? "" }
+        .onChange(of: value) { if !editing { text = value.map(formatted) ?? "" } }
+        .onChange(of: text) { if editing { value = parsed } }
+        .onChange(of: editing) { if !editing, parsed != nil { text = value.map(formatted) ?? "" } }
+        .toolbar {
+            if editing {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { editing = false }
+                }
+            }
+        }
+    }
+
+    private var sliderValue: Binding<Double> {
+        Binding(
+            get: { min(max(value ?? range.lowerBound, range.lowerBound), range.upperBound) },
+            set: { editing = false; value = $0 })
+    }
+
+    private var parsed: Double? { try? Double(text, format: .number) }
+
+    private var message: String? {
+        if !text.isEmpty && parsed == nil { return "Enter a number." }
+        if let value, !range.contains(value) {
+            return "Outside the usual range, \(formatted(range.lowerBound)) to \(formatted(range.upperBound)) \(unit)."
+        }
+        return nil
+    }
+
+    private func formatted(_ number: Double) -> String {
+        number.formatted(.number.grouping(.never).precision(.fractionLength(0...decimals)))
+    }
+}

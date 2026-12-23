@@ -1,0 +1,66 @@
+import XCTest
+@testable import PerformanceCore
+
+final class StateTests: XCTestCase {
+    private var folder: URL!
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: folder) }
+
+    func testStateSurvivesRelaunch() throws {
+        let store = StateStore(url: folder.appendingPathComponent("state.json"))
+        XCTAssertEqual(try store.load().state, AppState())
+        var state = AppState(), profile = AircraftProfile()
+        profile.tailNumber = "N100PA"
+        profile.emptyWeightLb = 1_600.5
+        profile.recordDate = Date(timeIntervalSince1970: 1_700_000_000.123)
+        state.save(profile)
+        state.session.departure.oatC = -3.5
+        try store.save(state)
+        let loaded = try store.load()
+        XCTAssertEqual(loaded.state, state)
+        XCTAssertNil(loaded.problem)
+    }
+
+    func testUnreadableFileIsKept() throws {
+        let store = StateStore(url: folder.appendingPathComponent("state.json"))
+        try store.save(AppState())
+        try Data("not json".utf8).write(to: store.url)
+        let loaded = try store.load()
+        XCTAssertEqual(loaded.state, AppState())
+        XCTAssertNotNil(loaded.problem)
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        XCTAssertEqual(files.count, 1)
+        XCTAssertEqual(try Data(contentsOf: files[0]), Data("not json".utf8))
+    }
+
+    func testProfileSelection() {
+        var state = AppState(), first = AircraftProfile(), second = AircraftProfile()
+        first.tailNumber = "N1"
+        second.tailNumber = "N2"
+        state.save(first)
+        state.save(second)
+        XCTAssertEqual(state.selectedProfile, first)
+        state.deleteProfile(first.id)
+        XCTAssertNil(state.selectedProfile, "must not jump to another aircraft on its own")
+        first.tailNumber = "N3"
+        XCTAssertNotEqual(first.duplicated().id, first.id)
+    }
+
+    func testMissingEntriesAreNeverTreatedAsZero() {
+        XCTAssertThrowsError(try AirportConditions().pressureAltitudeFt())
+        XCTAssertThrowsError(try AirportConditions().windComponents())
+        XCTAssertThrowsError(try FlightSession().loading())
+    }
+
+    func testDatasetIsTraceableAndNotYetVerified() throws {
+        let dataset = try AircraftDataset.bundled()
+        XCTAssertEqual(dataset.document, "VB-2960")
+        XCTAssertEqual(dataset.verification, .unverified)
+        XCTAssertEqual(dataset.cruise.map(\.percentPower), [55, 65, 75])
+        XCTAssertThrowsError(try AircraftDataset.bundled("no-such-aircraft"))
+    }
+}

@@ -1,0 +1,883 @@
+{
+ "id": "pa28-181-vb2960r1",
+ "aircraft": "PA-28-181 Piper Pilot (Pilot 100 / Pilot 100i)",
+ "serialNumbers": "28020001 and up",
+ "document": "VB-2960",
+ "revision": "Rev. 1 (PR210217), February 17, 2021",
+ "documentSHA256": "ae25fc67b49f4a6fa15d309759a4ac14bbdd19e40357875e6dd420fc5b9aacfe",
+ "verification": "unverified",
+ "limits": {
+  "maxRampLb": 2558,
+  "maxTakeoffLb": 2550,
+  "maxLandingLb": 2550,
+  "maxSeats": 3,
+  "totalFuelGal": 50,
+  "usableFuelGal": 48,
+  "source": {
+   "item": "2.13 / 2.23 / 2.33 / 1.13",
+   "page": "2-4, 2-6, 2-19, 1-6",
+   "pdfPage": 42
+  }
+ },
+ "demonstratedCrosswindKt": 17,
+ "demonstratedCrosswindSource": {
+  "item": "4.3(f); 2.35 note: not a limitation",
+  "page": "4-2, 2-21",
+  "pdfPage": 118
+ },
+ "loading": {
+  "frontSeatArmIn": 80.5,
+  "rearSeatArmIn": 118.1,
+  "fuelArmIn": 95.0,
+  "fuelLbPerGal": 6,
+  "taxiFuelAllowanceLb": 8,
+  "source": {
+   "item": "Fig. 6-9 / 6-11 / 6-13",
+   "page": "6-9 to 6-11",
+   "pdfPage": 189
+  }
+ },
+ "envelope": {
+  "forwardLimit": [
+   {
+    "weightLb": 2050,
+    "cgIn": 82.0
+   },
+   {
+    "weightLb": 2550,
+    "cgIn": 88.6
+   }
+  ],
+  "aftLimitIn": 93.0,
+  "source": {
+   "item": "2.15 / Fig. 6-15",
+   "page": "2-5, 6-12",
+   "pdfPage": 43
+  }
+ },
+ "cruise": [
+  {
+   "percentPower": 55,
+   "fuelFlowGPH": 8.2,
+   "mixture": "Best economy",
+   "weightLb": 2550,
+   "source": {
+    "item": "Fig. 5-21",
+    "page": "5-21",
+    "pdfPage": 165
+   },
+   "rows": [
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": -15.0,
+     "oatC": 0.0,
+     "rpm": 2245,
+     "tasKt": 102
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 0.0,
+     "oatC": 15.0,
+     "rpm": 2265
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 10.0,
+     "oatC": 25.0,
+     "rpm": 2275
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 20.0,
+     "oatC": 35.0,
+     "rpm": 2285
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 30.0,
+     "oatC": 45.0,
+     "rpm": 2295,
+     "tasKt": 103
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": -15.0,
+     "oatC": -4.0,
+     "rpm": 2265,
+     "tasKt": 103
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 0.0,
+     "oatC": 11.0,
+     "rpm": 2280
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 10.0,
+     "oatC": 21.0,
+     "rpm": 2295
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 20.0,
+     "oatC": 31.0,
+     "rpm": 2305
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 30.0,
+     "oatC": 41.0,
+     "rpm": 2315,
+     "tasKt": 104
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": -15.0,
+     "oatC": -8.0,
+     "rpm": 2285,
+     "tasKt": 103
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 0.0,
+     "oatC": 7.0,
+     "rpm": 2300
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 10.0,
+     "oatC": 17.0,
+     "rpm": 2315
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 20.0,
+     "oatC": 27.0,
+     "rpm": 2325
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 30.0,
+     "oatC": 37.0,
+     "rpm": 2335,
+     "tasKt": 105
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": -15.0,
+     "oatC": -12.0,
+     "rpm": 2305,
+     "tasKt": 104
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 0.0,
+     "oatC": 3.0,
+     "rpm": 2320
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 10.0,
+     "oatC": 13.0,
+     "rpm": 2330
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 20.0,
+     "oatC": 23.0,
+     "rpm": 2345
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 30.0,
+     "oatC": 33.0,
+     "rpm": 2355,
+     "tasKt": 105
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": -15.0,
+     "oatC": -16.0,
+     "rpm": 2320,
+     "tasKt": 104
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 0.0,
+     "oatC": -1.0,
+     "rpm": 2340
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 10.0,
+     "oatC": 9.0,
+     "rpm": 2350
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 17.5,
+     "oatC": 16.5,
+     "rpm": 2360,
+     "tasKt": 105
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": -15.0,
+     "oatC": -18.0,
+     "rpm": 2330,
+     "tasKt": 104
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": 0.0,
+     "oatC": -3.0,
+     "rpm": 2350
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": 8.5,
+     "oatC": 5.5,
+     "rpm": 2360,
+     "tasKt": 105
+    },
+    {
+     "pressureAltitudeFt": 10000,
+     "isaDeviationC": -15.0,
+     "oatC": -20.0,
+     "rpm": 2340,
+     "tasKt": 104
+    },
+    {
+     "pressureAltitudeFt": 10000,
+     "isaDeviationC": 0.0,
+     "oatC": -5.0,
+     "rpm": 2360,
+     "tasKt": 105
+    }
+   ]
+  },
+  {
+   "percentPower": 65,
+   "fuelFlowGPH": 9.5,
+   "mixture": "Best economy",
+   "weightLb": 2550,
+   "source": {
+    "item": "Fig. 5-23",
+    "page": "5-22",
+    "pdfPage": 166
+   },
+   "rows": [
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": -15.0,
+     "oatC": 0.0,
+     "rpm": 2385,
+     "tasKt": 110
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 0.0,
+     "oatC": 15.0,
+     "rpm": 2405
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 10.0,
+     "oatC": 25.0,
+     "rpm": 2415
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 20.0,
+     "oatC": 35.0,
+     "rpm": 2430
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 30.0,
+     "oatC": 45.0,
+     "rpm": 2440,
+     "tasKt": 113
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": -15.0,
+     "oatC": -4.0,
+     "rpm": 2405,
+     "tasKt": 111
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 0.0,
+     "oatC": 11.0,
+     "rpm": 2425
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 10.0,
+     "oatC": 21.0,
+     "rpm": 2440
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 20.0,
+     "oatC": 31.0,
+     "rpm": 2450
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 30.0,
+     "oatC": 41.0,
+     "rpm": 2465,
+     "tasKt": 114
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": -15.0,
+     "oatC": -8.0,
+     "rpm": 2430,
+     "tasKt": 112
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 0.0,
+     "oatC": 7.0,
+     "rpm": 2450
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 10.0,
+     "oatC": 17.0,
+     "rpm": 2460
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 20.0,
+     "oatC": 27.0,
+     "rpm": 2475
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 30.0,
+     "oatC": 37.0,
+     "rpm": 2485,
+     "tasKt": 115
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": -15.0,
+     "oatC": -12.0,
+     "rpm": 2450,
+     "tasKt": 113
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 0.0,
+     "oatC": 3.0,
+     "rpm": 2470
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 10.0,
+     "oatC": 13.0,
+     "rpm": 2485
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 20.0,
+     "oatC": 23.0,
+     "rpm": 2495
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 30.0,
+     "oatC": 33.0,
+     "rpm": 2510,
+     "tasKt": 116
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": -15.0,
+     "oatC": -16.0,
+     "rpm": 2475,
+     "tasKt": 114
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 0.0,
+     "oatC": -1.0,
+     "rpm": 2495
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 10.0,
+     "oatC": 9.0,
+     "rpm": 2505
+    },
+    {
+     "pressureAltitudeFt": 8000,
+     "isaDeviationC": 17.5,
+     "oatC": 16.5,
+     "rpm": 2515,
+     "tasKt": 116
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": -15.0,
+     "oatC": -18.0,
+     "rpm": 2485,
+     "tasKt": 114
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": 0.0,
+     "oatC": -3.0,
+     "rpm": 2505
+    },
+    {
+     "pressureAltitudeFt": 9000,
+     "isaDeviationC": 8.5,
+     "oatC": 5.5,
+     "rpm": 2515,
+     "tasKt": 116
+    },
+    {
+     "pressureAltitudeFt": 10000,
+     "isaDeviationC": -15.0,
+     "oatC": -20.0,
+     "rpm": 2495,
+     "tasKt": 115
+    },
+    {
+     "pressureAltitudeFt": 10000,
+     "isaDeviationC": 0.0,
+     "oatC": -5.0,
+     "rpm": 2515,
+     "tasKt": 116
+    }
+   ]
+  },
+  {
+   "percentPower": 75,
+   "fuelFlowGPH": 11.0,
+   "mixture": "Best economy",
+   "weightLb": 2550,
+   "source": {
+    "item": "Fig. 5-25",
+    "page": "5-23",
+    "pdfPage": 167
+   },
+   "rows": [
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": -15.0,
+     "oatC": 0.0,
+     "rpm": 2485,
+     "tasKt": 116
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 0.0,
+     "oatC": 15.0,
+     "rpm": 2515
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 10.0,
+     "oatC": 25.0,
+     "rpm": 2535
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 20.0,
+     "oatC": 35.0,
+     "rpm": 2550
+    },
+    {
+     "pressureAltitudeFt": 0,
+     "isaDeviationC": 30.0,
+     "oatC": 45.0,
+     "rpm": 2565,
+     "tasKt": 121
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": -15.0,
+     "oatC": -4.0,
+     "rpm": 2520,
+     "tasKt": 118
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 0.0,
+     "oatC": 11.0,
+     "rpm": 2545
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 10.0,
+     "oatC": 21.0,
+     "rpm": 2565
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 20.0,
+     "oatC": 31.0,
+     "rpm": 2580
+    },
+    {
+     "pressureAltitudeFt": 2000,
+     "isaDeviationC": 30.0,
+     "oatC": 41.0,
+     "rpm": 2600,
+     "tasKt": 123
+    },
+    {
+     "pressureAltitudeFt": 3000,
+     "isaDeviationC": -15.0,
+     "oatC": -6.0,
+     "rpm": 2535,
+     "tasKt": 119
+    },
+    {
+     "pressureAltitudeFt": 3000,
+     "isaDeviationC": 0.0,
+     "oatC": 9.0,
+     "rpm": 2560
+    },
+    {
+     "pressureAltitudeFt": 3000,
+     "isaDeviationC": 10.0,
+     "oatC": 19.0,
+     "rpm": 2580
+    },
+    {
+     "pressureAltitudeFt": 3000,
+     "isaDeviationC": 20.0,
+     "oatC": 29.0,
+     "rpm": 2595
+    },
+    {
+     "pressureAltitudeFt": 3000,
+     "isaDeviationC": 30.0,
+     "oatC": 39.0,
+     "rpm": 2615,
+     "tasKt": 124
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": -15.0,
+     "oatC": -8.0,
+     "rpm": 2550,
+     "tasKt": 120
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 0.0,
+     "oatC": 7.0,
+     "rpm": 2575
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 10.0,
+     "oatC": 17.0,
+     "rpm": 2595
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 20.0,
+     "oatC": 27.0,
+     "rpm": 2610
+    },
+    {
+     "pressureAltitudeFt": 4000,
+     "isaDeviationC": 30.0,
+     "oatC": 37.0,
+     "rpm": 2630,
+     "tasKt": 125
+    },
+    {
+     "pressureAltitudeFt": 5000,
+     "isaDeviationC": -15.0,
+     "oatC": -10.0,
+     "rpm": 2565,
+     "tasKt": 121
+    },
+    {
+     "pressureAltitudeFt": 5000,
+     "isaDeviationC": 0.0,
+     "oatC": 5.0,
+     "rpm": 2590
+    },
+    {
+     "pressureAltitudeFt": 5000,
+     "isaDeviationC": 10.0,
+     "oatC": 15.0,
+     "rpm": 2610
+    },
+    {
+     "pressureAltitudeFt": 5000,
+     "isaDeviationC": 20.0,
+     "oatC": 25.0,
+     "rpm": 2625
+    },
+    {
+     "pressureAltitudeFt": 5000,
+     "isaDeviationC": 25.0,
+     "oatC": 30.0,
+     "rpm": 2635,
+     "tasKt": 125
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": -15.0,
+     "oatC": -12.0,
+     "rpm": 2580,
+     "tasKt": 122
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 0.0,
+     "oatC": 3.0,
+     "rpm": 2605
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 10.0,
+     "oatC": 13.0,
+     "rpm": 2625
+    },
+    {
+     "pressureAltitudeFt": 6000,
+     "isaDeviationC": 15.0,
+     "oatC": 18.0,
+     "rpm": 2635,
+     "tasKt": 125
+    },
+    {
+     "pressureAltitudeFt": 7000,
+     "isaDeviationC": -15.0,
+     "oatC": -14.0,
+     "rpm": 2595,
+     "tasKt": 123
+    },
+    {
+     "pressureAltitudeFt": 7000,
+     "isaDeviationC": 0.0,
+     "oatC": 1.0,
+     "rpm": 2625
+    },
+    {
+     "pressureAltitudeFt": 7000,
+     "isaDeviationC": 7.5,
+     "oatC": 8.5,
+     "rpm": 2635,
+     "tasKt": 125
+    }
+   ]
+  }
+ ],
+ "reference": [
+  {
+   "group": "Limitations",
+   "name": "VNE, never exceed",
+   "value": "154 KIAS (148 KCAS)",
+   "source": {
+    "item": "2.3",
+    "page": "2-1",
+    "pdfPage": 39
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "VNO, max structural cruising",
+   "value": "125 KIAS (121 KCAS)",
+   "source": {
+    "item": "2.3",
+    "page": "2-1",
+    "pdfPage": 39
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "VO, max operating maneuvering, 2550 lb",
+   "value": "113 KIAS (111 KCAS)",
+   "source": {
+    "item": "2.3",
+    "page": "2-2",
+    "pdfPage": 40
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "VO, max operating maneuvering, 1917 lb",
+   "value": "98 KIAS (96 KCAS)",
+   "source": {
+    "item": "2.3",
+    "page": "2-2",
+    "pdfPage": 40
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "VFE, max flaps extended",
+   "value": "102 KIAS (100 KCAS)",
+   "source": {
+    "item": "2.3",
+    "page": "2-2",
+    "pdfPage": 40
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "Maximum engine speed",
+   "value": "2700 RPM",
+   "source": {
+    "item": "2.7",
+    "page": "2-3",
+    "pdfPage": 41
+   }
+  },
+  {
+   "group": "Limitations",
+   "name": "Load factor, positive / negative",
+   "value": "3.8 G / -1.5 G",
+   "source": {
+    "item": "2.19",
+    "page": "2-6",
+    "pdfPage": 44
+   }
+  },
+  {
+   "group": "Normal operating speeds",
+   "name": "Best rate of climb (2550 lb, sea level, standard)",
+   "value": "76 KIAS",
+   "source": {
+    "item": "4.3",
+    "page": "4-2",
+    "pdfPage": 118
+   }
+  },
+  {
+   "group": "Normal operating speeds",
+   "name": "Best angle of climb (2550 lb, sea level, standard)",
+   "value": "64 KIAS",
+   "source": {
+    "item": "4.3",
+    "page": "4-2",
+    "pdfPage": 118
+   }
+  },
+  {
+   "group": "Normal operating speeds",
+   "name": "Final approach, flaps 40°",
+   "value": "66 KIAS",
+   "source": {
+    "item": "4.3",
+    "page": "4-2",
+    "pdfPage": 118
+   }
+  },
+  {
+   "group": "Engine",
+   "name": "Engine",
+   "value": "Lycoming IO-360-B4A, 180 BHP at 2700 RPM",
+   "source": {
+    "item": "1.5",
+    "page": "1-5",
+    "pdfPage": 15
+   }
+  },
+  {
+   "group": "Engine",
+   "name": "Propeller",
+   "value": "Sensenich 76EM8S14-0-62, fixed pitch",
+   "source": {
+    "item": "1.7 / 2.7",
+    "page": "2-3",
+    "pdfPage": 41
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps up",
+   "name": "2550 lb, liftoff / 50 ft",
+   "value": "60 / 65 KIAS",
+   "source": {
+    "item": "Fig. 5-7",
+    "page": "5-14",
+    "pdfPage": 158
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps up",
+   "name": "2450 lb, liftoff / 50 ft",
+   "value": "58 / 64 KIAS",
+   "source": {
+    "item": "Fig. 5-7",
+    "page": "5-14",
+    "pdfPage": 158
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps up",
+   "name": "2350 lb, liftoff / 50 ft",
+   "value": "57 / 63 KIAS",
+   "source": {
+    "item": "Fig. 5-7",
+    "page": "5-14",
+    "pdfPage": 158
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps up",
+   "name": "2250 lb, liftoff / 50 ft",
+   "value": "56 / 61 KIAS",
+   "source": {
+    "item": "Fig. 5-7",
+    "page": "5-14",
+    "pdfPage": 158
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps 25°",
+   "name": "2550 lb, liftoff / 50 ft",
+   "value": "55 / 60 KIAS",
+   "source": {
+    "item": "Fig. 5-9",
+    "page": "5-15",
+    "pdfPage": 159
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps 25°",
+   "name": "2450 lb, liftoff / 50 ft",
+   "value": "55 / 58 KIAS",
+   "source": {
+    "item": "Fig. 5-9",
+    "page": "5-15",
+    "pdfPage": 159
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps 25°",
+   "name": "2350 lb, liftoff / 50 ft",
+   "value": "53 / 56 KIAS",
+   "source": {
+    "item": "Fig. 5-9",
+    "page": "5-15",
+    "pdfPage": 159
+   }
+  },
+  {
+   "group": "Takeoff speeds, flaps 25°",
+   "name": "2250 lb, liftoff / 50 ft",
+   "value": "50 / 54 KIAS",
+   "source": {
+    "item": "Fig. 5-9",
+    "page": "5-15",
+    "pdfPage": 159
+   }
+  }
+ ]
+}
