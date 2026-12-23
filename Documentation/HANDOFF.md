@@ -3,7 +3,7 @@
 Read this first in a new session, then `CLAUDE.md`. Details live in the other documents and are not repeated here.
 
 ## Where things stand
-- Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
+- Public repository since 2026-12-23, no license, by the owner's choice: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
 - Every open item in `ROADMAP.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
 - All POH data is `unverified` until an instructor checks it.
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
@@ -29,7 +29,8 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 
 ## Things that cost time
 - Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler. To see why a run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
-- The free GitHub plan includes $12 of build time a month, about 190 Mac minutes (checked 2026-12-22). A walkthrough takes about 13 (about $0.85), a push about 2. After the night of 2026-12-23 about $11 of December's $12 was used (estimate, the billing page lags), so expect builds to stop until January 1. A $0 budget blocks any charge. Put `[skip ci]` in documentation-only commits. Whether a payment card is on the account was not checked.
+- The repository is public since 2026-12-23, and GitHub does not charge public repositories for its standard Mac runners. A walkthrough takes about 13 minutes, a push about 2. Put `[skip ci]` in documentation-only commits.
 - A passing walkthrough does not mean the screens look right. Look at the pictures.
 - The POH is `100ipoh.pdf` in the owner's Downloads folder. PDF page = printed page + 144 in Section 5. Never commit it or images of its pages.
-- Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log`.
+- Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log origin/main` (noreply). The owner had the history rewritten on 2026-12-23 to hide a private address. Local branches other than `feature/ou-fleet` still have the old history: never push or merge them.
+- If git says "Filename too long", add `-c core.longpaths=true`.
