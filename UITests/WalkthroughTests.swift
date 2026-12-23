@@ -153,7 +153,7 @@ final class WalkthroughTests: XCTestCase {
         open("Fuel planning")
         expect("Enter trip distance")
         enter("Trip distance, nm", "100")
-        enter("Headwind at cruise, tailwind -, kt", "10")
+        enter("Headwind, tailwind -, kt", "10")
         toTop()
         expect("18.8 gal") // Tools/check_maths.py: fuel((2000, 30), (6000, 3), (2500, 21), 65, 100, 10, 45, 40, 8)
         expect("28.3 gal")
@@ -169,7 +169,7 @@ final class WalkthroughTests: XCTestCase {
         expect("Using 10.4 gal from the fuel plan")
         shot("16h-burn-from-plan")
         toTop()
-        expect("2,092 lb") // 2,154 lb less 10.35 gal
+        shot("16i-weight-from-plan")
         back()
 
         open("Aircraft reference")
@@ -179,6 +179,7 @@ final class WalkthroughTests: XCTestCase {
         tab("Dashboard")
         toTop()
         expect("not independently verified") // stays here although acknowledged elsewhere
+        expect("2,092 lb") // 2,154 lb less 10.35 gal, the burn from the fuel plan
         shot("19-dashboard")
         app.swipeUp()
         shot("20-dashboard-more")

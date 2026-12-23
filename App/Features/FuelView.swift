@@ -34,14 +34,14 @@ struct FuelView: View {
                 }
                 Section {
                     NumericInput(label: "Trip distance", unit: "nm", value: session.tripDistanceNm, range: 0...600, step: 5)
-                    NumericInput(label: "Headwind at cruise, tailwind -", unit: "kt", value: session.cruiseHeadwindKt, range: -60...60)
+                    NumericInput(label: "Headwind, tailwind -", unit: "kt", value: session.cruiseHeadwindKt, range: -60...60)
                     NumericInput(label: "My reserve", unit: "min", value: session.reserveMinutes, range: 0...120, step: 5)
                     NumericInput(label: "Usable fuel", unit: "gal", value: session.fuelGal, range: 0...dataset.limits.usableFuelGal, decimals: 1)
                     NumericInput(label: "Taxi fuel", unit: "lb", value: session.taxiFuelLb, range: 0...30, decimals: 1)
                 } header: {
                     Text("Trip and fuel")
                 } footer: {
-                    Text("The reserve is your own choice, not a legal minimum. Check the regulations and your school's rule.")
+                    Text("Use the wind at cruise altitude. The reserve is your own choice, not a legal minimum. Check the regulations and your school's rule.")
                 }
                 Section("Where the numbers come from") {
                     NavigationLink("Climb") { TravelView(phase: .climb) }
