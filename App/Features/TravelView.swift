@@ -10,11 +10,12 @@ struct TravelView: View {
         List {
             if let dataset = model.dataset {
                 Section("Result") {
+                    Notes(texts: dataset.unverifiedNote, dataset: dataset) // also covers a rate of climb without a cruise altitude
                     Outcome { try Travel.evaluate(dataset, phase, airport: Travel.airport(model.state, phase), cruise: Travel.cruise(model.state)) } content: { result in
                         ResultRow(label: "Time", value: "\(result.minutes.shown()) min", note: result.trace.category.rawValue)
                         ResultRow(label: "Fuel", value: "\(result.fuelGal.shown(1)) gal", note: phase == .climb ? "Without start, taxi and takeoff" : nil)
                         ResultRow(label: "Distance", value: "\(result.distanceNm.shown()) nm", note: "No wind")
-                        DetailsLink(trace: result.trace, dataset: dataset)
+                        NavigationLink("Calculation details") { TraceView(trace: result.trace, dataset: dataset) }
                     }
                 }
                 if phase == .climb {
