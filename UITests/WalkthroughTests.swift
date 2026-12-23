@@ -255,6 +255,73 @@ final class WalkthroughTests: XCTestCase {
         shot("22-overweight-dark")
     }
 
+    /// Runs second and goes on from the walkthrough's flight.
+    func testYSlidersAircraftAndPreferences() throws {
+        app.launch()
+        open("Weight and balance")
+        enter("Usable fuel, gal", "40")
+        enter("Pilot, lb", "180")
+        back()
+
+        open("Takeoff")
+        find(app.buttons["Runway and wind"]).tap()
+        enter("Runway heading, °M", "90")
+        enter("Wind speed, kt", "5")
+        enter("Gust, kt", "20")
+        toTop()
+        expect("Tailwind")
+        expect("Gust Tailwind")
+        shot("23-gust-tailwind")
+        let slider = find(app.sliders["Wind speed"])
+        slider.adjust(toNormalizedSliderPosition: 0.6)
+        let typed = Double(app.textFields["Wind speed, kt"].value as? String ?? "") ?? -1
+        XCTAssertEqual(typed, 30, accuracy: 3, "the field must follow the slider")
+        shot("23b-slider")
+        enter("Wind speed, kt", "5")
+        back()
+        find(app.buttons["Flaps up"]).tap()
+        toTop()
+        expect("1,196 ft") // Tools/check_maths.py: flaps up, 2,000 ft, 30 °C, 2,154 lb, 4.33 kt tailwind
+        expect("2,007 ft")
+        shot("24-flaps-up-tailwind")
+        back()
+
+        tab("Aircraft")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'SAMPLE'")).firstMatch
+        row.press(forDuration: 1.2)
+        app.buttons["Duplicate"].firstMatch.tap()
+        let copy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'SAMPLE copy'")).firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 3))
+        copy.swipeLeft()
+        app.buttons["Edit"].firstMatch.tap()
+        enter("Basic empty weight, lb", "1600")
+        shot("25-edit-aircraft")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(copy.waitForExistence(timeout: 3))
+        copy.swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        shot("25b-delete-aircraft")
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(copy.waitForNonExistence(withTimeout: 3), "the copy must be gone")
+        XCTAssertTrue(row.exists, "the original must stay")
+
+        tab("Settings")
+        find(app.buttons["Dashboard order"]).tap()
+        let handles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
+        handles.element(boundBy: 4).press(forDuration: 0.8, thenDragTo: handles.element(boundBy: 0))
+        shot("26-order-changed")
+        back()
+        tab("Dashboard")
+        toTop()
+        expect("Usable fuel on board") // the fuel section, now near the top
+        shot("26b-dashboard-reordered")
+        tab("Settings")
+        find(app.buttons["Reset preferences"]).tap()
+        open("Cruise performance")
+        XCTAssertTrue(app.buttons["Got it"].firstMatch.waitForExistence(timeout: 3), "a reset brings notes back")
+        shot("27-notes-back")
+    }
+
     /// Runs last (tests go by name) and uses the flight the walkthrough left behind.
     func testZLargeTextAndAccessibility() throws {
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]

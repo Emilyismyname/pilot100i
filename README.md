@@ -22,7 +22,7 @@ If Windows reports missing or overlong paths, add `--scratch-path C:\some\short\
     open Pilot100i.xcodeproj
 
 Without a Mac, push to GitHub: the CI workflow tests the core and builds the app on a cloud Mac.
-Installing on an iPhone needs signing, see ROADMAP phase 7.
+To install on an iPhone, see [INSTALL](Documentation/INSTALL.md).
 
 ## The POH
 Not included, it is Piper's copyright. The dataset records the SHA-256 of the copy that was used.
