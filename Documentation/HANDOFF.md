@@ -9,7 +9,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
 
 ## Next steps
-1. Install on the iPhone from the iMac: `INSTALL.md`. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
+1. Done on 2026-12-23, as the owner reported: installed on the iPhone. Updates: `INSTALL.md`, last section. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
 2. Try everything on the iPhone: sliders, keyboard, airports without a connection, text size, VoiceOver.
 3. The instructor checks the POH data with the check sheet.
 

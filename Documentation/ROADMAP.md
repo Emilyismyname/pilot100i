@@ -39,5 +39,5 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 
 ## Phase 7, verification and deployment
 - [ ] Independent comparison of every dataset with the POH
-- [ ] Install on the owner's iPhone with a free Apple ID (stops opening after 7 days, no paid account). GitHub builds the file with `app-file.yml`. The iMac is too old for this project
+- [x] Install on the owner's iPhone with a free Apple ID (stops opening after 7 days, no paid account). GitHub builds the file with `app-file.yml`. The iMac is too old for this project
 - [ ] Physical iPhone test

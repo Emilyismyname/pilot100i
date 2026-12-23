@@ -1,6 +1,6 @@
 # Installing on the owner's iPhone, for free
 
-GitHub builds the app file. AltServer on the iMac signs it with a free Apple ID and installs it. **Not tried yet.** No report was found of AltStore on iOS 27.3, good or bad.
+GitHub builds the app file. AltServer on the iMac signs it with a free Apple ID and installs it. The owner reported on 2026-12-23 that the app is on the iPhone. Which computer was used is not recorded.
 
 Checked on 2026-12-23:
 - AltServer for Mac needs macOS 11 or later ([altstore.io](https://altstore.io)). The iMac has 13.7. It does not need Xcode for this.
