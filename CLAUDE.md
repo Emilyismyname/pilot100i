@@ -15,7 +15,7 @@ Starting a new session: read `Documentation/HANDOFF.md` first.
 
 ## Rules that must not be broken
 - Never invent, estimate or borrow aircraft data. Missing data throws `PerformanceError`, it never yields a number.
-- Never extrapolate or clamp. The POH forbids extrapolation (page 5-1). One exception, approved by the owner (decision 15): takeoff and landing below sea level pressure altitude, over 15 kt headwind or under 2,000 lb use the graph's edge, always with the label.
+- Never extrapolate or clamp. The POH forbids extrapolation (page 5-1). One exception, approved by the owner (decision 15): takeoff and landing below sea level pressure altitude, over 15 kt headwind or under 2,000 lb use the graph's edge, always with the label. A landing proven to be below the bottom of its graph shows that bottom value, also with the label (decision 16).
 - Every POH number lives in `Core/Sources/Resources/*.json` with figure, page and PDF page. None in Swift code.
 - `verification` stays `unverified` until a person other than the transcriber has checked the dataset and it is recorded in `Documentation/VALIDATION.md`.
 - Expected test values come from the POH or another authority, never from running the code.
@@ -32,4 +32,5 @@ Starting a new session: read `Documentation/HANDOFF.md` first.
 - Units are in names: `Ft`, `Lb`, `In`, `Kt`, `C`, `Gal`, `InHg`, `Deg`. Full precision inside, rounding only for display.
 - New stored fields in `AppState` and what it contains must be optional or have a custom decoder. Otherwise an app update cannot read the pilot's saved aircraft.
 - Nil means "not entered" and is never treated as zero.
+- `trace.warnings` are about the current flight and can never be dismissed. Only `trace.notes`, the same on every flight, get "Got it" (decision 17).
 - Update ROADMAP, VALIDATION and CHANGELOG with each change that affects them. Say plainly what was not compiled or tested.

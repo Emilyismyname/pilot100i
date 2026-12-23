@@ -10,10 +10,9 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - The last walkthrough passed (commit 1f50dd0, 26 pictures) and the takeoff, landing, cruise and dashboard pictures were looked at.
 
 ## Next steps
-1. Merge branch `feature/labels` (label wording, "Got it", landing below the graph, decisions 16 and 17) (tested) into `main` when the owner agrees. Then add decision 16 and the `trace.warnings` / `trace.notes` rule to `CLAUDE.md`, with the owner's OK.
-2. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
-3. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
-4. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
+1. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
+2. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
+3. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
 
 ## Open questions for the owner
 1. Answered yes on 2026-12-22, see decision 15. Offered but not asked for yet: a check sheet for the instructor with the app's numbers beside each POH page.
