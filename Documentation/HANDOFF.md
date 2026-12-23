@@ -8,7 +8,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
 - Not built: METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 77% of the listed features exist with fuel planning.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 54e7003, 35 pictures) and the fuel, weight and dashboard pictures were looked at.
+- The last walkthrough passed (commit 54e7003, 34 pictures) and the fuel, weight and dashboard pictures were looked at.
 
 ## Next steps
 1. The small open items in `ROADMAP.md`: runway left over and percentage used, climb gradient, custom margin, chosen runway on the dashboard. Then METAR.
