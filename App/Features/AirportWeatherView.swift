@@ -31,30 +31,35 @@ struct AirportWeatherView: View {
                 }
                 if let message { WarningLabel(text: message) }
             } footer: {
-                Text("From aviationweather.gov, a free U.S. government service. Another airport replaces everything entered for this one.")
+                Text("From aviationweather.gov, a free U.S. government service. Getting an airport replaces what was entered for it.")
             }
             if let place = airport.wrappedValue.airport {
                 Section {
                     LabeledContent("Airport", value: place.name)
-                    LabeledContent("Elevation", value: "\(place.elevationFt.shown()) ft")
-                    LabeledContent("Variation", value: place.variationEastDeg.map { "\(abs($0).shown())° \($0 < 0 ? "west" : "east")" } ?? "Not in the data")
+                    // The values in use, which the pilot may have changed.
+                    LabeledContent("Elevation", value: airport.wrappedValue.elevationFt.map { "\($0.shown()) ft" } ?? "Not set")
+                    LabeledContent("Variation", value: airport.wrappedValue.variationEastDeg.map { "\(abs($0).shown())° \($0 < 0 ? "west" : "east")" } ?? "Not set")
                     Picker("Runway", selection: .init(get: { airport.wrappedValue.runway }, set: { if let runway = $0 { airport.wrappedValue.use(runway) } })) {
                         Text("Choose").tag(Airport.Runway?.none)
                         ForEach(place.runways, id: \.self) { Text($0.name).tag(Optional($0)) }
                     }
                     if let runway = airport.wrappedValue.runway {
-                        LabeledContent("Length", value: "\(runway.lengthFt.shown()) ft\(runway.surface.map { ", \($0.lowercased())" } ?? "")")
+                        LabeledContent("Length", value: "\(airport.wrappedValue.runwayLengthFt.map { "\($0.shown()) ft" } ?? "Not set")\(runway.surface.map { ", \($0.lowercased())" } ?? "")")
                         if runway.magneticDeg == nil { WarningLabel(text: "The data has no usable heading for this runway. Enter it under Runway and wind.") }
                     }
                     if Date.now.timeIntervalSince(place.retrieved) > 28 * 86_400 { WarningLabel(text: "This airport data is more than 28 days old. Get it again.") }
                 } header: {
                     Text("Airport and runway")
                 } footer: {
-                    Text("Got \(place.retrieved.formatted(date: .abbreviated, time: .shortened)). Length is the whole pavement. Check the Chart Supplement for displaced thresholds, declared distances and closures.")
+                    Text("Got \(place.retrieved.formatted(date: .abbreviated, time: .shortened)). The length in the data is the whole pavement. Check the Chart Supplement for displaced thresholds, declared distances and closures.")
                 }
-                Section("Weather") {
+                Section {
                     if airport.wrappedValue.metar == nil { Text("No report. Enter the weather by hand.").foregroundStyle(.secondary) }
                     MetarRows(airport: airport.wrappedValue)
+                } header: {
+                    Text("Weather")
+                } footer: {
+                    if end == .destination { Text("This is the weather now, not a forecast for your arrival.") }
                 }
             }
             Section("Change by hand") {

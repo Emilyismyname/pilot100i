@@ -353,6 +353,15 @@ final class FuelPlanTests: XCTestCase {
         return state
     }
 
+    /// The dashboard makes about five plans on every change, so a plan must stay far below a hundredth of a second.
+    func testPlanIsFastEnoughForLiveUpdates() throws {
+        let state = flight(), start = Date()
+        for _ in 0..<100 { _ = try FuelPlan.forFlight(dataset, state) }
+        let seconds = Date().timeIntervalSince(start)
+        print("100 fuel plans took \(seconds) s")
+        XCTAssertLessThan(seconds, 1)
+    }
+
     func testFlightWorkedByHand() throws {
         // Printed: climb 9 min, 2 gal, 12 nm, descent 10 min, 1.9 gal, 20 nm. That leaves 115 nm, one hour at 65% (about 115 kt, 9.5 gal/h).
         let plan = try FuelPlan.forFlight(dataset, flight())

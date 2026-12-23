@@ -35,11 +35,15 @@ struct DistanceView: View {
                     }
                     NumericInput(label: "My safety margin", unit: "%", value: session.distanceMarginPercent, range: 0...100, step: 5)
                     NumericInput(label: "Runway available", unit: "ft", value: airport.runwayLengthFt, range: 0...15_000, step: 100)
+                    if let runway = airport.wrappedValue.runway, airport.wrappedValue.runwayLengthFt == runway.lengthFt {
+                        Text("Runway \(runway.name), whole pavement. Check the Chart Supplement for a shorter usable length.").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 if let chart = charts(dataset).first(where: { phase == .landing || $0.flapsDeg == model.state.session.takeoffFlapsDeg }) {
                     Section("Only valid for") { ForEach(chart.conditions, id: \.self) { Text($0).font(.footnote) } }
                 }
                 Section {
+                    NavigationLink("Airport and weather") { AirportWeatherView(end: end) }
                     NavigationLink("Airport and temperature") { AtmosphereView(end: end) }
                     NavigationLink("Runway and wind") { WindView(end: end) }
                     NavigationLink("Weight and fuel") { WeightAndBalanceView() }
