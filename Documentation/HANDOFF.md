@@ -7,10 +7,10 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances.
 - Not built: climb, descent, fuel planning, METAR and airport data, custom margin percentage.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 1b66533, 24 pictures) and the takeoff, landing and dashboard pictures were looked at.
+- The last walkthrough passed (commit 1f50dd0, 26 pictures) and the takeoff, landing, cruise and dashboard pictures were looked at.
 
 ## Next steps
-1. Merge branch `feature/labels` (label wording, "Got it", landing below the graph, decisions 16 and 17) into `main` once tested and the owner agrees.
+1. Merge branch `feature/labels` (label wording, "Got it", landing below the graph, decisions 16 and 17) (tested) into `main` when the owner agrees. Then add decision 16 and the `trace.warnings` / `trace.notes` rule to `CLAUDE.md`, with the owner's OK.
 2. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
 3. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
 4. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.

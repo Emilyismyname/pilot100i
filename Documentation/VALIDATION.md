@@ -4,9 +4,10 @@
 
 | What | Status on 2026-12-22 |
 |---|---|
-| Swift core and its tests | Compiled, all 26 tests pass on GitHub's macOS runner (commit 1b66533) |
-| SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit 1b66533). Pictures reviewed there: takeoff, landing, dashboard, labelled graph edge, refusal in too much tailwind. Pictures reviewed at 27bf7a4: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, a tailwind the graph covers, flaps up, larger text sizes, VoiceOver |
+| Swift core and its tests | Compiled, all 28 tests pass on GitHub's macOS runner (commit 1f50dd0) |
+| SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit 1f50dd0). Pictures reviewed there: takeoff, landing, landing below the graph, cruise before and after "Got it", dashboard, labelled graph edge. Refusal in too much tailwind was reviewed at 1b66533. Pictures reviewed at 27bf7a4: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, a tailwind the graph covers, flaps up, larger text sizes, VoiceOver |
 | Labelled graph-edge distances (decision 15) | Tested on all six graphs: each gives exactly the value at the limit, with the label. Only the headwind label was seen on screen, the sea level and 2,000 lb labels were not |
+| "Got it" and landing below the graph (decisions 16, 17) | Tested in the core and the walkthrough, including after a restart. Not seen on screen: the shorter crosswind and ramp weight texts, and notes returning after "Reset preferences" |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
 | Takeoff and landing graphs | Measured by `Tools/digitize_charts.py`. Typical scatter of the measured points around the stored lines is at most 1.3 ft. The final lines were drawn over all six scans and reviewed by eye. More weight, altitude, heat or tailwind never gave a shorter distance in 36,681 comparisons |
 | Cruise table transcription | Matches a second reading from the PDF's text: RPM, TAS, fuel flow, temperatures (`Tools/check_cruise_tables.py`) |
