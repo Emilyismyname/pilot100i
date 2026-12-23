@@ -15,4 +15,3 @@
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.
-- **C. Private GitHub repository**, needed for the first real app build.

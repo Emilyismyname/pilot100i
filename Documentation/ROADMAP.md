@@ -1,22 +1,22 @@
 # Roadmap
 
-States: **done** (compiled and tested), **untested** (written, never compiled or run), **planned**.
-
-**No Swift in this project has been compiled yet.** See VALIDATION.
+States: **done** (compiled and tested), **untested** (compiles, never launched), **planned**.
 
 ## Phase 1, discovery and foundation
 - [x] Environment, POH review, data inventory, architecture, documentation, test strategy
 
 ## Phase 2, interface and infrastructure
-- Untested: navigation, input component, dashboard, aircraft profiles, shared flight, calculation details, settings, saving and loading
+- Untested: navigation, input component, dashboard, aircraft profiles, shared flight, calculation details, settings
+- Done: saving and loading of state (in the core)
 - Planned: units, input increments, dashboard order, recent airports and calculations
-- [ ] First CI run on a Mac: compiles the app and runs the core tests. **Next step**
+- [x] First CI run on a Mac
+- [ ] Launch the app and check every screen
 
 ## Phase 3, core calculations
-- Untested: atmosphere, wind, strict interpolation, input validation, weight and balance
+- Done: atmosphere, wind, strict interpolation, input validation, weight and balance
 
 ## Phase 4, aircraft performance
-- Untested: cruise from the three POH tables (transcription cross-checked, data not independently verified)
+- Done: cruise from the three POH tables (transcription cross-checked, data not independently verified)
 - [ ] Digitize Figs. 5-7, 5-9, 5-11, 5-13 (takeoff) and 5-41, 5-43 (landing)
 - [ ] Digitize Figs. 5-15, 5-17 (climb) and 5-37 (descent)
 - [ ] Check every digitized chart against its printed example and hand readings, with a stated tolerance

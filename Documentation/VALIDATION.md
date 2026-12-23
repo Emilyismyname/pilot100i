@@ -4,9 +4,8 @@
 
 | What | Status on 2026-12-22 |
 |---|---|
-| Swift core and its tests | Written, **never compiled or run**. Windows Smart App Control blocks the Swift toolchain on the development PC |
-| SwiftUI app | Written, **never compiled or run** |
-| CI workflow and `project.yml` | Written, never run |
+| Swift core and its tests | Compiled, 20 of 20 tests pass on GitHub's macOS runner (run 51211699055, commit ebfe7a2) |
+| SwiftUI app | Compiles for the iOS Simulator in the same run. **Never launched**: no screen has been seen or used |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
 | Cruise table transcription | Matches a second reading from the PDF's text: RPM, TAS, fuel flow, temperatures (`Tools/check_cruise_tables.py`) |
 | Independent check of any dataset by an instructor | **Not done** |
