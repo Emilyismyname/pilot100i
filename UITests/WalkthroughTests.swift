@@ -304,7 +304,7 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Delete"].firstMatch.tap()
         shot("25b-delete-aircraft")
         app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(copy.waitForNonExistence(withTimeout: 3), "the copy must be gone")
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 3), "the copy must be gone")
         XCTAssertTrue(row.exists, "the original must stay")
 
         tab("Settings")

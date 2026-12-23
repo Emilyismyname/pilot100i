@@ -2,10 +2,11 @@
 
 **Not validated for operational use.**
 
-| What | Status on 2026-12-22 |
+| What | Status on 2026-12-23 |
 |---|---|
 | Swift core and its tests | Compiled, all tests pass on GitHub's macOS runner (commit 54e7003, 40 test functions) |
 | SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit 54e7003). Fuel planning, its burn in weight and balance, the dashboard and the overweight screen were reviewed there or at d06ac72. Not seen on screen: too little fuel, a tailwind, the low taxi fuel warning. Climb and descent pictures reviewed at 4f09654. The not-verified note on those screens was moved later (7404e47) and not seen. Pictures reviewed at 1f50dd0: takeoff, landing, landing below the graph, cruise before and after "Got it", dashboard, labelled graph edge. Refusal in too much tailwind was reviewed at 1b66533. Pictures reviewed at 27bf7a4: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, a tailwind the graph covers, flaps up, larger text sizes, VoiceOver |
+| Weather and airport data | Answers saved from aviationweather.gov are read correctly in core tests. The real service was used in the simulator for KOUN: elevation, variation, runway 18, METAR and the wind from it were right by hand. Runway directions from the service are true, not magnetic: at 361 U.S. airports (769 runways) they differ from the runway number by 3° (median) read as true and 8° read as magnetic, and none is over 20° off (2026-12-23). Elevations are rounded to a metre |
 | Labelled graph-edge distances (decision 15) | Tested on all six graphs: each gives exactly the value at the limit, with the label. Only the headwind label was seen on screen, the sea level and 2,000 lb labels were not |
 | "Got it" and landing below the graph (decisions 16, 17) | Tested in the core and the walkthrough, including after a restart. Not seen on screen: the shorter crosswind and ramp weight texts, and notes returning after "Reset preferences" |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
@@ -26,6 +27,7 @@
 | Twelve corners of the same graphs at 2550 lb, no wind | read by eye before the graphs were traced | 1% | reading by eye |
 | Printed rate of climb example, 487 ft/min | POH Fig. 5-15 | 5 ft/min | a quarter of a small square |
 | Printed climb and descent examples, both readings of each | POH Figs. 5-17, 5-37 | 1 min, 0.5 gal (climb), 0.1 gal (descent), 1 nm (climb), 1.5 nm (descent) | printed in whole numbers, arrows drawn beside the curves |
+| Fig. 5-17 at two grid lines, and two altitude lines at ISA | read by eye off an enlarged scan after it was traced | 0.5 min, 0.15 gal, 0.5 nm, 0.05 grid line | reading by eye. Not independent: the reader knew the stored values |
 | Three corners of Fig. 5-15 and the top of the descent curves | read by eye before the graphs were traced | 5 ft/min, 0.5 min, 0.1 gal, 1 nm | reading by eye |
 | One flight added up by hand from the printed climb and descent examples plus one hour of 65% cruise | POH Figs. 5-17, 5-23, 5-37 | 0.5 gal, 3 min | the examples are printed in whole numbers |
 | Seven published cruise cells | POH Figs. 5-21, 5-23, 5-25 | exact | |

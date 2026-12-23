@@ -1,23 +1,22 @@
-# Handoff, 2026-12-22
+# Handoff, 2026-12-23
 
 Read this first in a new session, then `CLAUDE.md`. Details live in the other documents and are not repeated here.
 
 ## Where things stand
 - Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
-- Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent, fuel planning.
-- Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
-- Not built: METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 77% of the listed features exist with fuel planning.
+- Every open item in `ROADMAP.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 54e7003, 34 pictures) and the fuel, weight and dashboard pictures were looked at.
+- Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
 
 ## Next steps
-1. The small open items in `ROADMAP.md`: runway left over and percentage used, climb gradient, custom margin, chosen runway on the dashboard. Then METAR.
-2. Install on the iPhone: `INSTALL.md`.
+1. Install on the iPhone from the iMac: `INSTALL.md`. The app file is on branch `app-file`.
+2. Try everything on the iPhone: sliders, keyboard, airports without a connection, text size, VoiceOver.
+3. The instructor checks the POH data with the check sheet.
 
 ## Open questions for the owner
 1. Answered yes on 2026-12-22, see decision 15. The instructor's check sheet is made with `python -X utf8 Tools/make_check_sheet.py <output.html>`. Print it or save it as PDF, and make a new one whenever the dataset changes.
 2. For the instructor: does the "Archer III" label on Fig. 5-43 matter (U9), and which cruise speed is right (U1)?
-3. Suggested but never answered: drop the airport database, dashboard rearranging, custom increments, calculation history, unit switching, cloud-sync preparation, and range and endurance graphs. Until answered they stay in the requirements.
+3. Cloud-sync preparation and range and endurance graphs were in the brief, are not on the roadmap and are not built. The other suggestions of 2026-12-22 were settled by decisions 23, 28, 29 and 30.
 
 Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> <empty work folder>`, a few seconds.
 
@@ -28,8 +27,8 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 - Signs in to accounts and enters passwords themselves.
 
 ## Things that cost time
-- Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler.
-- The free GitHub plan includes $12 of build time a month, about 190 Mac minutes (checked 2026-12-22). A walkthrough takes about 6, a push to `main` about 2. Put `[skip ci]` in documentation-only commits. Whether a payment card is on the account was not checked.
+- Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler. To see why a run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
+- The free GitHub plan includes $12 of build time a month, about 190 Mac minutes (checked 2026-12-22). A walkthrough takes about 13 (about $0.85), a push about 2. December stood at about $9 after the night of 2026-12-23. Put `[skip ci]` in documentation-only commits. Whether a payment card is on the account was not checked.
 - A passing walkthrough does not mean the screens look right. Look at the pictures.
 - The POH is `100ipoh.pdf` in the owner's Downloads folder. PDF page = printed page + 144 in Section 5. Never commit it or images of its pages.
 - Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log`.
