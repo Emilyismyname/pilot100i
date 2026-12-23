@@ -20,7 +20,7 @@ struct DashboardView: View {
                 }
                 if let dataset = model.dataset, let profile = model.state.selectedProfile {
                     NavigationLink { WeightAndBalanceView() } label: {
-                        Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.loading()) } content: { result in
+                        Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: model.state.loading(dataset)) } content: { result in
                             VStack(spacing: 8) {
                                 ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
                                 ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
@@ -44,6 +44,18 @@ struct DashboardView: View {
                     }
                 }
                 if model.state.session.cruiseAltitudeFt != nil { travel(.descent) }
+            }
+            Section("Fuel") {
+                NavigationLink { FuelView() } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let fuel = session.fuelGal { ResultRow(label: "Usable fuel on board", value: "\(fuel.shown(1)) gal") }
+                        if let dataset = model.dataset, session.tripDistanceNm != nil {
+                            Outcome { try FuelPlan.forFlight(dataset, model.state) } content: { LandingFuelRow(plan: $0) }
+                        } else {
+                            Text("Enter trip distance").foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
             Section {
                 LabeledContent("Weather and airport data", value: "Entered by hand")

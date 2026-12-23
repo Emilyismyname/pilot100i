@@ -24,7 +24,7 @@ public enum Distance {
         guard let flaps else { throw PerformanceError.missingData("Choose takeoff flaps.") }
         let airport = phase == .takeoff ? state.session.departure : state.session.destination
         guard let oat = airport.oatC else { throw PerformanceError.missingData("Enter temperature.") }
-        let loads = try WeightAndBalance.evaluate(dataset, profile: profile, loading: state.session.loading())
+        let loads = try WeightAndBalance.evaluate(dataset, profile: profile, loading: state.loading(dataset))
         return try evaluate(
             dataset, phase, flapsDeg: flaps, over50Ft: over50Ft, pressureAltitudeFt: airport.pressureAltitudeFt(), oatC: oat,
             weightLb: (phase == .takeoff ? loads.takeoff : loads.landing).weightLb,

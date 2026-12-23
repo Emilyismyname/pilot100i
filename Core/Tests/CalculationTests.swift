@@ -317,6 +317,95 @@ final class TravelTests: XCTestCase {
     }
 }
 
+final class FuelPlanTests: XCTestCase {
+    private let dataset = try! AircraftDataset.bundled()
+
+    /// The airports, altitude and temperatures of the printed climb and descent examples.
+    private func flight(trip: Double? = 147, headwind: Double? = 0, fuel: Double = 40) -> AppState {
+        var state = AppState()
+        for (path, altitude, oat) in [(\FlightSession.departure, 2_000.0, 23.0), (\FlightSession.destination, 2_500, 21)] {
+            state.session[keyPath: path].elevationFt = altitude
+            state.session[keyPath: path].altimeterInHg = 29.9213
+            state.session[keyPath: path].oatC = oat
+        }
+        state.session.cruiseAltitudeFt = 6_000
+        state.session.cruiseOATC = 15
+        state.session.tripDistanceNm = trip
+        state.session.cruiseHeadwindKt = headwind
+        state.session.fuelGal = fuel
+        state.session.taxiFuelLb = 8
+        return state
+    }
+
+    func testFlightWorkedByHand() throws {
+        // Printed: climb 9 min, 2 gal, 12 nm, descent 10 min, 1.9 gal, 20 nm. That leaves 115 nm, one hour at 65% (about 115 kt, 9.5 gal/h).
+        let plan = try FuelPlan.forFlight(dataset, flight())
+        XCTAssertEqual(plan.minutes, 79, accuracy: 3)
+        XCTAssertEqual(plan.tripGal, 13.4, accuracy: 0.5)
+        XCTAssertEqual(plan.reserveGal, 7.125, accuracy: 1e-9) // 45 min
+        XCTAssertEqual(plan.requiredGal, 21.9, accuracy: 0.5) // with 8 lb, 1.33 gal, of taxi fuel
+        XCTAssertEqual(plan.landingGal, 25.3, accuracy: 0.5)
+        XCTAssertEqual(plan.legs.map(\.distanceNm).reduce(0, +), 147, accuracy: 1e-9)
+        // 40 - 1.33 - 2 - 1.9 - 7.125 gal is 27.6 gal or 2.91 h of cruise, plus 19 min and 32 nm.
+        XCTAssertEqual(plan.endurance!.minutes, 194, accuracy: 4)
+        XCTAssertEqual(plan.endurance!.rangeNm, 366, accuracy: 6)
+        XCTAssertEqual(plan.trace.warnings, [])
+    }
+
+    func testWind() throws {
+        let calm = try FuelPlan.forFlight(dataset, flight())
+        // 25 kt over 19 min costs 7.9 nm, leaving 123 nm at 90 kt: 82 min and 13.0 gal of cruise.
+        let head = try FuelPlan.forFlight(dataset, flight(headwind: 25))
+        XCTAssertEqual(head.groundspeedKt, calm.groundspeedKt - 25, accuracy: 1e-9)
+        XCTAssertEqual(head.minutes, 101, accuracy: 3)
+        XCTAssertEqual(head.tripGal, 16.9, accuracy: 0.5)
+        let tail = try FuelPlan.forFlight(dataset, flight(headwind: -25))
+        XCTAssertEqual(tail.legs[0], calm.legs[0], "a tailwind is not counted in the climb")
+        XCTAssertLessThan(tail.tripGal, calm.tripGal)
+    }
+
+    func testTooLittleFuelIsNegativeNotHidden() throws {
+        let short = try FuelPlan.forFlight(dataset, flight(fuel: 18)) // 21.9 needed, 14.7 without the reserve
+        XCTAssertGreaterThan(short.landingGal, 0)
+        XCTAssertLessThan(short.aboveReserveGal, 0)
+        let empty = try FuelPlan.forFlight(dataset, flight(fuel: 10))
+        XCTAssertLessThan(empty.landingGal, 0)
+        XCTAssertNil(empty.endurance)
+    }
+
+    func testRefusals() {
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(trip: nil)))
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(headwind: nil)), "no entry is not zero wind")
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(trip: 25)), "shorter than climb and descent")
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(headwind: 140)))
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(trip: .nan)))
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, flight(fuel: 49)))
+        var state = flight()
+        state.session.reserveMinutes = nil
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, state))
+        state = flight()
+        state.session.cruiseOATC = nil
+        XCTAssertThrowsError(try FuelPlan.forFlight(dataset, state))
+    }
+
+    func testLowTaxiFuelIsFlagged() throws {
+        var state = flight()
+        state.session.taxiFuelLb = 6 // 1.0 gal, the graph allows about 1.2
+        XCTAssertEqual(try FuelPlan.forFlight(dataset, state).trace.warnings.count, 1)
+    }
+
+    func testBurnComesFromThePlanUnlessTyped() throws {
+        var state = flight()
+        state.session.pilotLb = 180
+        XCTAssertEqual(try state.loading(dataset).flightBurnGal, 13.4, accuracy: 0.5)
+        state.session.flightBurnGal = 20
+        XCTAssertEqual(try state.loading(dataset).flightBurnGal, 20)
+        state.session.flightBurnGal = nil
+        state.session.tripDistanceNm = nil
+        XCTAssertThrowsError(try state.loading(dataset))
+    }
+}
+
 final class WeightAndBalanceTests: XCTestCase {
     private let dataset = try! AircraftDataset.bundled()
 

@@ -25,6 +25,13 @@ final class StateTests: XCTestCase {
         XCTAssertNil(loaded.problem)
     }
 
+    func testFlightSavedBeforeFuelPlanningStillLoads() throws {
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(FlightSession())) as! [String: Any]
+        XCTAssertEqual(saved.removeValue(forKey: "reserveMinutes") as? Double, 45)
+        let old = try JSONDecoder().decode(FlightSession.self, from: JSONSerialization.data(withJSONObject: saved))
+        XCTAssertNil(old.reserveMinutes, "asks for a reserve instead of assuming one")
+    }
+
     func testUnreadableFileIsKept() throws {
         let store = StateStore(url: folder.appendingPathComponent("state.json"))
         try store.save(AppState())

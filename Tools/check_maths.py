@@ -105,4 +105,24 @@ for phase, pa, oat, printed, tolerance in (("climb", 6000, 15, (12, 4, 17), (1, 
                                            ("descent", 6000, 15, (16, 3.2, 33), (1, 0.1, 1.5)), ("descent", 2500, 21, (6, 1.3, 13), (1, 0.1, 1.5))):
     for name, got, want, near_enough in zip(("min", "gal", "nm"), travel(phase, pa, oat), printed, tolerance):
         near(f"POH {phase} example, {pa} ft, {name}", got, want, near_enough)
+
+
+def fuel(start, cruise_point, end, power, trip, headwind, reserve_min, board, taxi_lb):
+    """(needed, on landing, trip gal, trip min, range nm, endurance min). A tailwind only counts in cruise."""
+    flow = next(t for t in DATA["cruise"] if t["percentPower"] == power)["fuelFlowGPH"]
+    parts = [[b - a for a, b in zip(travel(phase, *low), travel(phase, *cruise_point))] for phase, low in (("climb", start), ("descent", end))]
+    minutes, gal, nm = (sum(p[i] for p in parts) for i in range(3))
+    nm -= max(headwind, 0) * minutes / 60
+    speed = cruise(power, *cruise_point)[1] - headwind
+    hours, taxi, reserve = (trip - nm) / speed, taxi_lb / arm["fuelLbPerGal"], reserve_min / 60 * flow
+    burn = gal + hours * flow
+    spare = (board - taxi - gal - reserve) / flow
+    return taxi + burn + reserve, board - taxi - burn, burn, minutes + hours * 60, nm + spare * speed, minutes + spare * 60
+
+
+# Climb and descent from the printed examples (9 min, 2 gal, 12 nm and 10 min, 1.9 gal, 20 nm), then one hour at
+# 9.5 gal/h and about 115 kt: 13.4 gal and 79 min. With 8 lb taxi and 45 min reserve 21.9 gal are needed.
+got = fuel((2000, 23), (6000, 15), (2500, 21), 65, 147, 0, 45, 40, 8)
+for name, value, want, tolerance in (("needed", got[0], 21.9, 0.5), ("on landing", got[1], 25.3, 0.5), ("trip", got[2], 13.4, 0.5), ("minutes", got[3], 79, 3)):
+    near(f"fuel plan by hand, {name}", value, want, tolerance)
 print("All reference values agree.")

@@ -59,6 +59,10 @@ public struct FlightSession: Codable, Equatable, Sendable {
     public var cruiseAltitudeFt, cruiseOATC: Double?
     public var cruisePower = 65
     public var takeoffFlapsDeg: Int?
+    /// Headwind is positive, tailwind negative.
+    public var tripDistanceNm, cruiseHeadwindKt: Double?
+    /// The pilot's own choice. A new flight starts at the owner's 45 minutes (decision 19).
+    public var reserveMinutes: Double? = 45
     /// The pilot's own margin on top of the POH distance.
     public var distanceMarginPercent: Double?
 

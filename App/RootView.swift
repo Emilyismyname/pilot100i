@@ -39,20 +39,10 @@ struct CalculatorList: View {
             NavigationLink("Climb") { TravelView(phase: .climb) }
             NavigationLink("Cruise performance") { CruiseView() }
             NavigationLink("Descent") { TravelView(phase: .descent) }
+            NavigationLink("Fuel planning") { FuelView() }
             NavigationLink("Wind components") { WindView() }
             NavigationLink("Atmosphere") { AtmosphereView() }
             NavigationLink("Aircraft reference") { ReferenceView() }
-            Section("Not available yet") {
-                pending("Fuel planning", "Will add up climb, cruise and descent.")
-            }
         }
-    }
-
-    private func pending(_ title: String, _ reason: String) -> some View {
-        VStack(alignment: .leading) {
-            Text(title)
-            Text(reason).font(.footnote)
-        }
-        .foregroundStyle(.secondary)
     }
 }

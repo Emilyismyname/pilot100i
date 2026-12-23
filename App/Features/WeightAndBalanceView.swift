@@ -11,7 +11,7 @@ struct WeightAndBalanceView: View {
         List {
             if let dataset = model.dataset, let profile = model.state.selectedProfile {
                 Section(profile.tailNumber) {
-                    Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.wrappedValue.loading()) } content: { result in
+                    Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: model.state.loading(dataset)) } content: { result in
                         EnvelopeChart(dataset: dataset, result: result)
                         point("Ramp", result.ramp, result.rampStatus, dataset)
                         point("Takeoff", result.takeoff, result.takeoffStatus, dataset)
@@ -35,6 +35,11 @@ struct WeightAndBalanceView: View {
                     NumericInput(label: "Usable fuel", unit: "gal", value: session.fuelGal, range: 0...dataset.limits.usableFuelGal, decimals: 1)
                     NumericInput(label: "Taxi fuel", unit: "lb", value: session.taxiFuelLb, range: 0...30, decimals: 1)
                     NumericInput(label: "Flight fuel burn", unit: "gal", value: session.flightBurnGal, range: 0...dataset.limits.usableFuelGal, decimals: 1)
+                    if let planned = try? FuelPlan.forFlight(dataset, model.state).tripGal {
+                        Text(session.wrappedValue.flightBurnGal == nil
+                            ? "Using \(planned.shown(1)) gal from the fuel plan. Type a number to use your own."
+                            : "The fuel plan gives \(planned.shown(1)) gal. Clear the number above to use it.").font(.footnote).foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Loading")
                 } footer: {

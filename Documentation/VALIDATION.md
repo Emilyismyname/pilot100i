@@ -27,6 +27,7 @@
 | Printed rate of climb example, 487 ft/min | POH Fig. 5-15 | 5 ft/min | a quarter of a small square |
 | Printed climb and descent examples, both readings of each | POH Figs. 5-17, 5-37 | 1 min, 0.5 gal (climb), 0.1 gal (descent), 1 nm (climb), 1.5 nm (descent) | printed in whole numbers, arrows drawn beside the curves |
 | Three corners of Fig. 5-15 and the top of the descent curves | read by eye before the graphs were traced | 5 ft/min, 0.5 min, 0.1 gal, 1 nm | reading by eye |
+| One flight added up by hand from the printed climb and descent examples plus one hour of 65% cruise | POH Figs. 5-17, 5-23, 5-37 | 0.5 gal, 3 min | the examples are printed in whole numbers |
 | Seven published cruise cells | POH Figs. 5-21, 5-23, 5-25 | exact | |
 
 Swift tests also cover refusal of out-of-range, missing and impossible inputs, true and magnetic wind, saving, and unreadable files.
