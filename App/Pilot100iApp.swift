@@ -4,12 +4,17 @@ import SwiftUI
 @main
 struct Pilot100iApp: App {
     @State private var model = AppModel()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
                 .preferredColorScheme(model.state.appearance.colorScheme)
+                .onChange(of: phase, initial: true) {
+                    // Without a connection the old report stays, with its age.
+                    if phase == .active, model.state.refreshesWeather == true { Task { try? await model.refreshWeather() } }
+                }
         }
     }
 }
@@ -39,6 +44,55 @@ final class AppModel {
             problem = "Saved data could not be opened, so changes will not be saved. \(error.localizedDescription)"
         }
         if dataset == nil { problem = "The aircraft data is missing from this copy of the app. Reinstall it." }
+    }
+
+    /// Returns what the pilot still has to do. Nothing changes when it throws.
+    func lookUp(_ code: String, for end: FlightEnd) async throws -> String? {
+        let url = try AviationWeather.airportURL(code), known = state.recentAirports?.first { $0.id == code.trimmingCharacters(in: .whitespaces).uppercased() }
+        var airport: Airport?, message: String?
+        do {
+            airport = try AviationWeather.airport(from: await download(url), retrieved: .now)
+        } catch {
+            guard let known else { throw error }
+            airport = known
+            message = "No new airport data. Using what was saved on this iPhone."
+        }
+        guard let airport else { throw PerformanceError.missingData("The service does not know this airport. Enter its values by hand.") }
+        var metar: Metar?
+        do {
+            metar = try await report(airport.id)
+            if metar == nil { message = "\(airport.id) has no current weather report. Enter the weather by hand." }
+        } catch {
+            message = "The weather could not be downloaded. \(error.localizedDescription)"
+        }
+        state.remember(airport)
+        state.session[keyPath: end.path].use(airport)
+        if let metar { state.session[keyPath: end.path].use(metar) }
+        return message
+    }
+
+    /// Leaves weather that was changed by hand alone.
+    func refreshWeather() async throws {
+        for end in FlightEnd.allCases {
+            let before = state.session[keyPath: end.path]
+            guard before.weatherIsFromMetar, let id = before.airport?.id, let metar = try await report(id) else { continue }
+            // The pilot may have changed something during the download.
+            if state.session[keyPath: end.path] == before { state.session[keyPath: end.path].use(metar) }
+        }
+    }
+
+    func refreshWeatherOrExplain() async {
+        do { try await refreshWeather() } catch { problem = "The weather could not be downloaded. \(error.localizedDescription)" }
+    }
+
+    private func report(_ id: String) async throws -> Metar? { try AviationWeather.metar(from: await download(AviationWeather.metarURL(id))) }
+
+    private func download(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15))
+        guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
+            throw PerformanceError.missingData("The weather service did not answer properly. Try again later.")
+        }
+        return data
     }
 
     private func save() {

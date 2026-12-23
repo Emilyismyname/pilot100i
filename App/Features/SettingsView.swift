@@ -26,6 +26,11 @@ struct SettingsView: View {
                 Text("The current flight does not change. Without a reserve here, each new flight asks for one.")
             }
             Section {
+                Toggle("Refresh weather when the app opens", isOn: .init(get: { model.state.refreshesWeather ?? false }, set: { model.state.refreshesWeather = $0 }))
+            } footer: {
+                Text("Weather you changed by hand is left alone. You can also pull the dashboard down.")
+            }
+            Section {
                 NavigationLink("Dashboard order") { DashboardOrderView() }
                 Toggle("Larger slider steps", isOn: .init(get: { model.state.largerSliderSteps ?? false }, set: { model.state.largerSliderSteps = $0 }))
             }

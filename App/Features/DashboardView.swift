@@ -16,12 +16,11 @@ struct DashboardView: View {
                 case .fuel: fuel
                 }
             }
-            Section {
-                LabeledContent("Weather and airport data", value: "Entered by hand")
-            } footer: {
+            Section {} footer: {
                 Text("For planning only. Use the approved POH, current weather and NOTAMs, and your own judgment.")
             }
         }
+        .refreshable { await model.refreshWeatherOrExplain() }
         .toolbar { NavigationLink { FlightsView() } label: { Label("Flights", systemImage: "tray.full") } }
     }
 
@@ -95,6 +94,19 @@ struct DashboardView: View {
 
     private func airport(_ airport: AirportConditions, _ end: FlightEnd) -> some View {
         Section(airport.identifier.isEmpty ? end.rawValue : "\(end.rawValue), \(airport.identifier)") {
+            NavigationLink { AirportWeatherView(end: end) } label: {
+                if let place = airport.airport {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(airport.runway.map { "Runway \($0.name)" } ?? "Choose a runway").font(.headline)
+                        if airport.metar == nil { Text("No weather report for \(place.id)").foregroundStyle(.secondary) }
+                        MetarRows(airport: airport)
+                    }
+                } else if let heading = airport.runwayMagneticDeg {
+                    LabeledContent("Runway heading", value: "\(heading.shown())° magnetic")
+                } else {
+                    Text("Get airport and weather").foregroundStyle(.secondary)
+                }
+            }
             if let dataset = model.dataset {
                 let phase = end == .departure ? AircraftDataset.Phase.takeoff : .landing
                 NavigationLink { DistanceView(phase: phase) } label: {

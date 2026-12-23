@@ -33,6 +33,7 @@ struct RootView: View {
 struct CalculatorList: View {
     var body: some View {
         List {
+            NavigationLink("Airport and weather") { AirportWeatherView() }
             NavigationLink("Takeoff") { DistanceView(phase: .takeoff) }
             NavigationLink("Landing") { DistanceView(phase: .landing) }
             NavigationLink("Weight and balance") { WeightAndBalanceView() }

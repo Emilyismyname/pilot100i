@@ -31,6 +31,10 @@ public struct AirportConditions: Codable, Equatable, Sendable {
     public var runwayMagneticDeg, windFromDeg, windSpeedKt, gustKt, variationEastDeg: Double?
     public var windReference = DirectionReference.trueNorth
     public var runwayLengthFt: Double?
+    /// Where downloaded values came from. The values above are what counts, and can always be changed by hand.
+    public var airport: Airport?
+    public var runwayName: String?
+    public var metar: Metar?
 
     public init() {}
 
@@ -110,6 +114,10 @@ public struct AppState: Codable, Equatable, Sendable {
     public var dashboardOrder: [DashboardSection]?
     public var savedFlights: [SavedFlight]?
     public var largerSliderSteps: Bool?
+    /// Newest first. Also used when there is no connection.
+    public var recentAirports: [Airport]?
+    /// Get new reports by itself when the app opens.
+    public var refreshesWeather: Bool?
 
     public init() {}
 
@@ -122,7 +130,8 @@ public struct AppState: Codable, Equatable, Sendable {
     /// Aircraft, the current flight and saved flights stay.
     public mutating func resetPreferences() {
         var fresh = AppState()
-        (fresh.profiles, fresh.selectedProfileID, fresh.session, fresh.savedFlights) = (profiles, selectedProfileID, session, savedFlights)
+        (fresh.profiles, fresh.selectedProfileID, fresh.session) = (profiles, selectedProfileID, session)
+        (fresh.savedFlights, fresh.recentAirports) = (savedFlights, recentAirports)
         self = fresh
     }
 
@@ -134,6 +143,10 @@ public struct AppState: Codable, Equatable, Sendable {
 
     public mutating func saveFlight(named name: String, at date: Date) {
         savedFlights = [SavedFlight(name: name, saved: date, profileID: selectedProfileID, session: session)] + (savedFlights ?? [])
+    }
+
+    public mutating func remember(_ airport: Airport) {
+        recentAirports = Array(([airport] + (recentAirports ?? []).filter { $0.id != airport.id }).prefix(20))
     }
 
     public mutating func open(_ flight: SavedFlight) {

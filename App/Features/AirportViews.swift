@@ -7,7 +7,7 @@ enum FlightEnd: String, CaseIterable {
     var path: WritableKeyPath<FlightSession, AirportConditions> { self == .departure ? \.departure : \.destination }
 }
 
-private struct EndPicker: View {
+struct EndPicker: View {
     @Binding var end: FlightEnd
 
     var body: some View {
@@ -110,7 +110,11 @@ struct AtmosphereView: View {
                 }
             }
             Section("Inputs") {
-                TextField("Airport", text: airport.identifier).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                if let place = airport.wrappedValue.airport {
+                    LabeledContent("Airport", value: "\(place.id), \(place.name)")
+                } else {
+                    TextField("Airport", text: airport.identifier).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                }
                 NumericInput(label: "Elevation", unit: "ft", value: airport.elevationFt, range: -300...10_000, step: 10)
                 NumericInput(label: "Altimeter", unit: "inHg", value: airport.altimeterInHg, range: 28...31, step: 0.01, decimals: 2)
                 NumericInput(label: "Temperature", unit: "°C", value: airport.oatC, range: -30...50, decimals: 1)
