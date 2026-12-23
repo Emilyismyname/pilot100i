@@ -14,7 +14,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 2. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
 
 ## Open questions for the owner
-1. Answered yes on 2026-12-22, see decision 15. Offered but not asked for yet: a check sheet for the instructor with the app's numbers beside each POH page.
+1. Answered yes on 2026-12-22, see decision 15. The instructor's check sheet is made with `python -X utf8 Tools/make_check_sheet.py <output.html>`. Print it or save it as PDF, and make a new one whenever the dataset changes.
 2. For the instructor: does the "Archer III" label on Fig. 5-43 matter (U9), and which cruise speed is right (U1)?
 3. Suggested but never answered: drop the airport database, dashboard rearranging, custom increments, calculation history, unit switching, cloud-sync preparation, and range and endurance graphs. Until answered they stay in the requirements.
 

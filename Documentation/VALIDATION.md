@@ -32,6 +32,6 @@
 Swift tests also cover refusal of out-of-range, missing and impossible inputs, true and magnetic wind, saving, and unreadable files.
 
 ## Before a dataset can be marked `independentlyVerified`
-1. An instructor compares every value with the POH.
+1. An instructor compares the values with the POH, using the sheet from `Tools/make_check_sheet.py`. Tables and limits are listed in full, graphs are sampled at 6 or 7 points each. The sheet's data version must match the dataset.
 2. For graphs, readings at grid points and between them, across the whole chart, are within a tolerance stated beforehand.
 3. Record name, date, document revision and result here, then change `verification` in the dataset.
