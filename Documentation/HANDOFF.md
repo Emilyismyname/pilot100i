@@ -4,13 +4,14 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 
 ## Where things stand
 - Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
-- Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent.
-- Not built: fuel planning, METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 67% of the listed features exist.
+- Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent, fuel planning.
+- Fuel planning is on `feature/fuel-planning` and not in `main` until the owner says yes. Core tests pass at d06ac72. The walkthrough there showed every fuel number right but failed one check, the landing weight on the weight and balance screen (the dashboard had it right). 54e7003 moves that check and shortens a cut-off label. Look at its walkthrough result and picture `16i-weight-from-plan` first.
+- Not built: METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 67% of the listed features existed before fuel planning.
 - All POH data is `unverified` until an instructor checks it.
 - The last walkthrough passed (commit 4f09654, 29 pictures) and the climb, descent, cruise and dashboard pictures were looked at.
 
 ## Next steps
-1. Fuel planning. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel graph includes start, taxi and takeoff, which the climb screen already takes out.
+1. The small open items in `ROADMAP.md`: runway left over and percentage used, climb gradient, custom margin, chosen runway on the dashboard. Then METAR.
 2. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
 
 ## Open questions for the owner
