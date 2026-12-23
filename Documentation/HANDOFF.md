@@ -7,6 +7,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Every open item in `ROADMAP.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
 - All POH data is `unverified` until an instructor checks it.
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
+- Branch `feature/ou-fleet`, not merged and not on the iPhone yet: OU's 28 aircraft on the Aircraft page. A new app icon is being chosen by the owner and goes into the same update. GitHub showed $10.91 of $12 used on 2026-12-23, before that branch's one CI run.
 
 ## Next steps
 1. Done on 2026-12-23, as the owner reported: installed on the iPhone. Updates: `INSTALL.md`, last section. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
