@@ -82,6 +82,20 @@ public enum Appearance: String, Codable, CaseIterable, Sendable {
     case system, light, dark
 }
 
+/// A section of the dashboard. Saved by name, so never rename or remove one.
+public enum DashboardSection: String, Codable, CaseIterable, Sendable {
+    case aircraft, departure, destination, travel, fuel
+}
+
+/// A flight put aside to open again. Results are worked out anew each time.
+public struct SavedFlight: Codable, Identifiable, Equatable, Sendable {
+    public var id = UUID()
+    public var name: String
+    public var saved: Date
+    public var profileID: UUID?
+    public var session: FlightSession
+}
+
 /// Everything saved on the device.
 public struct AppState: Codable, Equatable, Sendable {
     public var profiles: [AircraftProfile] = []
@@ -90,8 +104,43 @@ public struct AppState: Codable, Equatable, Sendable {
     public var appearance = Appearance.system
     /// General notes put away with "Got it", each tied to the dataset it was about.
     public var acknowledgedNotes: [String]?
+    /// What a new flight starts with. No reserve means it is asked for.
+    public var defaultMarginPercent: Double?
+    public var defaultReserveMinutes: Double? = 45
+    public var dashboardOrder: [DashboardSection]?
+    public var savedFlights: [SavedFlight]?
+    public var largerSliderSteps: Bool?
 
     public init() {}
+
+    /// The pilot's order, with any section it does not mention at the end.
+    public var dashboardSections: [DashboardSection] {
+        let chosen = dashboardOrder ?? []
+        return chosen + DashboardSection.allCases.filter { !chosen.contains($0) }
+    }
+
+    /// Aircraft, the current flight and saved flights stay.
+    public mutating func resetPreferences() {
+        var fresh = AppState()
+        (fresh.profiles, fresh.selectedProfileID, fresh.session, fresh.savedFlights) = (profiles, selectedProfileID, session, savedFlights)
+        self = fresh
+    }
+
+    public mutating func startNewFlight() {
+        session = FlightSession()
+        session.distanceMarginPercent = defaultMarginPercent
+        session.reserveMinutes = defaultReserveMinutes
+    }
+
+    public mutating func saveFlight(named name: String, at date: Date) {
+        savedFlights = [SavedFlight(name: name, saved: date, profileID: selectedProfileID, session: session)] + (savedFlights ?? [])
+    }
+
+    public mutating func open(_ flight: SavedFlight) {
+        session = flight.session
+        // Its aircraft may have been deleted since. Then none is selected, never another one.
+        selectedProfileID = profiles.first { $0.id == flight.profileID }?.id
+    }
 
     public var selectedProfile: AircraftProfile? { profiles.first { $0.id == selectedProfileID } }
 

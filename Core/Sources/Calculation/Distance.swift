@@ -4,7 +4,24 @@ public struct DistanceResult: Sendable {
     public let distanceFt: Double
     public let trace: CalculationTrace
 
-    public func withMargin(percent: Double) -> Double { distanceFt * (1 + percent / 100) }
+    /// The POH distance plus the pilot's own margin.
+    public func withMargin(percent: Double) throws -> Double {
+        try requireInRange(percent, 0...200, "Safety margin", "%")
+        return distanceFt * (1 + percent / 100)
+    }
+
+    public func use(ofRunwayFt runway: Double, marginPercent: Double) throws -> RunwayUse {
+        try requireInRange(runway, 1...30_000, "Runway available", "ft")
+        let needed = try withMargin(percent: marginPercent)
+        return RunwayUse(leftFt: runway - needed, percentUsed: needed / runway * 100)
+    }
+}
+
+/// How much of the runway the distance with the pilot's margin takes. Planning, not POH data.
+public struct RunwayUse: Equatable, Sendable {
+    /// Negative when the runway is too short.
+    public let leftFt: Double
+    public let percentUsed: Double
 }
 
 public enum Distance {

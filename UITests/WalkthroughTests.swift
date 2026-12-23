@@ -98,8 +98,7 @@ final class WalkthroughTests: XCTestCase {
         enter("Runway heading, °M", "270")
         enter("Wind speed, kt", "10")
         back()
-        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My safety margin'")).firstMatch).tap()
-        app.buttons["50%"].tap()
+        enter("My safety margin, %", "50")
         enter("Runway available, ft", "1500")
         toTop()
         expect("878 ft") // Tools/check_maths.py: 2,000 ft, 30 °C, 2,154 lb, 8.66 kt
@@ -141,6 +140,7 @@ final class WalkthroughTests: XCTestCase {
         shot("16c-climb")
         app.swipeUp()
         expect("436 ft/min")
+        expect("400 ft/nm") // 4,000 ft in 10.0 nm
         shot("16d-climb-more")
         back()
         open("Descent")
@@ -172,10 +172,27 @@ final class WalkthroughTests: XCTestCase {
         shot("16i-weight-from-plan")
         back()
 
+        tab("Dashboard")
+        app.navigationBars.buttons["Flights"].tap()
+        app.buttons["Save this flight"].tap()
+        app.buttons["Start a new flight"].tap()
+        app.buttons["Start new"].firstMatch.tap()
+        shot("16j-flights")
+        back()
+        expect("Enter pilot weight") // a new flight has nothing filled in
+        app.navigationBars.buttons["Flights"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My flight'")).firstMatch.tap()
+        app.buttons["Open flight"].firstMatch.tap()
+        back()
+        expect("2,154 lb")
+
         open("Aircraft reference")
         shot("17-reference")
         tab("Settings")
         shot("18-settings")
+        app.buttons["Dashboard order"].tap()
+        shot("18b-dashboard-order")
+        back()
         tab("Dashboard")
         toTop()
         expect("not independently verified") // stays here although acknowledged elsewhere

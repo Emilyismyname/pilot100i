@@ -23,6 +23,15 @@ struct TravelView: View {
                         rate(dataset, "At the departure") { try Travel.airport(model.state, .climb) }
                         rate(dataset, "At cruise altitude") { try Travel.cruise(model.state) }
                     }
+                    if let climb = try? Travel.evaluate(dataset, .climb, airport: Travel.airport(model.state, .climb), cruise: Travel.cruise(model.state)) {
+                        Section {
+                            ResultRow(label: "Average", value: "\(climb.gradientFtPerNm.shown()) ft/nm", note: "\(climb.heightFt.shown()) ft in \(climb.distanceNm.shown(1)) nm. Worked out by this app, not a POH figure.")
+                        } header: {
+                            Text("Climb gradient")
+                        } footer: {
+                            Text("Averaged over the whole climb in still air. A tailwind or cold air makes it flatter. Do not use it to clear obstacles.")
+                        }
+                    }
                 }
                 if let chart = dataset.travelCharts.first(where: { $0.phase == phase }) {
                     Section("Only valid for") { ForEach(phase == .climb ? dataset.climbRate.conditions : chart.conditions, id: \.self) { Text($0).font(.footnote) } }

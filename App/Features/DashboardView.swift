@@ -5,62 +5,80 @@ struct DashboardView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
-        let session = model.state.session
         List {
             if let note = model.dataset?.unverifiedNote.first { WarningLabel(text: note) }
-            Section("Aircraft") {
-                if model.state.profiles.isEmpty {
-                    Text("Add an aircraft in the Aircraft tab.").foregroundStyle(.secondary)
-                } else {
-                    Picker("Tail number", selection: $model.state.selectedProfileID) {
-                        Text("None").tag(UUID?.none)
-                        ForEach(model.state.profiles) { Text($0.tailNumber).tag(Optional($0.id)) }
-                    }
-                }
-                if let dataset = model.dataset, let profile = model.state.selectedProfile {
-                    NavigationLink { WeightAndBalanceView() } label: {
-                        Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: model.state.loading(dataset)) } content: { result in
-                            VStack(spacing: 8) {
-                                ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
-                                ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
-                                if result.burnExcursion != nil { ResultRow(label: "CG in flight", value: "Out of limits", status: .exceeded) }
-                            }
-                        }
-                    }
-                }
-            }
-            airport(session.departure, .departure)
-            airport(session.destination, .destination)
-            Section("Climb, cruise and descent") {
-                if model.state.session.cruiseAltitudeFt != nil { travel(.climb) }
-                NavigationLink { CruiseView() } label: {
-                    if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
-                        Outcome { try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat) } content: {
-                            ResultRow(label: "\($0.percentPower)% power", value: "\($0.tasKt.shown()) kt", note: "\($0.fuelFlowGPH.shown(1)) gal/h, \($0.rpm.shown()) RPM")
-                        }
-                    } else {
-                        Text("Enter cruise altitude and temperature").foregroundStyle(.secondary)
-                    }
-                }
-                if model.state.session.cruiseAltitudeFt != nil { travel(.descent) }
-            }
-            Section("Fuel") {
-                NavigationLink { FuelView() } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let fuel = session.fuelGal { ResultRow(label: "Usable fuel on board", value: "\(fuel.shown(1)) gal") }
-                        if let dataset = model.dataset, session.tripDistanceNm != nil {
-                            Outcome { try FuelPlan.forFlight(dataset, model.state) } content: { LandingFuelRow(plan: $0) }
-                        } else {
-                            Text("Enter trip distance").foregroundStyle(.secondary)
-                        }
-                    }
+            ForEach(model.state.dashboardSections, id: \.self) { section in
+                switch section {
+                case .aircraft: aircraft
+                case .departure: airport(model.state.session.departure, .departure)
+                case .destination: airport(model.state.session.destination, .destination)
+                case .travel: climbCruiseDescent
+                case .fuel: fuel
                 }
             }
             Section {
                 LabeledContent("Weather and airport data", value: "Entered by hand")
             } footer: {
                 Text("For planning only. Use the approved POH, current weather and NOTAMs, and your own judgment.")
+            }
+        }
+        .toolbar { NavigationLink { FlightsView() } label: { Label("Flights", systemImage: "tray.full") } }
+    }
+
+    private var aircraft: some View {
+        @Bindable var model = model
+        return Section("Aircraft") {
+            if model.state.profiles.isEmpty {
+                Text("Add an aircraft in the Aircraft tab.").foregroundStyle(.secondary)
+            } else {
+                Picker("Tail number", selection: $model.state.selectedProfileID) {
+                    Text("None").tag(UUID?.none)
+                    ForEach(model.state.profiles) { Text($0.tailNumber).tag(Optional($0.id)) }
+                }
+            }
+            if let dataset = model.dataset, let profile = model.state.selectedProfile {
+                NavigationLink { WeightAndBalanceView() } label: {
+                    Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: model.state.loading(dataset)) } content: { result in
+                        VStack(spacing: 8) {
+                            ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
+                            ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
+                            if result.burnExcursion != nil { ResultRow(label: "CG in flight", value: "Out of limits", status: .exceeded) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var climbCruiseDescent: some View {
+        let session = model.state.session
+        return Section("Climb, cruise and descent") {
+            if model.state.session.cruiseAltitudeFt != nil { travel(.climb) }
+            NavigationLink { CruiseView() } label: {
+                if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
+                    Outcome { try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat) } content: {
+                        ResultRow(label: "\($0.percentPower)% power", value: "\($0.tasKt.shown()) kt", note: "\($0.fuelFlowGPH.shown(1)) gal/h, \($0.rpm.shown()) RPM")
+                    }
+                } else {
+                    Text("Enter cruise altitude and temperature").foregroundStyle(.secondary)
+                }
+            }
+            if model.state.session.cruiseAltitudeFt != nil { travel(.descent) }
+        }
+    }
+
+    private var fuel: some View {
+        let session = model.state.session
+        return Section("Fuel") {
+            NavigationLink { FuelView() } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let fuel = session.fuelGal { ResultRow(label: "Usable fuel on board", value: "\(fuel.shown(1)) gal") }
+                    if let dataset = model.dataset, session.tripDistanceNm != nil {
+                        Outcome { try FuelPlan.forFlight(dataset, model.state) } content: { LandingFuelRow(plan: $0) }
+                    } else {
+                        Text("Enter trip distance").foregroundStyle(.secondary)
+                    }
+                }
             }
         }
     }

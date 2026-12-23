@@ -2,7 +2,12 @@ import Foundation
 
 public struct TravelResult: Sendable {
     public let minutes, fuelGal, distanceNm: Double
+    /// Between the pressure altitudes of the airport and cruise.
+    public let heightFt: Double
     public let trace: CalculationTrace
+
+    /// Average over the whole climb or descent without wind. Worked out by this app, not a POH figure.
+    public var gradientFtPerNm: Double { heightFt / distanceNm }
 }
 
 public struct RateOfClimb: Sendable {
@@ -67,7 +72,7 @@ public enum Travel {
         ]
         trace.assumptions = chart.conditions + ["No wind."] + common
             + (phase == .climb ? ["Start, taxi and takeoff fuel is not included. The graph has it in both readings, so it drops out."] : [])
-        return TravelResult(minutes: minutes, fuelGal: fuel, distanceNm: distance, trace: trace)
+        return TravelResult(minutes: minutes, fuelGal: fuel, distanceNm: distance, heightFt: cruise.pressureAltitudeFt - airport.pressureAltitudeFt, trace: trace)
     }
 
     public static func rateOfClimb(_ dataset: AircraftDataset, at point: Point) throws -> RateOfClimb {

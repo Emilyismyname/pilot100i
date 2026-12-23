@@ -33,10 +33,7 @@ struct DistanceView: View {
                         }
                         .pickerStyle(.segmented)
                     }
-                    Picker("My safety margin", selection: session.distanceMarginPercent) {
-                        Text("None").tag(Double?.none)
-                        ForEach([10.0, 25, 50], id: \.self) { Text("\($0.shown())%").tag(Optional($0)) }
-                    }
+                    NumericInput(label: "My safety margin", unit: "%", value: session.distanceMarginPercent, range: 0...100, step: 5)
                     NumericInput(label: "Runway available", unit: "ft", value: airport.runwayLengthFt, range: 0...15_000, step: 100)
                 }
                 if let chart = charts(dataset).first(where: { phase == .landing || $0.flapsDeg == model.state.session.takeoffFlapsDeg }) {
@@ -77,11 +74,15 @@ struct DistanceView: View {
         let session = model.state.session
         let runway = (phase == .takeoff ? session.departure : session.destination).runwayLengthFt
         Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: over50Ft) } content: { result in
-            let margin = session.distanceMarginPercent ?? 0, needed = result.withMargin(percent: margin)
+            let margin = session.distanceMarginPercent ?? 0
             ResultRow(label: title, value: "\(result.distanceFt.shown()) ft", note: result.trace.category.rawValue)
-            if margin > 0 { ResultRow(label: "With my \(margin.shown())%", value: "\(needed.shown()) ft", note: "My margin, not from the POH") }
-            if let runway, needed > runway {
-                ResultRow(label: "Runway", value: "\((needed - runway).shown()) ft short", status: .exceeded)
+            if margin != 0 {
+                Outcome { try result.withMargin(percent: margin) } content: {
+                    ResultRow(label: "With my \(margin.shown())%", value: "\($0.shown()) ft", note: "My margin, not from the POH")
+                }
+            }
+            if let runway {
+                Outcome { try result.use(ofRunwayFt: runway, marginPercent: margin) } content: { RunwayUseRow(use: $0) }
             }
             ForEach(result.trace.warnings.filter { !shared.contains($0) }, id: \.self) { WarningLabel(text: $0) }
             Notes(texts: result.trace.notes, dataset: dataset)
@@ -96,5 +97,15 @@ struct DistanceView: View {
                 Text(result.trace.category.rawValue)
             }
         }
+    }
+}
+
+/// Never green: enough runway on paper does not make a takeoff or landing safe.
+struct RunwayUseRow: View {
+    let use: RunwayUse
+
+    var body: some View {
+        ResultRow(label: "Runway", value: "\(abs(use.leftFt).shown()) ft \(use.leftFt < 0 ? "short" : "left")",
+                  note: "Uses \(use.percentUsed.shown())% of it", status: use.leftFt < 0 ? .exceeded : .neutral)
     }
 }

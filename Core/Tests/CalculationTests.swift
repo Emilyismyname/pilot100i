@@ -235,7 +235,14 @@ final class DistanceTests: XCTestCase {
         state.session.takeoffFlapsDeg = 25
         let result = try Distance.forFlight(dataset, state, .takeoff, over50Ft: true)
         XCTAssertEqual(result.distanceFt, 1_674, accuracy: 16.7)
-        XCTAssertEqual(result.withMargin(percent: 50), result.distanceFt * 1.5, accuracy: 1e-9)
+        XCTAssertEqual(try result.withMargin(percent: 50), result.distanceFt * 1.5, accuracy: 1e-9)
+        XCTAssertThrowsError(try result.withMargin(percent: -10), "a margin never shortens the POH distance")
+        // The printed example is 1,674 ft. With 50% on top that is 2,511 ft, 84% of 3,000 ft.
+        let use = try result.use(ofRunwayFt: 3_000, marginPercent: 50)
+        XCTAssertEqual(use.leftFt, 489, accuracy: 25)
+        XCTAssertEqual(use.percentUsed, 83.7, accuracy: 1)
+        XCTAssertLessThan(try result.use(ofRunwayFt: 1_500, marginPercent: 0).leftFt, 0)
+        XCTAssertThrowsError(try result.use(ofRunwayFt: 0, marginPercent: 0))
         XCTAssertGreaterThan(try Distance.forFlight(dataset, state, .takeoff, over50Ft: true, usingWind: false).distanceFt, result.distanceFt)
     }
 }
@@ -258,6 +265,7 @@ final class TravelTests: XCTestCase {
         XCTAssertEqual(climb.minutes, 9, accuracy: 1)
         XCTAssertEqual(climb.fuelGal, 2, accuracy: 0.5)
         XCTAssertEqual(climb.distanceNm, 12, accuracy: 1)
+        XCTAssertEqual(climb.gradientFtPerNm, 333, accuracy: 30) // 4,000 ft in 12 nm, give or take the printed mile
         let descent = try travel(.descent, (2_500, 21), (6_000, 15))
         XCTAssertEqual(descent.minutes, 10, accuracy: 1)
         XCTAssertEqual(descent.fuelGal, 1.9, accuracy: 0.1)

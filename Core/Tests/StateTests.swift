@@ -32,6 +32,58 @@ final class StateTests: XCTestCase {
         XCTAssertNil(old.reserveMinutes, "asks for a reserve instead of assuming one")
     }
 
+    func testNewFlightStartsWithThePilotsDefaults() {
+        var state = AppState()
+        state.session.pilotLb = 180
+        state.startNewFlight()
+        XCTAssertEqual(state.session, FlightSession())
+        state.defaultMarginPercent = 50
+        state.defaultReserveMinutes = nil
+        state.startNewFlight()
+        XCTAssertEqual(state.session.distanceMarginPercent, 50)
+        XCTAssertNil(state.session.reserveMinutes)
+    }
+
+    func testSavedFlightComesBackWithItsAircraftOrNone() throws {
+        let store = StateStore(url: folder.appendingPathComponent("state.json"))
+        var state = AppState(), first = AircraftProfile(), second = AircraftProfile()
+        first.tailNumber = "N1"
+        second.tailNumber = "N2"
+        state.save(first)
+        state.save(second)
+        state.session.fuelGal = 30
+        state.saveFlight(named: "KOUN to KCHK", at: Date(timeIntervalSince1970: 1_700_000_000))
+        try store.save(state)
+        state = try store.load().state
+        let flight = try XCTUnwrap(state.savedFlights?.first)
+        state.startNewFlight()
+        state.selectedProfileID = second.id
+        state.open(flight)
+        XCTAssertEqual(state.session.fuelGal, 30)
+        XCTAssertEqual(state.selectedProfile, first)
+        state.deleteProfile(first.id)
+        state.selectedProfileID = second.id
+        state.open(flight)
+        XCTAssertNil(state.selectedProfile, "must not jump to another aircraft on its own")
+    }
+
+    func testDashboardOrderAndReset() {
+        var state = AppState()
+        XCTAssertEqual(state.dashboardSections, DashboardSection.allCases)
+        state.dashboardOrder = [.fuel, .aircraft] // as if saved before the other sections existed
+        XCTAssertEqual(state.dashboardSections, [.fuel, .aircraft, .departure, .destination, .travel])
+        state.save(AircraftProfile())
+        state.session.fuelGal = 30
+        state.saveFlight(named: "A", at: .now)
+        let before = state
+        state.resetPreferences()
+        XCTAssertNil(state.dashboardOrder)
+        XCTAssertEqual(state.profiles, before.profiles)
+        XCTAssertEqual(state.selectedProfileID, before.selectedProfileID)
+        XCTAssertEqual(state.session, before.session)
+        XCTAssertEqual(state.savedFlights, before.savedFlights)
+    }
+
     func testUnreadableFileIsKept() throws {
         let store = StateStore(url: folder.appendingPathComponent("state.json"))
         try store.save(AppState())

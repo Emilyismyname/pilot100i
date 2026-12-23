@@ -10,6 +10,7 @@ struct NumericInput: View {
     var step = 1.0
     var decimals = 0
 
+    @Environment(AppModel.self) private var model
     @State private var text = ""
     @FocusState private var editing: Bool
 
@@ -27,7 +28,7 @@ struct NumericInput: View {
                     .accessibilityLabel("\(label), \(unit)")
                 Text(unit).foregroundStyle(.secondary)
             }
-            Slider(value: sliderValue, in: range, step: step)
+            Slider(value: sliderValue, in: range, step: model.state.largerSliderSteps == true ? step * 5 : step)
                 .accessibilityLabel(label)
                 .accessibilityValue(value.map { "\(formatted($0)) \(unit)" } ?? "Not set")
             if let message { Text(message).font(.footnote).foregroundStyle(.red) }
