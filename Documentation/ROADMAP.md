@@ -8,7 +8,8 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 ## Phase 2, interface and infrastructure
 - Simulator: navigation, input component, dashboard, aircraft profiles, shared flight, calculation details, settings
 - Done: saving and loading of state (in the core)
-- Planned: units, input increments, dashboard order, recent airports and calculations
+- Planned: units, input increments, dashboard order, recent airports and calculations, default margin, default reserve
+- [ ] Dashboard: chosen runway, fuel on board, current weather
 - [x] First CI run on a Mac
 - [x] Launch the app and look at its screens
 
@@ -23,10 +24,16 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 - [x] Digitize Figs. 5-15, 5-17 (climb) and 5-37 (descent)
 - [ ] Check every digitized chart against its printed example and hand readings, with a stated tolerance
 - [x] Climb and descent module
+- [ ] Takeoff and landing: runway left over and percentage of runway used (now only a warning when it is too short)
+- [ ] Climb gradient, kept apart from the POH figures
+- [ ] Cruise: groundspeed, time en route, fuel for a distance, range, endurance
 - [ ] Source chart display if copyright allows
 
 ## Phase 5, flight planning
-- [ ] Fuel planning, custom margin percentage, METAR, airport data
+- [ ] Fuel planning with reserves
+- [ ] Custom margin percentage
+- [ ] METAR with age shown, weather refresh setting
+- [ ] Airport data
 
 ## Phase 6, refinement
 - [ ] Accessibility, light and dark mode, performance, error handling on real devices

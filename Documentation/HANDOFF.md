@@ -5,7 +5,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 ## Where things stand
 - Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
 - Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent.
-- Not built: fuel planning, METAR and airport data, custom margin percentage.
+- Not built: fuel planning, METAR and airport data, and the smaller open items in `ROADMAP.md`. Compared with the owner's full brief on 2026-12-22: about 67% of the listed features exist.
 - All POH data is `unverified` until an instructor checks it.
 - The last walkthrough passed (commit 4f09654, 29 pictures) and the climb, descent, cruise and dashboard pictures were looked at.
 
