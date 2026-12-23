@@ -16,7 +16,7 @@ jobs:
       - shell: bash
         run: |
           udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i -destination "id=$udid" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/full.log
+          xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i -destination "id=$udid" -test-timeouts-enabled YES -maximum-test-execution-time-allowance 720 -default-test-execution-time-allowance 720 CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/full.log
       - if: always()
         env:
           TOKEN: ${{ github.token }}
