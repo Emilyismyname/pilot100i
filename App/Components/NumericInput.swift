@@ -1,3 +1,4 @@
+import PerformanceCore
 import SwiftUI
 
 /// A number entered by typing or by slider, always in step. Nil means not entered.

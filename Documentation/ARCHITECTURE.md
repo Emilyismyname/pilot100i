@@ -8,8 +8,8 @@
 - **State** (`AppState`): profiles, selection, current flight and preferences, saved by `StateStore` as one JSON file. An unreadable file is moved aside, never overwritten.
 - **App**: `AppModel` holds `AppState` and the dataset. Views bind to it and call the core on every change.
 
-## Planned: takeoff and landing charts
-Each graph has three stages: temperature and pressure altitude, then weight, then wind. The dataset will hold the digitized curves of each stage. The engine will follow the guide lines from the reference line, as the POH example arrows do, rather than fit one formula to the whole chart.
+## Takeoff and landing charts
+Each graph has three stages: temperature and pressure altitude, then weight, then wind. The dataset holds the digitized curves of each stage. The engine follows the guide lines from the reference line, as the POH example arrows do, rather than fit one formula to the whole chart.
 
-## Planned: services
-Weather and airport lookups will fill `AirportConditions`. Calculators never call the network.
+## Weather and airports
+`AviationWeather` in the core makes the addresses and reads the answers. `AppModel` downloads them and fills `AirportConditions`. Calculators never call the network and do not know where a value came from.

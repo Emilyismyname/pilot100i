@@ -13,7 +13,7 @@
 | 9 | A CG that meets the limit only after rounding to 0.1 in shows as a caution, not exceeded | Owner's decision, 2026-12-22. The POH accepts it in Fig. 6-9 |
 | 10 | An instructor verifies each dataset against the POH | Owner's decision, 2026-12-22 |
 | 11 | A pass against unverified POH limits shows neutral, not green | The brief reserves neutral for unverified status |
-| 12 | Nothing that costs money: no paid Apple account, TestFlight or App Store | Owner's decision, 2026-12-22. An iMac on macOS 15.6 or later is available later for a free install |
+| 12 | Nothing that costs money: no paid Apple account, TestFlight or App Store | Owner's decision, 2026-12-22. Corrected 2026-12-23: the iMac is a 2017 model on macOS 13.7, too old for the Xcode this project needs. GitHub builds the app file instead (`app-file.yml`) |
 | 13 | Distance graphs are measured from the scan by a script kept in `Tools` | Anyone with the POH can repeat every number |
 | 14 | Between altitude lines, distances are interpolated at the same ISA deviation | Makes the whole printed area usable. Same method as cruise |
 | 15 | Takeoff and landing below sea level pressure altitude, over 15 kt headwind or under 2,000 lb use the value at the graph's edge, labelled with the limit and the entered value | Owner's decision, 2026-12-22. The real distance should be shorter there, so the edge errs on the long side. Everything else off the graph is still refused |
@@ -23,6 +23,19 @@
 | 19 | A new flight starts with a 45 minute reserve at cruise fuel flow, always labelled as the pilot's choice | Owner's decision, 2026-12-22 |
 | 20 | The cruise headwind also slows the climb and descent. A tailwind counts in cruise only | The POH gives those distances without wind. Both choices err toward more fuel |
 | 21 | An empty flight fuel burn is taken from the fuel plan. A typed one always wins | One entry less, and the landing weight follows the plan |
+| 22 | The safety margin is one entry from 0 to 100% instead of a list of 10, 25 and 50 | Covers the list and any other number with one control |
+| 23 | Airports, runways and weather come from one service, aviationweather.gov | Free, U.S. government, no account. It has elevation, variation, runway directions and lengths, and METARs |
+| 24 | Another airport empties every value of the old one. A report also empties what it does not contain | An old value next to a new airport would look right and be wrong |
+| 25 | Weather changed by hand is never refreshed by itself. A runway heading more than 20° off the runway's number is not used | The pilot's entry wins, and a wrong direction would turn a headwind into a tailwind |
+| 26 | No weather from a nearby station when the airport has none | Which station is close enough is the pilot's judgment |
+| 27 | The runway length is the whole pavement, said so on screen | The source has no displaced thresholds or declared distances |
+| 28 | Saved flights instead of a list of past calculations | Opening one brings back every calculation, worked out anew |
+| 29 | °F and hPa for entries only. Weights, fuel, distances and calculation details stay in the POH's units | Fewer conversions to get wrong, and details can be compared with the POH |
+| 30 | One switch for five times larger slider steps instead of a step for each field | Exact values are typed anyway |
+| 31 | The climb gradient is an average over the whole climb without wind, from the pressure altitudes | Needs no figure the POH does not give. Said on screen not to be for obstacles |
+| 32 | No pictures of the POH's graphs in the app | Copyright. Every result names its figure and page |
+
+Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them.
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

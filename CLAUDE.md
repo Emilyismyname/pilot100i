@@ -10,7 +10,8 @@ Starting a new session: read `Documentation/HANDOFF.md` first.
 - Distance graphs: `python -X utf8 Tools/digitize_charts.py <POH pdf> <empty work folder>` rewrites `distanceCharts` in the dataset (about a minute, Windows). Then run `check_maths.py`.
 - Transcription check: `python Tools/check_cruise_tables.py <POH pdf>`
 - App pictures: `git push -f origin main:shots`, then fetch branch `screenshots` (pictures and `log.txt`, about 5 minutes). Look at the pictures, a pass is not enough.
-- App (macOS only): `xcodegen`, then build scheme `Pilot100i`. The owner works on Windows and rarely has access to their iMac, so CI (`.github/workflows/ci.yml`) is the only app compiler so far.
+- App file for a real iPhone (unsigned): `git push -f origin main:build-app`, then fetch branch `app-file` (about 3 minutes).
+- App (macOS only): `xcodegen`, then build scheme `Pilot100i`. The owner works on Windows and their iMac is too old for this project, so CI (`.github/workflows/ci.yml`) is the only app compiler so far.
 - On Windows the project path can hit the 260-character limit. Keep file names short.
 
 ## Rules that must not be broken
