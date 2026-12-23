@@ -9,7 +9,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
 
 ## Next steps
-1. Install on the iPhone from the iMac: `INSTALL.md`. The app file is on branch `app-file`.
+1. Install on the iPhone from the iMac: `INSTALL.md`. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
 2. Try everything on the iPhone: sliders, keyboard, airports without a connection, text size, VoiceOver.
 3. The instructor checks the POH data with the check sheet.
 
@@ -28,7 +28,7 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 
 ## Things that cost time
 - Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler. To see why a run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
-- The free GitHub plan includes $12 of build time a month, about 190 Mac minutes (checked 2026-12-22). A walkthrough takes about 13 (about $0.85), a push about 2. December stood at about $9 after the night of 2026-12-23. Put `[skip ci]` in documentation-only commits. Whether a payment card is on the account was not checked.
+- The free GitHub plan includes $12 of build time a month, about 190 Mac minutes (checked 2026-12-22). A walkthrough takes about 13 (about $0.85), a push about 2. After the night of 2026-12-23 about $11 of December's $12 was used (estimate, the billing page lags), so expect builds to stop until January 1. A $0 budget blocks any charge. Put `[skip ci]` in documentation-only commits. Whether a payment card is on the account was not checked.
 - A passing walkthrough does not mean the screens look right. Look at the pictures.
 - The POH is `100ipoh.pdf` in the owner's Downloads folder. PDF page = printed page + 144 in Section 5. Never commit it or images of its pages.
 - Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log`.

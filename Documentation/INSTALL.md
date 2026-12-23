@@ -16,7 +16,7 @@ Checked on 2026-12-23:
 4. Click the AltServer icon, **Install AltStore**, then the iPhone. Sign in with an Apple ID. A separate free one keeps the main account out of it.
 5. On the iPhone: Settings, General, **VPN & Device Management**, tap the Apple ID, tap **Trust**.
 6. On the iPhone: Settings, Privacy & Security, turn on **Developer Mode**. The iPhone restarts.
-7. Get `Pilot100i.ipa` onto the iPhone, for example with the OneDrive app, and save it to the Files app.
+7. Get `Pilot100i.ipa` onto the iPhone: in the OneDrive app, open Jude Vault, Files, `Pilot100i.ipa`, and save it to the Files app.
 8. Open AltStore, **My Apps**, tap **+**, and choose `Pilot100i.ipa`.
 
 ## Keeping it working
