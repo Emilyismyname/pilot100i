@@ -131,7 +131,7 @@ struct DashboardView: View {
             NavigationLink { WindView(end: end) } label: {
                 Outcome { try airport.windComponents() } content: { wind in
                     VStack {
-                        ResultRow(label: wind.headwindKt >= 0 ? "Headwind" : "Tailwind", value: "\(abs(wind.headwindKt).shown()) kt")
+                        ResultRow(label: wind.headwindKt >= 0 ? "Headwind" : "Tailwind", value: "\(abs(wind.headwindKt).shown()) kt", status: wind.headwindKt < -0.5 ? .caution : .neutral)
                         ResultRow(label: "Crosswind", value: "\(abs(wind.crosswindKt).shown()) kt")
                     }
                 }

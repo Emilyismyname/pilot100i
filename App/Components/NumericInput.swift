@@ -15,6 +15,7 @@ struct NumericInput: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
     @FocusState private var editing: Bool
+    @ScaledMetric private var fieldWidth = 110.0 // grows with the text, so no digit is cut off
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -25,7 +26,7 @@ struct NumericInput: View {
                     .keyboardType(range.lowerBound < 0 ? .numbersAndPunctuation : .decimalPad)
                     .multilineTextAlignment(.trailing)
                     .font(.title3.monospacedDigit().weight(.semibold))
-                    .frame(maxWidth: 110, minHeight: 44)
+                    .frame(maxWidth: fieldWidth, minHeight: 44)
                     .focused($editing)
                     .accessibilityLabel("\(label), \(display.name)")
                 Text(display.name).foregroundStyle(.secondary)

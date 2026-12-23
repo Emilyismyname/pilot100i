@@ -1,0 +1,25 @@
+# Installing on the owner's iPhone, for free
+
+GitHub builds the app file. AltServer on the iMac signs it with a free Apple ID and installs it. **Not tried yet.** No report was found of AltStore on iOS 27.3, good or bad.
+
+Checked on 2026-12-23:
+- AltServer for Mac needs macOS 11 or later ([altstore.io](https://altstore.io)). The iMac has 13.7. It does not need Xcode for this.
+- AltServer 1.8.7 for Windows does not work on the owner's PC: Smart App Control blocks its signing library `ldid.dll`, which is not signed. Leave Smart App Control on.
+
+## Make the app file
+`git push -f origin main:build-app`, wait about 3 minutes, `git fetch origin app-file`, then `git show origin/app-file:Pilot100i.ipa > Pilot100i.ipa`. The commit message on `app-file` is the commit it was built from.
+
+## First time, about 20 minutes, by the owner
+1. On the iMac, go to altstore.io and download **AltServer macOS**. Move it to Applications and open it. A small icon appears in the menu bar at the top.
+2. Connect the iPhone by cable, unlock it and tap **Trust**.
+3. In Finder, click the iPhone in the side bar, tick **Show this iPhone when on Wi-Fi** and click **Apply**.
+4. Click the AltServer icon, **Install AltStore**, then the iPhone. Sign in with an Apple ID. A separate free one keeps the main account out of it.
+5. On the iPhone: Settings, General, **VPN & Device Management**, tap the Apple ID, tap **Trust**.
+6. On the iPhone: Settings, Privacy & Security, turn on **Developer Mode**. The iPhone restarts.
+7. Get `Pilot100i.ipa` onto the iPhone, for example with the OneDrive app, and save it to the Files app.
+8. Open AltStore, **My Apps**, tap **+**, and choose `Pilot100i.ipa`.
+
+## Keeping it working
+An app signed with a free Apple ID opens for 7 days. AltStore renews it by itself when the iMac is awake, AltServer is open there and both are on the same Wi-Fi. By hand: AltStore, My Apps, **Refresh All**.
+
+A newer `Pilot100i.ipa` goes over the old one in the same way. Do not delete the app first: that also deletes the aircraft and flights in it.

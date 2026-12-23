@@ -38,9 +38,18 @@ struct ResultRow: View {
                 if let icon = status.icon { Image(systemName: icon).foregroundStyle(status.color) }
                 Text(value).font(.title2.monospacedDigit().bold())
             }
-            if let note { Text(note).font(.footnote).foregroundStyle(status == .neutral ? .secondary : status.color) }
+            if let note { Text(note).font(.footnote).foregroundStyle(noteColor) }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Orange text is hard to read on white, so a caution only colors its icon.
+    private var noteColor: Color {
+        switch status {
+        case .neutral: .secondary
+        case .exceeded: .red
+        case .good, .caution: .primary
+        }
     }
 }
 

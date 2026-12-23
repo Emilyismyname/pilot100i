@@ -20,7 +20,8 @@ struct DistanceView: View {
                     ForEach(shared, id: \.self) { WarningLabel(text: $0) }
                     Notes(texts: dataset.unverifiedNote, dataset: dataset)
                 }
-                if let wind = try? airport.wrappedValue.windComponents().headwindKt, wind > 0 {
+                if let wind = try? airport.wrappedValue.windComponents().headwindKt, wind > 0,
+                   (try? Distance.forFlight(dataset, model.state, phase, over50Ft: true, usingWind: false)) != nil || (try? Distance.forFlight(dataset, model.state, phase, over50Ft: false, usingWind: false)) != nil {
                     Section("Without the headwind") {
                         noWind(dataset, "Ground roll", over50Ft: false)
                         noWind(dataset, "Over a 50 ft obstacle", over50Ft: true)

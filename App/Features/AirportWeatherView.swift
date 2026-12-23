@@ -8,6 +8,7 @@ struct AirportWeatherView: View {
     @State private var code = ""
     @State private var message: String?
     @State private var loading = false
+    @FocusState private var typing: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -16,7 +17,7 @@ struct AirportWeatherView: View {
             EndPicker(end: $end).disabled(loading)
             Section {
                 TextField("Four-letter code, such as KOUN", text: $code)
-                    .textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.go)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.go).focused($typing)
                     .accessibilityLabel("Airport code")
                     .onSubmit { get(code) }
                 Button { get(code) } label: {
@@ -78,6 +79,7 @@ struct AirportWeatherView: View {
     private func get(_ code: String) {
         guard !loading else { return }
         let end = end
+        typing = false
         self.code = code.uppercased()
         loading = true
         message = nil

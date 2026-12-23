@@ -12,7 +12,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 
 ## Next steps
 1. The small open items in `ROADMAP.md`: runway left over and percentage used, climb gradient, custom margin, chosen runway on the dashboard. Then METAR.
-2. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
+2. Install on the iPhone: `INSTALL.md`.
 
 ## Open questions for the owner
 1. Answered yes on 2026-12-22, see decision 15. The instructor's check sheet is made with `python -X utf8 Tools/make_check_sheet.py <output.html>`. Print it or save it as PDF, and make a new one whenever the dataset changes.

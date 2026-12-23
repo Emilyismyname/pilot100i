@@ -186,7 +186,8 @@ final class WalkthroughTests: XCTestCase {
         app.textFields["Airport code"].tap()
         app.typeText("koun")
         app.buttons["Get airport and weather"].tap()
-        XCTAssertTrue(app.staticTexts["1,181 ft"].waitForExistence(timeout: 30), "no airport data")
+        XCTAssertTrue(app.buttons["Get again"].waitForExistence(timeout: 30), "no airport data")
+        expect("1,181 ft") // the FAA's 1,182 ft, rounded to metres by the service
         shot("16k-airport")
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Runway'")).firstMatch).tap()
         app.buttons["18"].firstMatch.tap()
@@ -225,6 +226,15 @@ final class WalkthroughTests: XCTestCase {
         shot("20b-dashboard-fuel")
 
         tab("Settings")
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Temperature'")).firstMatch).tap()
+        app.buttons["°F"].firstMatch.tap()
+        shot("20c-settings-units")
+        open("Atmosphere")
+        XCTAssertEqual(app.textFields["Temperature, °F"].value as? String, "86") // 30 °C
+        shot("20d-fahrenheit")
+        back()
+        tab("Settings")
+        toTop()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Appearance'")).firstMatch.tap()
         app.buttons["Dark"].tap()
         app.terminate()
