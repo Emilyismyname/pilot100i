@@ -842,7 +842,7 @@
    "over50Ft": false,
    "source": {"item": "Fig. 5-43", "page": "5-33", "pdfPage": 177},
    "conditions": ["Power off approach, flaps 40°, full stall touchdown, maximum braking.", "Paved, level, dry runway."],
-   "note": "The POH page for this graph carries a small \"Archer III\" label.",
+   "note": "This POH page is marked Archer III. Ask your instructor if it applies.",
    "minFt": 600,
    "maxFt": 1300,
    "altitudes": [

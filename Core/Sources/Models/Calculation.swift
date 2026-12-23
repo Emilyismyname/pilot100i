@@ -19,7 +19,7 @@ public enum PerformanceError: Error, Equatable, LocalizedError, Sendable {
 /// What kind of number a result is. The UI must always show this next to POH-derived values.
 public enum ResultCategory: String, Codable, Sendable {
     case published = "Published POH value"
-    case interpolated = "Interpolated from POH"
+    case interpolated = "Worked out from the POH"
     case graphEdge = "Edge of the POH graph"
     case pohMethod = "POH method and data"
     case formula = "Standard formula, not from the POH"
@@ -35,7 +35,10 @@ public struct CalculationTrace: Sendable {
     public var inputs: [Line] = []
     public var steps: [Line] = []
     public var assumptions: [String] = []
+    /// About this flight's numbers. Always shown.
     public var warnings: [String] = []
+    /// The same on every flight, so the pilot may put them away.
+    public var notes: [String] = []
 }
 
 func requireInRange(_ value: Double, _ range: ClosedRange<Double>, _ input: String, _ unit: String) throws {

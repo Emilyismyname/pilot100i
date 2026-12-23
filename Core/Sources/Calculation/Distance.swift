@@ -8,6 +8,13 @@ public struct DistanceResult: Sendable {
 }
 
 public enum Distance {
+    /// `isAtMost`: the graph only shows that the distance is this or shorter.
+    private struct Reading {
+        var ft: Double
+        var isAtMost = false
+        var text: String { String(format: "%.0f ft", ft) + (isAtMost ? " or less" : "") }
+    }
+
     /// Takeoff or landing for the planned flight. `usingWind: false` gives the no-wind distance.
     public static func forFlight(
         _ dataset: AircraftDataset, _ state: AppState, _ phase: AircraftDataset.Phase, over50Ft: Bool, usingWind: Bool = true
@@ -26,7 +33,8 @@ public enum Distance {
 
     /// Follows the graph's three sections. Between two printed lines the distance is shared out in proportion.
     /// Below the lowest altitude or weight, or above the strongest headwind, the real distance is shorter than at the
-    /// graph's edge, so the edge is used and labelled (decision 15). Anything else off the graph is refused.
+    /// graph's edge, so the edge is used and labelled (decision 15). The same goes for a landing shown to be no longer than the bottom
+    /// of the distance scale (decision 16). Anything else off the graph is refused.
     public static func evaluate(
         _ dataset: AircraftDataset, _ phase: AircraftDataset.Phase, flapsDeg: Int, over50Ft: Bool,
         pressureAltitudeFt: Double, oatC: Double, weightLb: Double, headwindKt: Double
@@ -45,9 +53,14 @@ public enum Distance {
         let headwind = headwindKt > chart.headwindMaxKt ? edge(chart.headwindMaxKt, headwindKt, "kt", "headwind") : headwindKt
 
         let atMaxWeight = try reference(chart, altitude, oatC)
-        let noWind = try adjust(chart, atMaxWeight, forWeight: weight)
-        let distance = try adjust(chart, noWind, forHeadwind: headwind)
-        guard (chart.minFt...chart.maxFt).contains(distance) else { throw offChart(chart, "wind") }
+        let noWind = try adjust(chart, Reading(ft: atMaxWeight), forWeight: weight)
+        var distance = try adjust(chart, noWind, forHeadwind: headwind)
+        if phase == .landing, distance.ft <= chart.minFt {
+            distance = Reading(ft: chart.minFt, isAtMost: true)
+            edges.append("\(Int(chart.minFt).formatted()) ft or less. The graph stops here.")
+        } else if distance.isAtMost || !(chart.minFt...chart.maxFt).contains(distance.ft) {
+            throw offChart(chart, headwind == 0 ? "weight" : "wind")
+        }
 
         var trace = CalculationTrace(category: edges.isEmpty ? .interpolated : .graphEdge, source: chart.source)
         trace.inputs = [
@@ -59,8 +72,8 @@ public enum Distance {
         ]
         trace.steps = [
             .init(label: String(format: "At %.0f lb, no wind", chart.weightsLb[0]), value: String(format: "%.0f ft", atMaxWeight)),
-            .init(label: String(format: "Adjusted to %.0f lb, no wind", weight), value: String(format: "%.0f ft", noWind)),
-            .init(label: String(format: "With %.1f kt %@", abs(headwind), headwind < 0 ? "tailwind" : "headwind"), value: String(format: "%.0f ft", distance)),
+            .init(label: String(format: "Adjusted to %.0f lb, no wind", weight), value: noWind.text),
+            .init(label: String(format: "With %.1f kt %@", abs(headwind), headwind < 0 ? "tailwind" : "headwind"), value: distance.text),
         ]
         trace.assumptions = chart.conditions + [
             "Read from the printed graph by measuring a scan of the page.",
@@ -68,8 +81,9 @@ public enum Distance {
             "The POH has no correction for slope, grass, or a wet or contaminated runway.",
             "Steady wind only. Gusts are not used.",
         ]
-        trace.warnings = edges + (chart.note.map { [$0] } ?? [])
-        return DistanceResult(distanceFt: distance, trace: trace)
+        trace.warnings = edges
+        trace.notes = chart.note.map { [$0] } ?? []
+        return DistanceResult(distanceFt: distance.ft, trace: trace)
     }
 
     /// Between two altitude lines at the same ISA deviation, so the whole printed area is usable.
@@ -93,7 +107,7 @@ public enum Distance {
             ? low.y : interpolate(altitudeFt, [low, onLine(above)], input: "Pressure altitude", unit: "ft")
     }
 
-    private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Double, forWeight weight: Double) throws -> Double {
+    private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Reading, forWeight weight: Double) throws -> Reading {
         let weights = chart.weightsLb
         try requireInRange(weight, weights.last!...weights.first!, "Weight", "lb")
         if weight == weights[0] { return distance }
@@ -107,7 +121,7 @@ public enum Distance {
         return try between(lines, distance, chart, "weight")
     }
 
-    private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Double, forHeadwind wind: Double) throws -> Double {
+    private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Reading, forHeadwind wind: Double) throws -> Reading {
         try requireInRange(abs(wind), 0...(wind < 0 ? chart.tailwindMaxKt : chart.headwindMaxKt), wind < 0 ? "Tailwind" : "Headwind", "kt")
         if wind == 0 { return distance }
         let share = wind > 0 ? wind / chart.headwindMaxKt : -wind / chart.tailwindMaxKt
@@ -115,10 +129,15 @@ public enum Distance {
         return try between(lines, distance, chart, "wind")
     }
 
-    private static func between(_ lines: [(x: Double, y: Double)], _ distance: Double, _ chart: AircraftDataset.DistanceChart, _ section: String) throws -> Double {
+    private static func between(_ lines: [(x: Double, y: Double)], _ distance: Reading, _ chart: AircraftDataset.DistanceChart, _ section: String) throws -> Reading {
         let sorted = lines.sorted { $0.x < $1.x }
-        guard let first = sorted.first, let last = sorted.last, (first.x...last.x).contains(distance) else { throw offChart(chart, section) }
-        return try interpolate(distance, sorted, input: "Distance", unit: "ft")
+        guard let first = sorted.first, let last = sorted.last, distance.ft <= last.x else { throw offChart(chart, section) }
+        if distance.ft < first.x {
+            guard chart.phase == .landing else { throw offChart(chart, section) }
+            // A shorter distance stays shorter, so the lowest printed line is the most it can be.
+            return Reading(ft: first.y, isAtMost: true)
+        }
+        return Reading(ft: try interpolate(distance.ft, sorted, input: "Distance", unit: "ft"), isAtMost: distance.isAtMost)
     }
 
     private static func offChart(_ chart: AircraftDataset.DistanceChart, _ section: String) -> PerformanceError {

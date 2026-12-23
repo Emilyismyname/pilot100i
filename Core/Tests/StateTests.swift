@@ -37,6 +37,21 @@ final class StateTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: files[0]), Data("not json".utf8))
     }
 
+    func testAcknowledgedNotesStayAwayUntilTheDataChanges() throws {
+        let store = StateStore(url: folder.appendingPathComponent("state.json"))
+        var dataset = try AircraftDataset.bundled(), state = AppState()
+        XCTAssertNotNil(dataset.fingerprint)
+        XCTAssertEqual(dataset.fingerprint, try AircraftDataset.bundled().fingerprint)
+        XCTAssertFalse(state.hasAcknowledged("a", dataset))
+        state.acknowledge("a", dataset)
+        try store.save(state)
+        let loaded = try store.load().state
+        XCTAssertTrue(loaded.hasAcknowledged("a", dataset))
+        XCTAssertFalse(loaded.hasAcknowledged("b", dataset))
+        dataset.fingerprint = 1
+        XCTAssertFalse(loaded.hasAcknowledged("a", dataset))
+    }
+
     func testProfileSelection() {
         var state = AppState(), first = AircraftProfile(), second = AircraftProfile()
         first.tailNumber = "N1"

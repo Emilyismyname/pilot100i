@@ -12,10 +12,13 @@ struct DistanceView: View {
         let airport = phase == .takeoff ? session.departure : session.destination
         List {
             if let dataset = model.dataset {
+                // A warning that applies to both distances is shown once, below them.
+                let rollWarnings = warnings(dataset, over50Ft: false), shared = warnings(dataset, over50Ft: true).filter { rollWarnings.contains($0) }
                 Section("POH distance") {
-                    distance(dataset, "Ground roll", over50Ft: false)
-                    distance(dataset, "Over a 50 ft obstacle", over50Ft: true)
-                    if dataset.verification != .independentlyVerified { WarningLabel(text: "POH data not independently verified. Check against your POH.") }
+                    distance(dataset, "Ground roll", over50Ft: false, shared)
+                    distance(dataset, "Over a 50 ft obstacle", over50Ft: true, shared)
+                    ForEach(shared, id: \.self) { WarningLabel(text: $0) }
+                    Notes(texts: dataset.unverifiedNote, dataset: dataset)
                 }
                 if let wind = try? airport.wrappedValue.windComponents().headwindKt, wind > 0 {
                     Section("Without the headwind") {
@@ -66,7 +69,11 @@ struct DistanceView: View {
         dataset.distanceCharts.filter { $0.phase == phase && $0.over50Ft }
     }
 
-    @ViewBuilder private func distance(_ dataset: AircraftDataset, _ title: String, over50Ft: Bool) -> some View {
+    private func warnings(_ dataset: AircraftDataset, over50Ft: Bool) -> [String] {
+        (try? Distance.forFlight(dataset, model.state, phase, over50Ft: over50Ft))?.trace.warnings ?? []
+    }
+
+    @ViewBuilder private func distance(_ dataset: AircraftDataset, _ title: String, over50Ft: Bool, _ shared: [String]) -> some View {
         let session = model.state.session
         let runway = (phase == .takeoff ? session.departure : session.destination).runwayLengthFt
         Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: over50Ft) } content: { result in
@@ -76,7 +83,8 @@ struct DistanceView: View {
             if let runway, needed > runway {
                 ResultRow(label: "Runway", value: "\((needed - runway).shown()) ft short", status: .exceeded)
             }
-            ForEach(result.trace.warnings, id: \.self) { WarningLabel(text: $0) }
+            ForEach(result.trace.warnings.filter { !shared.contains($0) }, id: \.self) { WarningLabel(text: $0) }
+            Notes(texts: result.trace.notes, dataset: dataset)
             NavigationLink("\(title), details") { TraceView(trace: result.trace, dataset: dataset) }
         }
     }

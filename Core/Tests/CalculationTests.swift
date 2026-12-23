@@ -132,7 +132,8 @@ final class DistanceTests: XCTestCase {
     func testMoreWeightHeatAltitudeOrTailwindIsNeverShorter() throws {
         for chart in dataset.distanceCharts {
             func at(_ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double) -> Double? {
-                try? distance(chart.phase, chart.flapsDeg, over50Ft: chart.over50Ft, altitude, oat, weight, wind)
+                let result = try? Distance.evaluate(dataset, chart.phase, flapsDeg: chart.flapsDeg, over50Ft: chart.over50Ft, pressureAltitudeFt: altitude, oatC: oat, weightLb: weight, headwindKt: wind)
+                return result?.trace.category == .interpolated ? result?.distanceFt : nil
             }
             var compared = 0
             for altitude in stride(from: 0.0, through: 6_000, by: 1_000) {
@@ -192,6 +193,24 @@ final class DistanceTests: XCTestCase {
             shows(try at(6_000, 2_400, 20), try at(6_000, 2_400, 15), [wind])
             shows(try at(-500, 1_900, 0), try at(0, 2_000, 0), [altitude, weight])
         }
+    }
+
+    func testLandingBelowTheScaleShowsItsBottom() throws {
+        func landing(_ over50Ft: Bool, _ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double) throws -> DistanceResult {
+            try Distance.evaluate(dataset, .landing, flapsDeg: 40, over50Ft: over50Ft, pressureAltitudeFt: altitude, oatC: oat, weightLb: weight, headwindKt: wind)
+        }
+        // The printed scales of Figs. 5-41 and 5-43 start at 1,200 ft and 600 ft.
+        let over = try landing(true, 2_000, 20, 2_300, 15)
+        XCTAssertEqual(over.distanceFt, 1_200)
+        XCTAssertEqual(over.trace.category, .graphEdge)
+        XCTAssertEqual(over.trace.warnings, ["1,200 ft or less. The graph stops here."])
+        let roll = try landing(false, 0, 0, 2_000, 15)
+        XCTAssertEqual(roll.distanceFt, 600)
+        XCTAssertEqual(roll.trace.warnings, ["600 ft or less. The graph stops here."])
+        // Below the lowest printed line but not shown to be under 1,200 ft: still no number.
+        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, 3))
+        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, -3))
+        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, 0))
     }
 
     func testUsesThePlannedFlight() throws {

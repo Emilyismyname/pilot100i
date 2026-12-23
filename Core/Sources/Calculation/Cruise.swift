@@ -56,8 +56,9 @@ public enum Cruise {
             String(format: "Published for %.0f lb. The POH gives no weight correction.", table.weightLb),
             "No wind.",
             "Straight-line interpolation in ISA deviation, then altitude. The POH prints TAS only at the coldest and warmest row of each altitude.",
+            "The Speed Power chart (Fig. 5-27) reads roughly 2 to 3 KTAS faster than these tables at ISA.",
         ]
-        trace.warnings = ["The Speed Power chart (Fig. 5-27) reads roughly 2 to 3 KTAS faster than these tables at ISA. The slower table value is shown."]
+        trace.notes = ["The POH gives two cruise speeds, 2 to 3 kt apart. The slower one is shown."]
         return CruiseResult(percentPower: percentPower, rpm: rpm, tasKt: tas, fuelFlowGPH: table.fuelFlowGPH, trace: trace)
     }
 }

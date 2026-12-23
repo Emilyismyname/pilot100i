@@ -84,10 +84,22 @@ public struct AppState: Codable, Equatable, Sendable {
     public var defaultProfileID, selectedProfileID: UUID?
     public var session = FlightSession()
     public var appearance = Appearance.system
+    /// General notes put away with "Got it", each tied to the dataset it was about.
+    public var acknowledgedNotes: [String]?
 
     public init() {}
 
     public var selectedProfile: AircraftProfile? { profiles.first { $0.id == selectedProfileID } }
+
+    public func hasAcknowledged(_ note: String, _ dataset: AircraftDataset) -> Bool {
+        acknowledgedNotes?.contains(Self.key(note, dataset)) ?? false
+    }
+
+    public mutating func acknowledge(_ note: String, _ dataset: AircraftDataset) {
+        if !hasAcknowledged(note, dataset) { acknowledgedNotes = (acknowledgedNotes ?? []) + [Self.key(note, dataset)] }
+    }
+
+    private static func key(_ note: String, _ dataset: AircraftDataset) -> String { "\(dataset.fingerprint ?? 0) \(note)" }
 
     public mutating func save(_ profile: AircraftProfile) {
         if let index = profiles.firstIndex(where: { $0.id == profile.id }) {

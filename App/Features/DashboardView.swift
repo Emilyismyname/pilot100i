@@ -8,6 +8,7 @@ struct DashboardView: View {
         @Bindable var model = model
         let session = model.state.session
         List {
+            if let note = model.dataset?.unverifiedNote.first { WarningLabel(text: note) }
             Section("Aircraft") {
                 if model.state.profiles.isEmpty {
                     Text("Add an aircraft in the Aircraft tab.").foregroundStyle(.secondary)
@@ -23,7 +24,6 @@ struct DashboardView: View {
                             VStack(spacing: 8) {
                                 ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
                                 ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
-                                if dataset.verification != .independentlyVerified { WarningLabel(text: "Unverified POH data").frame(maxWidth: .infinity, alignment: .leading) }
                                 if result.burnExcursion != nil { ResultRow(label: "CG in flight", value: "Out of limits", status: .exceeded) }
                             }
                         }
@@ -36,7 +36,7 @@ struct DashboardView: View {
                 NavigationLink { CruiseView() } label: {
                     if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
                         Outcome { try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat) } content: {
-                            ResultRow(label: "\($0.percentPower)% power", value: "\($0.tasKt.shown()) kt", note: "\($0.fuelFlowGPH.shown(1)) gal/h, \($0.rpm.shown()) RPM. Unverified POH data.")
+                            ResultRow(label: "\($0.percentPower)% power", value: "\($0.tasKt.shown()) kt", note: "\($0.fuelFlowGPH.shown(1)) gal/h, \($0.rpm.shown()) RPM")
                         }
                     } else {
                         Text("Enter cruise altitude and temperature").foregroundStyle(.secondary)
@@ -58,7 +58,7 @@ struct DashboardView: View {
                 NavigationLink { DistanceView(phase: phase) } label: {
                     Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: true) } content: { result in
                         VStack(alignment: .leading) {
-                            ResultRow(label: end == .departure ? "Takeoff" : "Landing", value: "\(result.distanceFt.shown()) ft", note: "Over 50 ft, no margin. Unverified POH data.")
+                            ResultRow(label: end == .departure ? "Takeoff" : "Landing", value: "\(result.distanceFt.shown()) ft", note: "Over 50 ft, no margin")
                             ForEach(result.trace.warnings, id: \.self) { WarningLabel(text: $0) }
                         }
                     }

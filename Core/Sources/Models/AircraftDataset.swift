@@ -96,11 +96,17 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
     public let cruise: [CruiseTable]
     public let distanceCharts: [DistanceChart]
     public let reference: [ReferenceItem]
+    /// Changes with any change to the file, so notes the pilot put away come back.
+    public internal(set) var fingerprint: UInt64?
 
     public static func bundled(_ id: String = "pa28-181-vb2960r1") throws -> AircraftDataset {
         guard let url = Bundle.module.url(forResource: id, withExtension: "json") else {
             throw PerformanceError.missingData("Aircraft dataset \(id) is not in the app.")
         }
-        return try JSONDecoder().decode(AircraftDataset.self, from: Data(contentsOf: url))
+        let data = try Data(contentsOf: url)
+        var dataset = try JSONDecoder().decode(AircraftDataset.self, from: data)
+        // FNV-1a: Swift's own hash differs on every launch.
+        dataset.fingerprint = data.reduce(0xcbf2_9ce4_8422_2325 as UInt64) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+        return dataset
     }
 }

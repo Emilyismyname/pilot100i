@@ -20,6 +20,7 @@ struct SettingsView: View {
             Button("Reset preferences") {
                 model.state.appearance = .system
                 model.state.defaultProfileID = nil
+                model.state.acknowledgedNotes = nil
             }
             Button("Clear current flight", role: .destructive) { confirmingClear = true }
                 .confirmationDialog("Clear all entries for this flight?", isPresented: $confirmingClear, titleVisibility: .visible) {

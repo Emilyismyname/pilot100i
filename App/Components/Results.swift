@@ -71,15 +71,39 @@ struct WarningLabel: View {
     }
 }
 
+/// Notes that are the same on every flight. "Got it" puts one away until the aircraft data changes.
+struct Notes: View {
+    let texts: [String]
+    let dataset: AircraftDataset
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ForEach(texts.filter { !model.state.hasAcknowledged($0, dataset) }, id: \.self) { text in
+            HStack {
+                WarningLabel(text: text)
+                Spacer()
+                Button("Got it") { model.state.acknowledge(text, dataset) }
+                    .buttonStyle(.borderless).font(.footnote).frame(minHeight: 44)
+                    .accessibilityHint("Puts this note away")
+            }
+        }
+    }
+}
+
+extension AircraftDataset {
+    /// One entry until the dataset has been verified, then none.
+    var unverifiedNote: [String] {
+        verification == .independentlyVerified ? [] : ["POH data not independently verified. Check against your POH."]
+    }
+}
+
 struct DetailsLink: View {
     let trace: CalculationTrace
     let dataset: AircraftDataset
 
     var body: some View {
         ForEach(trace.warnings, id: \.self) { WarningLabel(text: $0) }
-        if dataset.verification != .independentlyVerified {
-            WarningLabel(text: "POH data not independently verified. Check against your POH.")
-        }
+        Notes(texts: trace.notes + dataset.unverifiedNote, dataset: dataset)
         NavigationLink("Calculation details") { TraceView(trace: trace, dataset: dataset) }
     }
 }
@@ -104,6 +128,7 @@ struct TraceView: View {
             lines("Steps", trace.steps)
             texts("Assumptions", trace.assumptions)
             texts("Warnings", trace.warnings)
+            texts("Notes", trace.notes)
         }
         .navigationTitle("Calculation details")
     }

@@ -44,7 +44,12 @@ final class WalkthroughTests: XCTestCase {
         enter("Indicated OAT, °C", "3")
         toTop()
         expect("2,470 RPM") // printed in Fig. 5-23
+        expect("The slower one is shown")
         shot("09-cruise")
+        app.buttons["Got it"].firstMatch.tap()
+        app.buttons["Got it"].firstMatch.tap()
+        XCTAssertFalse(app.buttons["Got it"].firstMatch.waitForExistence(timeout: 2), "acknowledged notes must go away")
+        shot("09b-cruise-acknowledged")
         app.swipeUp()
         shot("10-cruise-more")
         back()
@@ -118,7 +123,15 @@ final class WalkthroughTests: XCTestCase {
         back()
         toTop()
         expect("755 ft") // Tools/check_maths.py: 2,500 ft, 21 °C, 2,034 lb, 5 kt
+        expect("marked Archer III") // not acknowledged, so still there
         shot("16-landing")
+        find(app.buttons["Runway and wind"]).tap()
+        enter("Wind speed, kt", "15")
+        back()
+        toTop()
+        expect("1,200 ft or less. The graph stops here.") // Tools/check_maths.py: 1,039 ft, below the printed scale
+        expect("610 ft")
+        shot("16b-landing-below-graph")
         back()
 
         open("Aircraft reference")
@@ -126,6 +139,8 @@ final class WalkthroughTests: XCTestCase {
         tab("Settings")
         shot("18-settings")
         tab("Dashboard")
+        toTop()
+        expect("not independently verified") // stays here although acknowledged elsewhere
         shot("19-dashboard")
         app.swipeUp()
         shot("20-dashboard-more")
@@ -137,6 +152,10 @@ final class WalkthroughTests: XCTestCase {
         app.launch()
         expect("2,154 lb") // the flight and the dark setting survive a restart
         shot("21-dark-after-restart")
+        open("Cruise performance")
+        expect("2,470 RPM")
+        XCTAssertFalse(app.buttons["Got it"].firstMatch.exists, "acknowledged notes must stay away after a restart")
+        back()
 
         // Typing over old values must replace them. 1582 + 551 + 160 + 288 - 8 = 2573 lb, the maximum is 2550.
         open("Weight and balance")

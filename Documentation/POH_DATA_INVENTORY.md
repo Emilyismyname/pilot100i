@@ -44,7 +44,7 @@ Weights, seats, fuel, V-speeds, CG limits, station arms, taxi allowance, demonst
 ## Uncertain or missing
 | | Finding | Handling |
 |---|---|---|
-| U1 | Cruise tables and the Speed Power chart disagree. At 65%, 7375 ft, ISA the chart example says 117 KTAS, the table interpolates to 114.6. The chart says to subtract 3 KTAS without wheel pants. The tables have a stray `**` beside "Knots" in the PDF text with no visible footnote, which may be related | App shows the slower table value with a warning. Needs an answer from Piper or an instructor |
+| U1 | Cruise tables and the Speed Power chart disagree. At 65%, 7375 ft, ISA the chart example says 117 KTAS, the table interpolates to 114.6. The chart says to subtract 3 KTAS without wheel pants. The tables have a stray `**` beside "Knots" in the PDF text with no visible footnote, which may be related | App shows the slower table value with a note. Needs an answer from Piper or an instructor |
 | U2 | The POH's own loading example gives a takeoff CG of 88.587 in, a hair forward of the 88.6 in limit. It passes only after rounding to 0.1 in | Shown as a caution |
 | U3 | No CG limits above 2550 lb, although ramp weight may be 2558 lb | Ramp CG shown without a verdict |
 | U4 | No baggage station, arm, limit or placard anywhere | Baggage cannot be entered |
@@ -52,7 +52,7 @@ Weights, seats, fuel, V-speeds, CG limits, station arms, taxi allowance, demonst
 | U6 | Climb fuel chart includes start, taxi and takeoff fuel. The weight and balance form also allows 8 lb for taxi | Must not be counted twice in fuel planning |
 | U7 | No corrections for slope, grass, wet or contaminated runways, and no weight correction for climb or cruise | Unsupported, to be stated in the app |
 | U8 | Cruise tables print TAS only for the coldest and warmest row at each altitude | Straight line between them, disclosed in the details |
-| U9 | Fig. 5-43, landing ground roll, carries a small "Archer III" label | Shown as a warning with the result. Ask Piper or an instructor whether it applies to the Pilot 100i |
+| U9 | Fig. 5-43, landing ground roll, carries a small "Archer III" label | Shown as a note with the result. Ask Piper or an instructor whether it applies to the Pilot 100i |
 | U10 | The drawn example lines on Figs. 5-41 and 5-43 fall slightly faster than the printed lines beside them, so the printed answers are 7 to 9 ft shorter than the graph gives | The app follows the printed lines, which is the longer distance |
 | M1 | Each aircraft's empty weight, moment and record date | Entered per tail number, no default |
 | M2 | Which seats and wheel pants each aircraft has | Rear seat is in the profile. Wheel pants wait on U1 |

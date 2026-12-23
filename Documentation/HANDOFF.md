@@ -10,13 +10,13 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - The last walkthrough passed (commit 1b66533, 24 pictures) and the takeoff, landing and dashboard pictures were looked at.
 
 ## Next steps
-1. Merge branch `feature/graph-edge-values` (labelled graph edge, decision 15, tested) into `main` when the owner agrees.
+1. Merge branch `feature/labels` (label wording, "Got it", landing below the graph, decisions 16 and 17) into `main` once tested and the owner agrees.
 2. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
 3. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
 4. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
 
 ## Open questions for the owner
-1. Answered yes on 2026-12-22, see decision 15. Still open: a landing distance shorter than the bottom of its graph (1,200 ft over 50 ft, 600 ft ground roll) is refused, which is common in strong headwinds.
+1. Answered yes on 2026-12-22, see decision 15. Offered but not asked for yet: a check sheet for the instructor with the app's numbers beside each POH page.
 2. For the instructor: does the "Archer III" label on Fig. 5-43 matter (U9), and which cruise speed is right (U1)?
 3. Suggested but never answered: drop the airport database, dashboard rearranging, custom increments, calculation history, unit switching, cloud-sync preparation, and range and endurance graphs. Until answered they stay in the requirements.
 

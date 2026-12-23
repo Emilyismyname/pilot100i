@@ -63,7 +63,7 @@ private struct WindRows: View {
         let side = abs(wind.crosswindKt) < 0.5 ? nil : "From the \(wind.crosswindKt > 0 ? "right" : "left")"
         if let demonstrated = dataset?.demonstratedCrosswindKt, abs(wind.crosswindKt) > demonstrated {
             ResultRow(label: title + "Crosswind", value: "\(abs(wind.crosswindKt).shown()) kt",
-                      note: "\(side ?? ""). Above the \(demonstrated.shown()) kt demonstrated in the POH, which is not a limitation.", status: .caution)
+                      note: "\(side ?? ""). Above the \(demonstrated.shown()) kt demonstrated. Not a limit.", status: .caution)
         } else {
             ResultRow(label: title + "Crosswind", value: "\(abs(wind.crosswindKt).shown()) kt", note: side)
         }

@@ -60,7 +60,7 @@ extension LoadStatus {
         case let .overweight(by): "\(by.shown(1)) lb over the maximum"
         case let .forwardOfLimit(by): "CG \(by.shown(2)) in forward of the limit"
         case let .aftOfLimit(by): "CG \(by.shown(2)) in aft of the limit"
-        case .noPublishedCGLimit: "Weight is allowed on the ramp. No CG limit is published above max takeoff weight."
+        case .noPublishedCGLimit: "OK on the ramp. The POH gives no CG limit at this weight."
         }
     }
 

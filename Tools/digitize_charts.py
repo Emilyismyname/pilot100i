@@ -258,7 +258,7 @@ LANDING=["Power off approach, flaps 40°, full stall touchdown, maximum braking.
 PAGES=[('to50f0','takeoff',0,True,'Fig. 5-7','5-14',158,TAKEOFF,None),('to50f25','takeoff',25,True,'Fig. 5-9','5-15',159,TAKEOFF,None),
 ('gr0','takeoff',0,False,'Fig. 5-11','5-16',160,TAKEOFF,None),('gr25','takeoff',25,False,'Fig. 5-13','5-17',161,TAKEOFF,None),
 ('ld50','landing',40,True,'Fig. 5-41','5-32',176,["Approach at 66 KIAS."]+LANDING,None),
-('ldgr','landing',40,False,'Fig. 5-43','5-33',177,LANDING,'The POH page for this graph carries a small "Archer III" label.')]
+('ldgr','landing',40,False,'Fig. 5-43','5-33',177,LANDING,'This POH page is marked Archer III. Ask your instructor if it applies.')]
 
 def write():
     js=lambda v:json.dumps(v,ensure_ascii=False); ft=lambda v:None if v is None else round(v); out=[]
