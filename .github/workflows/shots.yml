@@ -1,0 +1,28 @@
+# Runs the app walkthrough and puts its pictures and log on the "screenshots" branch.
+# Start it with: git push -f origin main:shots
+name: Screenshots
+on:
+  push:
+    branches: [shots]
+permissions:
+  contents: write
+jobs:
+  walkthrough:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen
+      - shell: bash
+        run: |
+          udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i -destination "id=$udid" CODE_SIGNING_ALLOWED=NO 2>&1 | tee /tmp/full.log
+      - if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/shots && cd /tmp/shots
+          grep -E 'error:|warning:|Test Case|\*\*' /tmp/full.log | sort -u > log.txt || true
+          git init -q -b screenshots && git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$GITHUB_SHA"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" screenshots

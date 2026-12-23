@@ -1,0 +1,125 @@
+import XCTest
+
+/// Uses the app like a pilot would and photographs each screen into /tmp/shots on the Mac.
+/// The aircraft is the POH's own loading example (Fig. 6-9). Expected results are worked by hand.
+@MainActor
+final class WalkthroughTests: XCTestCase {
+    private let app = XCUIApplication()
+
+    func testWalkthrough() throws {
+        app.launch()
+        shot("01-first-launch")
+
+        tab("Aircraft")
+        app.buttons["Add aircraft"].tap()
+        app.textFields["Tail number"].tap()
+        app.typeText("SAMPLE")
+        enter("Basic empty weight, lb", "1582")
+        enter("Empty moment, lb-in", "136843")
+        shot("02-aircraft-editor")
+        app.buttons["Save"].tap()
+        shot("03-aircraft-list")
+
+        open("Weight and balance")
+        shot("04-weight-empty")
+        enter("Pilot, lb", "180")
+        enter("Front passenger, lb", "160")
+        enter("Usable fuel, gal", "40")
+        enter("Taxi fuel, lb", "8")
+        enter("Flight fuel burn, gal", "20")
+        shot("05-weight-inputs")
+        toTop()
+        expect("2,154 lb, 86.5 in") // 1582 + 340 + 240 - 8 lb; (136843 + 340 × 80.5 + 232 × 95) / 2154
+        expect("2,034 lb") // 20 gal less
+        shot("06-weight-result")
+        app.swipeUp()
+        shot("07-weight-result-more")
+        find(app.buttons["Calculation details"]).tap()
+        shot("08-details")
+        back()
+        back()
+
+        open("Cruise performance")
+        enter("Pressure altitude, ft", "6000")
+        enter("Indicated OAT, °C", "3")
+        toTop()
+        expect("2,470 RPM") // printed in Fig. 5-23
+        shot("09-cruise")
+        app.swipeUp()
+        shot("10-cruise-more")
+        back()
+
+        open("Wind components")
+        enter("Runway heading, °M", "270")
+        enter("Wind from, °", "290")
+        enter("Variation, east +, west -, °", "-10")
+        enter("Wind speed, kt", "20")
+        toTop()
+        expect("17 kt") // 290° true is 300° magnetic, 30° off: 20 × cos 30° and 20 × sin 30°
+        expect("10 kt")
+        shot("11-wind")
+        back()
+
+        open("Atmosphere")
+        enter("Elevation, ft", "1000")
+        enter("Altimeter, inHg", "28.8557")
+        enter("Temperature, °C", "30")
+        toTop()
+        expect("2,000 ft") // ICAO table: 28.8557 inHg is 1,000 ft
+        shot("12-atmosphere")
+        back()
+
+        open("Aircraft reference")
+        shot("13-reference")
+        tab("Settings")
+        shot("14-settings")
+        tab("Dashboard")
+        shot("15-dashboard")
+        app.swipeUp()
+        shot("16-dashboard-more")
+        XCUIDevice.shared.appearance = .dark
+        toTop()
+        shot("17-dashboard-dark")
+
+        app.terminate()
+        XCUIDevice.shared.appearance = .light
+        app.launch()
+        expect("2,154 lb") // still there after a restart
+        shot("18-after-restart")
+    }
+
+    override func setUp() { continueAfterFailure = true }
+
+    private func tab(_ name: String) { app.tabBars.buttons[name].tap() }
+    private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
+    private func toTop() { for _ in 0..<3 { app.swipeDown(velocity: .fast) } }
+
+    private func open(_ calculator: String) {
+        tab("Calculators")
+        find(app.buttons[calculator]).tap()
+    }
+
+    private func find(_ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        return element
+    }
+
+    private func enter(_ field: String, _ text: String) {
+        find(app.textFields[field]).tap()
+        app.typeText(text)
+        app.buttons["Done"].firstMatch.tap()
+    }
+
+    private func expect(_ text: String, line: UInt = #line) {
+        let match = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(match.waitForExistence(timeout: 3), "\"\(text)\" is not on screen", line: line)
+    }
+
+    private func shot(_ name: String) {
+        let folder = URL(fileURLWithPath: "/tmp/shots")
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+        } catch { XCTFail("Could not save \(name): \(error)") }
+    }
+}
