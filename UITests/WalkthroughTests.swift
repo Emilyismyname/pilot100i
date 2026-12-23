@@ -210,6 +210,7 @@ final class WalkthroughTests: XCTestCase {
 
         open("Aircraft reference")
         shot("17-reference")
+        back()
         tab("Settings")
         shot("18-settings")
         find(app.buttons["Dashboard order"]).tap()
@@ -281,6 +282,7 @@ final class WalkthroughTests: XCTestCase {
         shot("23b-slider")
         enter("Wind speed, kt", "5")
         back()
+        toTop()
         find(app.buttons["Flaps up"]).tap()
         toTop()
         expect("1,196 ft") // Tools/check_maths.py: flaps up, 2,000 ft, 30 °C, 2,154 lb, 4.33 kt tailwind
@@ -294,24 +296,26 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Duplicate"].firstMatch.tap()
         let copy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'SAMPLE copy'")).firstMatch
         XCTAssertTrue(copy.waitForExistence(timeout: 3))
-        copy.swipeLeft()
+        showActions(copy)
         app.buttons["Edit"].firstMatch.tap()
         enter("Basic empty weight, lb", "1600")
         shot("25-edit-aircraft")
         app.buttons["Save"].tap()
         XCTAssertTrue(copy.waitForExistence(timeout: 3))
-        copy.swipeLeft()
+        showActions(copy)
         app.buttons["Delete"].firstMatch.tap()
         shot("25b-delete-aircraft")
-        app.buttons["Delete"].firstMatch.tap()
+        let delete = app.buttons.matching(identifier: "Delete") // the last one is in the question
+        delete.element(boundBy: delete.count - 1).tap()
         XCTAssertTrue(copy.waitForNonExistence(timeout: 3), "the copy must be gone")
         XCTAssertTrue(row.exists, "the original must stay")
 
         tab("Settings")
         find(app.buttons["Dashboard order"]).tap()
-        let handles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
-        XCTAssertEqual(handles.count, 5)
-        if handles.count == 5 { handles.element(boundBy: 4).press(forDuration: 0.8, thenDragTo: handles.element(boundBy: 0)) }
+        let handleX = app.frame.width * 0.89, corner = app.coordinate(withNormalizedOffset: .zero)
+        let fuel = app.staticTexts["Fuel"].firstMatch.frame.midY, aircraft = app.staticTexts["Aircraft"].firstMatch.frame.midY
+        corner.withOffset(CGVector(dx: handleX, dy: fuel)).press(forDuration: 0.8, thenDragTo: corner.withOffset(CGVector(dx: handleX, dy: aircraft - 10)))
+        XCTAssertLessThan(app.staticTexts["Fuel"].firstMatch.frame.midY, app.staticTexts["Departure"].firstMatch.frame.midY, "Fuel must have moved up")
         shot("26-order-changed")
         back()
         tab("Dashboard")
@@ -363,6 +367,11 @@ final class WalkthroughTests: XCTestCase {
     private func find(_ element: XCUIElement) -> XCUIElement {
         for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
         return element
+    }
+
+    /// A short swipe. A full one sets off the first action.
+    private func showActions(_ row: XCUIElement) {
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).press(forDuration: 0.05, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)))
     }
 
     private func enter(_ field: String, _ text: String) {
