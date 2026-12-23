@@ -277,6 +277,14 @@ final class TravelTests: XCTestCase {
         XCTAssertEqual(try rate(0, 0), 735, accuracy: 5)
         XCTAssertEqual(try rate(0, 50), 600, accuracy: 5)
         XCTAssertEqual(try rate(13_000, 24), 20, accuracy: 5)
+        // Fig. 5-17 at two heavy grid lines, read by eye after it was traced: minutes, gallons, miles.
+        let climb = try XCTUnwrap(dataset.travelCharts.first { $0.phase == .climb })
+        for (line, minutes, fuel, distance) in [(7.0, 18.5, 5.93, 26.6), (8.0, 23.0, 6.95, 33.2)] {
+            let index = try XCTUnwrap(climb.scale.firstIndex(of: line))
+            XCTAssertEqual(climb.minutes[index], minutes, accuracy: 0.5)
+            XCTAssertEqual(climb.fuelGal[index], fuel, accuracy: 0.15)
+            XCTAssertEqual(climb.distanceNm[index], distance, accuracy: 0.5)
+        }
         let descent = try travel(.descent, (0, 15), (10_000, -5))
         XCTAssertEqual(descent.minutes, 27, accuracy: 0.5)
         XCTAssertEqual(descent.fuelGal, 5.4, accuracy: 0.1)

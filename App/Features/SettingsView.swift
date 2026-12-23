@@ -31,6 +31,20 @@ struct SettingsView: View {
                 Text("Weather you changed by hand is left alone. You can also pull the dashboard down.")
             }
             Section {
+                Picker("Temperature", selection: .init(get: { model.state.usesFahrenheit ?? false }, set: { model.state.usesFahrenheit = $0 })) {
+                    Text("°C").tag(false)
+                    Text("°F").tag(true)
+                }
+                Picker("Altimeter", selection: .init(get: { model.state.usesHectopascals ?? false }, set: { model.state.usesHectopascals = $0 })) {
+                    Text("inHg").tag(false)
+                    Text("hPa").tag(true)
+                }
+            } header: {
+                Text("Units you enter")
+            } footer: {
+                Text("Calculation details stay in °C and inHg. Weights, fuel and distances stay in the POH's units.")
+            }
+            Section {
                 NavigationLink("Dashboard order") { DashboardOrderView() }
                 Toggle("Larger slider steps", isOn: .init(get: { model.state.largerSliderSteps ?? false }, set: { model.state.largerSliderSteps = $0 }))
             }

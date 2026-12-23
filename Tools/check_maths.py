@@ -106,6 +106,14 @@ for phase, pa, oat, printed, tolerance in (("climb", 6000, 15, (12, 4, 17), (1, 
     for name, got, want, near_enough in zip(("min", "gal", "nm"), travel(phase, pa, oat), printed, tolerance):
         near(f"POH {phase} example, {pa} ft, {name}", got, want, near_enough)
 
+# Fig. 5-17 read by eye off an enlarged scan, at two heavy grid lines and two points on the ISA line.
+climb = next(t for t in DATA["travelCharts"] if t["phase"] == "climb")
+for at, readings in ((7, (18.5, 5.93, 26.6)), (8, (23.0, 6.95, 33.2))):
+    for curve, want, tolerance in zip(("minutes", "fuelGal", "distanceNm"), readings, (0.5, 0.15, 0.5)):
+        near(f"Fig. 5-17 by eye, grid line {at}, {curve}", climb[curve][climb["scale"].index(at)], want, tolerance)
+for pa, oat, want in ((10000, -5, 7.87), (5000, 5, 3.93)):
+    near(f"Fig. 5-17 by eye, {pa} ft line at ISA", on_lines(climb["altitudes"], pa, oat), want, 0.05)
+
 
 def fuel(start, cruise_point, end, power, trip, headwind, reserve_min, board, taxi_lb):
     """(needed, on landing, trip gal, trip min, range nm, endurance min). A tailwind only counts in cruise."""

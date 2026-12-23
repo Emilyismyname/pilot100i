@@ -101,8 +101,8 @@ struct AtmosphereView: View {
                     if let oat = airport.wrappedValue.oatC {
                         Outcome { try (Atmosphere.densityAltitude(pressureAltitudeFt: altitude, oatC: oat), Atmosphere.isaTemperature(pressureAltitudeFt: altitude)) } content: { density, isa in
                             ResultRow(label: "Density altitude", value: "\(density.shown()) ft", note: "Dry air")
-                            ResultRow(label: "ISA temperature", value: "\(isa.shown(1)) °C")
-                            ResultRow(label: "ISA deviation", value: "\((oat - isa).shown(1)) °C")
+                            ResultRow(label: "ISA temperature", value: "\(celsius.shown(isa).shown(1)) \(celsius.name)")
+                            ResultRow(label: "ISA deviation", value: "\(celsius.shownDifference(oat - isa).shown(1)) \(celsius.name)")
                         }
                     } else {
                         Text("Enter temperature for density altitude.").foregroundStyle(.secondary)
@@ -122,6 +122,8 @@ struct AtmosphereView: View {
         }
         .navigationTitle("Atmosphere")
     }
+
+    private var celsius: DisplayUnit { .of("°C", model.state) }
 
     private func rule(_ airport: AirportConditions) -> String? {
         guard let elevation = airport.elevationFt, let altimeter = airport.altimeterInHg else { return nil }

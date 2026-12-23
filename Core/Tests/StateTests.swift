@@ -84,6 +84,21 @@ final class StateTests: XCTestCase {
         XCTAssertEqual(state.savedFlights, before.savedFlights)
     }
 
+    func testEntryUnits() {
+        var state = AppState()
+        XCTAssertEqual(DisplayUnit.of("°C", state).shown(15), 15)
+        state.usesFahrenheit = true
+        state.usesHectopascals = true
+        let temperature = DisplayUnit.of("°C", state), pressure = DisplayUnit.of("inHg", state)
+        XCTAssertEqual(temperature.shown(15), 59, accuracy: 1e-9) // ICAO sea level
+        XCTAssertEqual(temperature.stored(-40), -40)
+        XCTAssertEqual(temperature.stored(122), 50)
+        XCTAssertEqual(temperature.shownDifference(10), 18)
+        XCTAssertEqual(pressure.shown(29.9213), 1_013.25, accuracy: 0.01)
+        XCTAssertEqual(pressure.stored(1_013.25), 29.9213, accuracy: 0.0001)
+        XCTAssertEqual(DisplayUnit.of("ft", state).stored(0.1), 0.1)
+    }
+
     func testUnreadableFileIsKept() throws {
         let store = StateStore(url: folder.appendingPathComponent("state.json"))
         try store.save(AppState())

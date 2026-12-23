@@ -118,6 +118,7 @@ public struct AppState: Codable, Equatable, Sendable {
     public var recentAirports: [Airport]?
     /// Get new reports by itself when the app opens.
     public var refreshesWeather: Bool?
+    public var usesFahrenheit, usesHectopascals: Bool?
 
     public init() {}
 
