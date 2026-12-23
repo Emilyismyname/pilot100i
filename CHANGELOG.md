@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- OU's 28 Pilot 100i aircraft are listed on the Aircraft page. Tapping one adds it with its empty weight and moment from Flight Schedule Pro. A warning stays with its results until you enter a record date.
 - Airport and weather: type a four-letter code to fill in elevation, variation, runways and the current METAR from aviationweather.gov. The report and its age are shown, also on the dashboard. Pull the dashboard down for new weather, or have it refresh when the app opens. Recent airports work without a connection.
 - Takeoff and landing: runway left over and percentage used. The safety margin can be any number from 0 to 100%.
 - Climb gradient, averaged over the climb in still air.

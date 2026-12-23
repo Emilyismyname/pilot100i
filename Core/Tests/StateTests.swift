@@ -139,6 +139,22 @@ final class StateTests: XCTestCase {
         XCTAssertNotEqual(first.duplicated().id, first.id)
     }
 
+    func testFleetAircraftWarnUntilCheckedAgainstTheRecord() throws {
+        let fleet = try Fleet.bundled(), dataset = try AircraftDataset.bundled()
+        XCTAssertEqual(fleet.aircraft.count, 28)
+        XCTAssertEqual(Set(fleet.aircraft.map(\.tailNumber)).count, 28)
+        let loading = Loading(frontSeatsLb: 340, rearSeatLb: 100, fuelGal: 20, taxiFuelLb: 8, flightBurnGal: 0)
+        for plane in fleet.aircraft {
+            var profile = fleet.profile(plane)
+            XCTAssertEqual(try WeightAndBalance.evaluate(dataset, profile: profile, loading: loading).trace.warnings.count, 1, plane.number)
+            profile.recordDate = .now
+            XCTAssertEqual(try WeightAndBalance.evaluate(dataset, profile: profile, loading: loading).trace.warnings, [], plane.number)
+        }
+        let first = fleet.profile(fleet.aircraft[0]) // as listed in Flight Schedule Pro, with its arm of 87.409 in
+        XCTAssertEqual(first.tailNumber, "N240U")
+        XCTAssertEqual(try XCTUnwrap(first.emptyMomentLbIn) / XCTUnwrap(first.emptyWeightLb), 87.409, accuracy: 0.002)
+    }
+
     func testMissingEntriesAreNeverTreatedAsZero() {
         XCTAssertThrowsError(try AirportConditions().pressureAltitudeFt())
         XCTAssertThrowsError(try AirportConditions().windComponents())

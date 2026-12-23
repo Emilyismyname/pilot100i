@@ -10,7 +10,7 @@ struct AircraftListView: View {
         @Bindable var model = model
         List {
             if model.state.profiles.isEmpty {
-                Text("Add an aircraft with the weight and moment from its own weight and balance record.").foregroundStyle(.secondary)
+                Text("Choose an aircraft from the list below, or add one with the weight and moment from its own weight and balance record.").foregroundStyle(.secondary)
             }
             ForEach(model.state.profiles) { profile in
                 Button { model.state.selectedProfileID = profile.id } label: {
@@ -33,6 +33,29 @@ struct AircraftListView: View {
                 .swipeActions {
                     Button("Delete") { deleting = profile }.tint(.red)
                     Button("Edit") { editing = profile }
+                }
+            }
+            if let fleet = model.fleet {
+                Section {
+                    ForEach(fleet.aircraft.filter { plane in !model.state.profiles.contains { $0.tailNumber == plane.tailNumber } }) { plane in
+                        Button {
+                            let profile = fleet.profile(plane)
+                            model.state.save(profile)
+                            model.state.selectedProfileID = profile.id
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Text(plane.tailNumber).font(.headline)
+                                Text(plane.number).font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .tint(.primary)
+                        .accessibilityHint("Adds and selects this aircraft")
+                    }
+                } header: {
+                    Text(fleet.name)
+                } footer: {
+                    Text("Tap one to add it to your aircraft. Weights are from \(fleet.source), not from the aircraft's own record.")
                 }
             }
         }

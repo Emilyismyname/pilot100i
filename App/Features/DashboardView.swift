@@ -42,6 +42,7 @@ struct DashboardView: View {
                             ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
                             ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
                             if result.burnExcursion != nil { ResultRow(label: "CG in flight", value: "Out of limits", status: .exceeded) }
+                            ForEach(result.trace.warnings, id: \.self) { WarningLabel(text: $0) }
                         }
                     }
                 }

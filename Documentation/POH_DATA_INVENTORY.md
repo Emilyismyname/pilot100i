@@ -56,5 +56,5 @@ Climb graphs: to 13,000 ft (rate) and 12,000 ft (time, fuel, distance), ISA-15 t
 | U8 | Cruise tables print TAS only for the coldest and warmest row at each altitude | Straight line between them, disclosed in the details |
 | U9 | Fig. 5-43, landing ground roll, carries a small "Archer III" label | Shown as a note with the result. Ask Piper or an instructor whether it applies to the Pilot 100i |
 | U10 | The drawn example lines on Figs. 5-41 and 5-43 fall slightly faster than the printed lines beside them, so the printed answers are 7 to 9 ft shorter than the graph gives | The app follows the printed lines, which is the longer distance |
-| M1 | Each aircraft's empty weight, moment and record date | Entered per tail number, no default |
+| M1 | Each aircraft's empty weight, moment and record date | Entered per tail number, no default. For OU's 28 aircraft, copied from Flight Schedule Pro (2026-12-22, `ou-fleet.json`) with a warning until a record date is entered. N460U: listed useful load and empty weight disagree by 1 lb |
 | M2 | Which seats and wheel pants each aircraft has | Rear seat is in the profile. Wheel pants wait on U1 |

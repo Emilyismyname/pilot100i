@@ -34,6 +34,7 @@
 | 30 | One switch for five times larger slider steps instead of a step for each field | Exact values are typed anyway |
 | 31 | The climb gradient is an average over the whole climb without wind, from the pressure altitudes | Needs no figure the POH does not give. Said on screen not to be for obstacles |
 | 32 | No pictures of the POH's graphs in the app | Copyright. Every result names its figure and page |
+| 33 | OU's 28 aircraft are offered on the Aircraft page with weights from Flight Schedule Pro, never presented as the aircraft's own record. Useful load, serial numbers and equipment are left out | Owner's request, 2026-12-23. The warning goes once a record date is entered. Some serial numbers and useful loads in the source contradict each other, and the app needs none of them |
 
 Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them.
 

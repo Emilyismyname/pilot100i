@@ -91,6 +91,9 @@ public enum WeightAndBalance {
         trace.steps = [("Ramp", ramp), ("Takeoff", takeoff), ("Landing", landing)].map {
             .init(label: $0.0, value: String(format: "%.0f lb-in ÷ %.1f lb = %.2f in", $0.1.momentLbIn, $0.1.weightLb, $0.1.cgIn))
         }
+        if let source = profile.weightSource, profile.recordDate == nil {
+            trace.warnings = ["Empty weight and moment are from \(source). Check them against this aircraft's own record, then enter the record date."]
+        }
         trace.assumptions = [
             String(format: "Fuel at %.0f lb per gallon.", arms.fuelLbPerGal),
             "Basic empty weight already includes unusable fuel and full oil.",

@@ -27,6 +27,7 @@ final class AppModel {
     }
     var problem: String?
     let dataset: AircraftDataset?
+    let fleet = try? Fleet.bundled()
     private var canSave = false
     private let store = StateStore(url: URL.applicationSupportDirectory.appending(path: "state.json"))
 

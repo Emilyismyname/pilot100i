@@ -10,6 +10,8 @@ public struct AircraftProfile: Codable, Identifiable, Equatable, Sendable {
     public var emptyWeightLb: Double?
     public var emptyMomentLbIn: Double?
     public var recordDate: Date?
+    /// Where weight and moment were copied from, if not from the aircraft's own record. Warned about until there is a record date.
+    public var weightSource: String?
     public var rearSeatInstalled = false
     public var limitationNotes = ""
     public var notes = ""
