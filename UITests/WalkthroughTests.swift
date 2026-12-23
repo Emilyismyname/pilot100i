@@ -192,6 +192,7 @@ final class WalkthroughTests: XCTestCase {
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Runway'")).firstMatch).tap()
         app.buttons["18"].firstMatch.tap()
         expect("5,199 ft, asphalt")
+        app.swipeUp()
         expect("Observed")
         shot("16l-runway-weather")
         find(app.buttons["Runway and wind"]).tap()
@@ -211,7 +212,7 @@ final class WalkthroughTests: XCTestCase {
         shot("17-reference")
         tab("Settings")
         shot("18-settings")
-        app.buttons["Dashboard order"].tap()
+        find(app.buttons["Dashboard order"]).tap()
         shot("18b-dashboard-order")
         back()
         tab("Dashboard")
@@ -226,11 +227,12 @@ final class WalkthroughTests: XCTestCase {
         shot("20b-dashboard-fuel")
 
         tab("Settings")
+        toTop()
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Temperature'")).firstMatch).tap()
         app.buttons["°F"].firstMatch.tap()
         shot("20c-settings-units")
         open("Atmosphere")
-        XCTAssertEqual(app.textFields["Temperature, °F"].value as? String, "86") // 30 °C
+        XCTAssertEqual(find(app.textFields["Temperature, °F"]).value as? String, "86") // 30 °C
         shot("20d-fahrenheit")
         back()
         tab("Settings")
@@ -274,7 +276,7 @@ final class WalkthroughTests: XCTestCase {
         shot("23-gust-tailwind")
         let slider = find(app.sliders["Wind speed"])
         slider.adjust(toNormalizedSliderPosition: 0.6)
-        let typed = Double(app.textFields["Wind speed, kt"].value as? String ?? "") ?? -1
+        let typed = Double(find(app.textFields["Wind speed, kt"]).value as? String ?? "") ?? -1
         XCTAssertEqual(typed, 30, accuracy: 3, "the field must follow the slider")
         shot("23b-slider")
         enter("Wind speed, kt", "5")
@@ -308,7 +310,8 @@ final class WalkthroughTests: XCTestCase {
         tab("Settings")
         find(app.buttons["Dashboard order"]).tap()
         let handles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Reorder'"))
-        handles.element(boundBy: 4).press(forDuration: 0.8, thenDragTo: handles.element(boundBy: 0))
+        XCTAssertEqual(handles.count, 5)
+        if handles.count == 5 { handles.element(boundBy: 4).press(forDuration: 0.8, thenDragTo: handles.element(boundBy: 0)) }
         shot("26-order-changed")
         back()
         tab("Dashboard")
@@ -316,6 +319,7 @@ final class WalkthroughTests: XCTestCase {
         expect("Usable fuel on board") // the fuel section, now near the top
         shot("26b-dashboard-reordered")
         tab("Settings")
+        toTop()
         find(app.buttons["Reset preferences"]).tap()
         open("Cruise performance")
         XCTAssertTrue(app.buttons["Got it"].firstMatch.waitForExistence(timeout: 3), "a reset brings notes back")
