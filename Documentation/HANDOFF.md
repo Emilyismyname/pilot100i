@@ -4,20 +4,21 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 
 ## Where things stand
 - Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
-- Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances.
-- Not built: climb, descent, fuel planning, METAR and airport data, custom margin percentage.
+- Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent.
+- Not built: fuel planning, METAR and airport data, custom margin percentage.
 - All POH data is `unverified` until an instructor checks it.
 - The last walkthrough passed (commit 1f50dd0, 26 pictures) and the takeoff, landing, cruise and dashboard pictures were looked at.
 
 ## Next steps
-1. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
-2. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
-3. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
+1. Fuel planning. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel graph includes start, taxi and takeoff, which the climb screen already takes out.
+2. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
 
 ## Open questions for the owner
 1. Answered yes on 2026-12-22, see decision 15. Offered but not asked for yet: a check sheet for the instructor with the app's numbers beside each POH page.
 2. For the instructor: does the "Archer III" label on Fig. 5-43 matter (U9), and which cruise speed is right (U1)?
 3. Suggested but never answered: drop the airport database, dashboard rearranging, custom increments, calculation history, unit switching, cloud-sync preparation, and range and endurance graphs. Until answered they stay in the requirements.
+
+Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> <empty work folder>`, a few seconds.
 
 ## How the owner works
 - Not a programmer. Wants plain language, short answers, and pictures of the app.

@@ -19,6 +19,7 @@
 | 15 | Takeoff and landing below sea level pressure altitude, over 15 kt headwind or under 2,000 lb use the value at the graph's edge, labelled with the limit and the entered value | Owner's decision, 2026-12-22. The real distance should be shorter there, so the edge errs on the long side. Everything else off the graph is still refused |
 | 16 | A landing shown to be no longer than the bottom of its graph's scale (1,200 ft over 50 ft, 600 ft ground roll) shows that bottom as "or less" | Owner's decision, 2026-12-22. Common in headwinds. Where the graph does not prove it, the app still refuses |
 | 17 | Only notes that are the same on every flight can be put away with "Got it". The dashboard always keeps one line saying the data is unverified | Owner's decision, 2026-12-22. A dismissed warning about one flight could be missed on the next |
+| 18 | Climb and descent subtract the graph's reading at the airport from the one at cruise altitude | The POH's own method in Figs. 5-17 and 5-37. Start, taxi and takeoff fuel stays in the weight and balance entry only |
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

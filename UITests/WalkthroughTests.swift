@@ -134,6 +134,22 @@ final class WalkthroughTests: XCTestCase {
         shot("16b-landing-below-graph")
         back()
 
+        open("Climb")
+        expect("7 min") // Tools/check_maths.py: 2,000 ft 30 °C to 6,000 ft 3 °C is 7.07 min, 1.76 gal, 10.0 nm
+        expect("1.8 gal")
+        expect("10 nm")
+        shot("16c-climb")
+        app.swipeUp()
+        expect("436 ft/min")
+        shot("16d-climb-more")
+        back()
+        open("Descent")
+        expect("10 min") // 6,000 ft 3 °C to 2,500 ft 21 °C is 9.72 min, 1.97 gal, 20.3 nm
+        expect("2.0 gal")
+        expect("20 nm")
+        shot("16e-descent")
+        back()
+
         open("Aircraft reference")
         shot("17-reference")
         tab("Settings")

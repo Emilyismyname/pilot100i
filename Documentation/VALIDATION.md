@@ -10,6 +10,7 @@
 | "Got it" and landing below the graph (decisions 16, 17) | Tested in the core and the walkthrough, including after a restart. Not seen on screen: the shorter crosswind and ramp weight texts, and notes returning after "Reset preferences" |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
 | Takeoff and landing graphs | Measured by `Tools/digitize_charts.py`. Typical scatter of the measured points around the stored lines is at most 1.3 ft. The final lines were drawn over all six scans and reviewed by eye. More weight, altitude, heat or tailwind never gave a shorter distance in 36,681 comparisons |
+| Climb and descent graphs | Measured by `Tools/digitize_climb.py`. Typical scatter around the stored lines: at most 0.4 ft/min, 0.05 min, 0.02 gal and 0.07 nm. The lines were drawn over the scans and reviewed by eye |
 | Cruise table transcription | Matches a second reading from the PDF's text: RPM, TAS, fuel flow, temperatures (`Tools/check_cruise_tables.py`) |
 | Independent check of any dataset by an instructor | **Not done** |
 
@@ -23,6 +24,9 @@
 | 65% at 7375 ft ISA = 2487 RPM | POH Fig. 5-19, separate from the tables used | 5 RPM | tables printed to 5 RPM |
 | Six printed takeoff and landing examples | POH Figs. 5-7 to 5-13, 5-41, 5-43 | 1% | examples are drawn by hand along the lines |
 | Twelve corners of the same graphs at 2550 lb, no wind | read by eye before the graphs were traced | 1% | reading by eye |
+| Printed rate of climb example, 487 ft/min | POH Fig. 5-15 | 5 ft/min | a quarter of a small square |
+| Printed climb and descent examples, both readings of each | POH Figs. 5-17, 5-37 | 1 min, 0.5 gal (climb), 0.1 gal (descent), 1 nm (climb), 1.5 nm (descent) | printed in whole numbers, arrows drawn beside the curves |
+| Three corners of Fig. 5-15 and the top of the descent curves | read by eye before the graphs were traced | 5 ft/min, 0.5 min, 0.1 gal, 1 nm | reading by eye |
 | Seven published cruise cells | POH Figs. 5-21, 5-23, 5-25 | exact | |
 
 Swift tests also cover refusal of out-of-range, missing and impossible inputs, true and magnetic wind, saving, and unreadable files.

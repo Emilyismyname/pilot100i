@@ -20,9 +20,10 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 - [x] Digitize Figs. 5-7, 5-9, 5-11, 5-13 (takeoff) and 5-41, 5-43 (landing)
 - [x] Takeoff and landing modules, with the pilot's own margin and runway length
 - [x] Labelled graph-edge distances (decision 15)
-- [ ] Digitize Figs. 5-15, 5-17 (climb) and 5-37 (descent)
+- [x] Digitize Figs. 5-15, 5-17 (climb) and 5-37 (descent)
 - [ ] Check every digitized chart against its printed example and hand readings, with a stated tolerance
-- [ ] Climb module, source chart display if copyright allows
+- [x] Climb and descent module
+- [ ] Source chart display if copyright allows
 
 ## Phase 5, flight planning
 - [ ] Fuel planning, custom margin percentage, METAR, airport data

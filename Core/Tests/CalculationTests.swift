@@ -240,6 +240,83 @@ final class DistanceTests: XCTestCase {
     }
 }
 
+final class TravelTests: XCTestCase {
+    private let dataset = try! AircraftDataset.bundled()
+
+    private func travel(_ phase: AircraftDataset.TravelPhase, _ airport: (Double, Double), _ cruise: (Double, Double)) throws -> TravelResult {
+        try Travel.evaluate(dataset, phase, airport: .init(pressureAltitudeFt: airport.0, oatC: airport.1), cruise: .init(pressureAltitudeFt: cruise.0, oatC: cruise.1))
+    }
+
+    private func rate(_ altitude: Double, _ oat: Double) throws -> Double {
+        try Travel.rateOfClimb(dataset, at: .init(pressureAltitudeFt: altitude, oatC: oat)).ftPerMin
+    }
+
+    func testPrintedExamples() throws {
+        XCTAssertEqual(try rate(4_000, 19), 487, accuracy: 5)
+        // The examples subtract readings printed in whole minutes, gallons and miles.
+        let climb = try travel(.climb, (2_000, 23), (6_000, 15))
+        XCTAssertEqual(climb.minutes, 9, accuracy: 1)
+        XCTAssertEqual(climb.fuelGal, 2, accuracy: 0.5)
+        XCTAssertEqual(climb.distanceNm, 12, accuracy: 1)
+        let descent = try travel(.descent, (2_500, 21), (6_000, 15))
+        XCTAssertEqual(descent.minutes, 10, accuracy: 1)
+        XCTAssertEqual(descent.fuelGal, 1.9, accuracy: 0.1)
+        XCTAssertEqual(descent.distanceNm, 20, accuracy: 1.5)
+    }
+
+    func testCornersReadByEye() throws {
+        // Read by eye off the graphs before they were traced.
+        XCTAssertEqual(try rate(0, 0), 735, accuracy: 5)
+        XCTAssertEqual(try rate(0, 50), 600, accuracy: 5)
+        XCTAssertEqual(try rate(13_000, 24), 20, accuracy: 5)
+        let descent = try travel(.descent, (0, 15), (10_000, -5))
+        XCTAssertEqual(descent.minutes, 27, accuracy: 0.5)
+        XCTAssertEqual(descent.fuelGal, 5.4, accuracy: 0.1)
+        XCTAssertEqual(descent.distanceNm, 57, accuracy: 1)
+    }
+
+    func testHigherOrHotterClimbsWorse() throws {
+        for altitude in stride(from: 0.0, through: 11_000, by: 500) {
+            for deviation in stride(from: -15.0, through: 30, by: 5) {
+                let oat = 15 - altitude / 500 + deviation
+                XCTAssertLessThan(try rate(altitude + 1_000, oat - 2), try rate(altitude, oat))
+                XCTAssertLessThan(try rate(altitude, oat + 5), try rate(altitude, oat))
+                guard altitude > 0, altitude <= 10_000 else { continue }
+                let climb = try travel(.climb, (0, 15), (altitude, oat)), higher = try travel(.climb, (0, 15), (altitude + 1_000, oat - 2))
+                XCTAssertGreaterThan(higher.minutes, climb.minutes)
+                XCTAssertGreaterThan(higher.fuelGal, climb.fuelGal)
+                XCTAssertGreaterThan(higher.distanceNm, climb.distanceNm)
+            }
+        }
+    }
+
+    func testRefusesAnythingOffTheGraph() {
+        XCTAssertThrowsError(try rate(-1, 15))
+        XCTAssertThrowsError(try rate(13_001, 0))
+        XCTAssertThrowsError(try rate(0, 51))
+        XCTAssertThrowsError(try rate(13_000, -26)) // the graph is cut off at -25 °C
+        XCTAssertThrowsError(try rate(.nan, 15))
+        XCTAssertThrowsError(try rate(0, .nan))
+        XCTAssertThrowsError(try travel(.climb, (-1, 15), (6_000, 3)))
+        XCTAssertThrowsError(try travel(.climb, (0, 15), (12_001, -9)))
+        XCTAssertThrowsError(try travel(.descent, (0, 15), (10_001, -5)))
+        XCTAssertThrowsError(try travel(.descent, (0, 15), (10_000, -20))) // above the end of the printed curves
+        XCTAssertThrowsError(try travel(.climb, (6_000, 3), (6_000, 3)))
+        XCTAssertThrowsError(try travel(.climb, (6_000, 3), (2_000, 11)))
+    }
+
+    func testMissingEntriesAreRefused() {
+        var state = AppState()
+        XCTAssertThrowsError(try Travel.cruise(state))
+        state.session.departure.elevationFt = 0
+        state.session.departure.altimeterInHg = 29.92
+        XCTAssertThrowsError(try Travel.airport(state, .climb), "temperature")
+        state.session.departure.oatC = 15
+        XCTAssertNoThrow(try Travel.airport(state, .climb))
+        XCTAssertThrowsError(try Travel.airport(state, .descent), "the destination is a different airport")
+    }
+}
+
 final class WeightAndBalanceTests: XCTestCase {
     private let dataset = try! AircraftDataset.bundled()
 

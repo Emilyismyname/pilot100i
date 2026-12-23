@@ -36,13 +36,14 @@ struct CalculatorList: View {
             NavigationLink("Takeoff") { DistanceView(phase: .takeoff) }
             NavigationLink("Landing") { DistanceView(phase: .landing) }
             NavigationLink("Weight and balance") { WeightAndBalanceView() }
+            NavigationLink("Climb") { TravelView(phase: .climb) }
             NavigationLink("Cruise performance") { CruiseView() }
+            NavigationLink("Descent") { TravelView(phase: .descent) }
             NavigationLink("Wind components") { WindView() }
             NavigationLink("Atmosphere") { AtmosphereView() }
             NavigationLink("Aircraft reference") { ReferenceView() }
             Section("Not available yet") {
-                pending("Climb performance", "Needs POH Figs. 5-15 and 5-17, which are graphs still to be digitized and checked.")
-                pending("Fuel planning", "Follows climb and descent, so that fuel is not counted twice.")
+                pending("Fuel planning", "Will add up climb, cruise and descent.")
             }
         }
     }

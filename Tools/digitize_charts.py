@@ -242,10 +242,11 @@ def run(name):
     json.dump(dict(data=out,overlay=ov),open(f'{F}/{name}.json','w'))
     return '\n'.join([f'{name} worst rms {worst:.1f} ft']+rep)
 
-def extract(pdf):
+SCANS=((644,'to50f0'),(648,'to50f25'),(652,'gr0'),(656,'gr25'),(708,'ld50'),(712,'ldgr'))
+def extract(pdf,scans=SCANS):
     """The scans are CCITT G4 images. Wrap them as TIFF and let Windows turn them into plain bitmaps."""
     d=open(pdf,'rb').read()
-    for obj,name in ((644,'to50f0'),(648,'to50f25'),(652,'gr0'),(656,'gr25'),(708,'ld50'),(712,'ldgr')):
+    for obj,name in scans:
         s=re.search(rb'(?<!\d)%d 0 obj'%obj,d).end(); h=d[s:s+900]
         W,H,L=(int(re.search(rb'/'+key+rb' (\d+)',h)[1]) for key in (b'Width',b'Height',b'Length')); i=s+h.find(b'stream')+6
         i+=2 if d[i:i+2]==b'\r\n' else 1

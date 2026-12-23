@@ -56,9 +56,36 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
         case takeoff, landing
     }
 
+    /// One pressure altitude line of a graph, read at the outside air temperature.
+    public struct AltitudeLine: Codable, Sendable {
+        public let pressureAltitudeFt: Double
+        public let oatC, values: [Double]
+    }
+
+    /// Rate of climb in ft/min.
+    public struct ClimbRateChart: Codable, Sendable {
+        public let source: SourceRef
+        public let conditions: [String]
+        public let altitudes: [AltitudeLine]
+    }
+
+    public enum TravelPhase: String, Codable, Sendable {
+        case climb, descent
+    }
+
+    /// Time, fuel and distance to climb or descend. The altitude lines give a place on the graph's middle scale, and the
+    /// three curves are read there. The POH gives that scale no name or unit. Here it is counted in heavy grid squares.
+    public struct TravelChart: Codable, Sendable {
+        public let phase: TravelPhase
+        public let source: SourceRef
+        public let conditions: [String]
+        public let altitudes: [AltitudeLine]
+        public let scale, minutes, fuelGal, distanceNm: [Double]
+    }
+
     /// One takeoff or landing distance graph, read left to right: temperature and altitude, then weight, then wind.
     public struct DistanceChart: Codable, Sendable {
-        public struct AltitudeLine: Codable, Sendable {
+        public struct DistanceLine: Codable, Sendable {
             public let pressureAltitudeFt: Double
             public let oatC, ft: [Double]
         }
@@ -70,7 +97,7 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
         public let note: String?
         /// Ends of the printed distance scale.
         public let minFt, maxFt: Double
-        public let altitudes: [AltitudeLine]
+        public let altitudes: [DistanceLine]
         /// First entry is the reference weight. Each weight line has one distance per weight, nil once it leaves the graph.
         public let weightsLb: [Double]
         public let weightLines: [[Double?]]
@@ -94,6 +121,8 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
     public let loading: Loading
     public let envelope: Envelope
     public let cruise: [CruiseTable]
+    public let climbRate: ClimbRateChart
+    public let travelCharts: [TravelChart]
     public let distanceCharts: [DistanceChart]
     public let reference: [ReferenceItem]
     /// Changes with any change to the file, so notes the pilot put away come back.

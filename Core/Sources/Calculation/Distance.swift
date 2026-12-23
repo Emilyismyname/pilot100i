@@ -52,7 +52,8 @@ public enum Distance {
         let weight = weightLb < lightestLb ? edge(lightestLb, weightLb, "lb", "weight") : weightLb
         let headwind = headwindKt > chart.headwindMaxKt ? edge(chart.headwindMaxKt, headwindKt, "kt", "headwind") : headwindKt
 
-        let atMaxWeight = try reference(chart, altitude, oatC)
+        let lines = chart.altitudes.map { AircraftDataset.AltitudeLine(pressureAltitudeFt: $0.pressureAltitudeFt, oatC: $0.oatC, values: $0.ft) }
+        let atMaxWeight = try readAltitudeLines(lines, pressureAltitudeFt: altitude, oatC: oatC)
         let noWind = try adjust(chart, Reading(ft: atMaxWeight), forWeight: weight)
         var distance = try adjust(chart, noWind, forHeadwind: headwind)
         if phase == .landing, distance.ft <= chart.minFt {
@@ -84,27 +85,6 @@ public enum Distance {
         trace.warnings = edges
         trace.notes = chart.note.map { [$0] } ?? []
         return DistanceResult(distanceFt: distance.ft, trace: trace)
-    }
-
-    /// Between two altitude lines at the same ISA deviation, so the whole printed area is usable.
-    private static func reference(_ chart: AircraftDataset.DistanceChart, _ altitudeFt: Double, _ oatC: Double) throws -> Double {
-        let lines = chart.altitudes
-        try requireInRange(altitudeFt, lines.first!.pressureAltitudeFt...lines.last!.pressureAltitudeFt, "Pressure altitude", "ft")
-        guard oatC.isFinite else { throw PerformanceError.invalid("Temperature is not a number.") }
-        // The graphs' own ISA line: 15 °C at sea level, 2 °C less per 1,000 ft.
-        func isa(_ altitude: Double) -> Double { 15 - altitude / 500 }
-        let deviation = oatC - isa(altitudeFt)
-        let coldest = lines[0].oatC.first! - 15, warmest = lines[0].oatC.last! - 15
-        try requireInRange(oatC, (isa(altitudeFt) + coldest)...(isa(altitudeFt) + warmest), "Temperature at this altitude", "°C")
-        let below = lines.last { $0.pressureAltitudeFt <= altitudeFt }!, above = lines.first { $0.pressureAltitudeFt >= altitudeFt }!
-        func onLine(_ line: AircraftDataset.DistanceChart.AltitudeLine) throws -> (x: Double, y: Double) {
-            // Rounding error only: the range was checked above.
-            let oat = min(max(isa(line.pressureAltitudeFt) + deviation, line.oatC.first!), line.oatC.last!)
-            return (line.pressureAltitudeFt, try interpolate(oat, zip(line.oatC, line.ft).map { ($0, $1) }, input: "Temperature", unit: "°C"))
-        }
-        let low = try onLine(below)
-        return try below.pressureAltitudeFt == above.pressureAltitudeFt
-            ? low.y : interpolate(altitudeFt, [low, onLine(above)], input: "Pressure altitude", unit: "ft")
     }
 
     private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Reading, forWeight weight: Double) throws -> Reading {

@@ -84,4 +84,25 @@ for flaps, over50, printed in ((0, True, 1907), (25, True, 1674), (0, False, 107
     near(f"POH takeoff example, flaps {flaps}, over 50 ft {over50}", distance("takeoff", flaps, over50, 2000, 23, 2400, 8), printed, printed * 0.01)
 for over50, printed in ((True, 1290), (False, 820)):
     near(f"POH landing example, over 50 ft {over50}", distance("landing", 40, over50, 2500, 21, 2240, 5), printed, printed * 0.01)
+
+
+def on_lines(lines, pa, oat):
+    """Between the two altitude lines around pa, at the same distance from the standard temperature."""
+    alts = {max(a["pressureAltitudeFt"] for a in lines if a["pressureAltitudeFt"] <= pa), min(a["pressureAltitudeFt"] for a in lines if a["pressureAltitudeFt"] >= pa)}
+    points = [(a["pressureAltitudeFt"], line(oat + (pa - a["pressureAltitudeFt"]) / 500, zip(a["oatC"], a["values"]))) for a in lines if a["pressureAltitudeFt"] in alts]
+    return line(pa, points) if len(points) > 1 else points[0][1]
+
+
+def travel(phase, pa, oat):
+    c = next(c for c in DATA["travelCharts"] if c["phase"] == phase)
+    at = on_lines(c["altitudes"], pa, oat)
+    return [line(at, zip(c["scale"], c[key])) for key in ("minutes", "fuelGal", "distanceNm")]
+
+
+near("POH rate of climb example", on_lines(DATA["climbRate"]["altitudes"], 4000, 19), 487, 5)
+# The examples print whole numbers, and their arrows are drawn a little beside the curves.
+for phase, pa, oat, printed, tolerance in (("climb", 6000, 15, (12, 4, 17), (1, 0.5, 1)), ("climb", 2000, 23, (3, 2, 5), (1, 0.5, 1)),
+                                           ("descent", 6000, 15, (16, 3.2, 33), (1, 0.1, 1.5)), ("descent", 2500, 21, (6, 1.3, 13), (1, 0.1, 1.5))):
+    for name, got, want, near_enough in zip(("min", "gal", "nm"), travel(phase, pa, oat), printed, tolerance):
+        near(f"POH {phase} example, {pa} ft, {name}", got, want, near_enough)
 print("All reference values agree.")

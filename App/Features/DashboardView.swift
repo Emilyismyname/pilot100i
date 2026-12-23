@@ -32,7 +32,8 @@ struct DashboardView: View {
             }
             airport(session.departure, .departure)
             airport(session.destination, .destination)
-            Section("Cruise") {
+            Section("Climb, cruise and descent") {
+                if model.state.session.cruiseAltitudeFt != nil { travel(.climb) }
                 NavigationLink { CruiseView() } label: {
                     if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
                         Outcome { try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat) } content: {
@@ -42,11 +43,22 @@ struct DashboardView: View {
                         Text("Enter cruise altitude and temperature").foregroundStyle(.secondary)
                     }
                 }
+                if model.state.session.cruiseAltitudeFt != nil { travel(.descent) }
             }
             Section {
                 LabeledContent("Weather and airport data", value: "Entered by hand")
             } footer: {
                 Text("For planning only. Use the approved POH, current weather and NOTAMs, and your own judgment.")
+            }
+        }
+    }
+
+    @ViewBuilder private func travel(_ phase: AircraftDataset.TravelPhase) -> some View {
+        if let dataset = model.dataset {
+            NavigationLink { TravelView(phase: phase) } label: {
+                Outcome { try Travel.evaluate(dataset, phase, airport: Travel.airport(model.state, phase), cruise: Travel.cruise(model.state)) } content: {
+                    ResultRow(label: phase == .climb ? "Climb" : "Descent", value: "\($0.minutes.shown()) min", note: "\($0.fuelGal.shown(1)) gal, \($0.distanceNm.shown()) nm, no wind")
+                }
             }
         }
     }
