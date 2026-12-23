@@ -245,6 +245,29 @@ final class WalkthroughTests: XCTestCase {
         shot("22-overweight-dark")
     }
 
+    /// Runs last (tests go by name) and uses the flight the walkthrough left behind.
+    func testZLargeTextAndAccessibility() throws {
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        try audit("30-dashboard")
+        for (number, name) in ["Takeoff", "Fuel planning", "Wind components", "Weight and balance", "Airport and weather"].enumerated() {
+            open(name)
+            try audit("\(31 + number)-\(name)")
+            back()
+        }
+        tab("Settings")
+        try audit("36-settings")
+    }
+
+    /// Lists what Apple's own accessibility check finds in the log, without failing.
+    private func audit(_ name: String) throws {
+        shot("\(name)-large")
+        try app.performAccessibilityAudit { issue in
+            print("AUDIT \(name): \(issue.compactDescription) [\(issue.element?.label ?? "")]")
+            return true
+        }
+    }
+
     override func setUp() { continueAfterFailure = true }
 
     private func tab(_ name: String) { app.tabBars.buttons[name].tap() }

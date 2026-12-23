@@ -22,7 +22,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots
-          grep -E 'error:|warning:|Test Case|\*\*' /tmp/full.log | sort -u > log.txt || true
+          grep -E 'error:|warning:|Test Case|AUDIT|\*\*' /tmp/full.log | sort -u > log.txt || true
           git init -q -b screenshots && git add .
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$GITHUB_SHA"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" screenshots
