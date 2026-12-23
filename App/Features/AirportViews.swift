@@ -26,12 +26,12 @@ struct WindView: View {
         List {
             EndPicker(end: $end)
             Section("Result") {
-                Outcome(try airport.wrappedValue.windComponents()) { wind in
+                Outcome { try airport.wrappedValue.windComponents() } content: { wind in
                     WindDiagram(wind: wind)
                     WindRows(title: "", wind: wind, dataset: model.dataset)
                 }
                 if airport.wrappedValue.gustKt != nil {
-                    Outcome(try airport.wrappedValue.windComponents(gust: true)) { WindRows(title: "Gust ", wind: $0, dataset: model.dataset) }
+                    Outcome { try airport.wrappedValue.windComponents(gust: true) } content: { WindRows(title: "Gust ", wind: $0, dataset: model.dataset) }
                 }
             }
             Section("Runway and wind") {
@@ -96,10 +96,10 @@ struct AtmosphereView: View {
         List {
             EndPicker(end: $end)
             Section("Result") {
-                Outcome(try airport.wrappedValue.pressureAltitudeFt()) { altitude in
+                Outcome { try airport.wrappedValue.pressureAltitudeFt() } content: { altitude in
                     ResultRow(label: "Pressure altitude", value: "\(altitude.shown()) ft", note: rule(airport.wrappedValue))
                     if let oat = airport.wrappedValue.oatC {
-                        Outcome(try (Atmosphere.densityAltitude(pressureAltitudeFt: altitude, oatC: oat), Atmosphere.isaTemperature(pressureAltitudeFt: altitude))) { density, isa in
+                        Outcome { try (Atmosphere.densityAltitude(pressureAltitudeFt: altitude, oatC: oat), Atmosphere.isaTemperature(pressureAltitudeFt: altitude)) } content: { density, isa in
                             ResultRow(label: "Density altitude", value: "\(density.shown()) ft", note: "Dry air")
                             ResultRow(label: "ISA temperature", value: "\(isa.shown(1)) °C")
                             ResultRow(label: "ISA deviation", value: "\((oat - isa).shown(1)) °C")

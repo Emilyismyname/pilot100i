@@ -11,7 +11,7 @@ struct WeightAndBalanceView: View {
         List {
             if let dataset = model.dataset, let profile = model.state.selectedProfile {
                 Section(profile.tailNumber) {
-                    Outcome(try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.wrappedValue.loading())) { result in
+                    Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.wrappedValue.loading()) } content: { result in
                         EnvelopeChart(dataset: dataset, result: result)
                         point("Ramp", result.ramp, result.rampStatus)
                         point("Takeoff", result.takeoff, result.takeoffStatus)

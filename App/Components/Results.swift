@@ -49,7 +49,7 @@ struct Outcome<Value, Content: View>: View {
     let result: Result<Value, any Error>
     @ViewBuilder let content: (Value) -> Content
 
-    init(_ compute: @autoclosure () throws -> Value, @ViewBuilder content: @escaping (Value) -> Content) {
+    init(_ compute: () throws -> Value, @ViewBuilder content: @escaping (Value) -> Content) {
         result = Result { try compute() }
         self.content = content
     }

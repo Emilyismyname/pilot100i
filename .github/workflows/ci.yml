@@ -10,12 +10,12 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: swift test --package-path Core
   app:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen
       - run: xcodebuild build -project Pilot100i.xcodeproj -scheme Pilot100i -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO

@@ -10,7 +10,7 @@ struct CruiseView: View {
         List {
             if let dataset = model.dataset {
                 Section("Result") {
-                    Outcome(try cruise(dataset, session, session.cruisePower)) { result in
+                    Outcome { try cruise(dataset, session, session.cruisePower) } content: { result in
                         ResultRow(label: "True airspeed", value: "\(result.tasKt.shown()) kt", note: result.trace.category.rawValue)
                         ResultRow(label: "Engine speed", value: "\(result.rpm.shown()) RPM")
                         ResultRow(label: "Fuel flow", value: "\(result.fuelFlowGPH.shown(1)) gal/h", note: "Best economy mixture")
@@ -28,7 +28,7 @@ struct CruiseView: View {
                 Section("Compare power settings") {
                     ForEach(dataset.cruise.map(\.percentPower), id: \.self) { power in
                         LabeledContent("\(power)%") {
-                            Outcome(try cruise(dataset, session, power)) {
+                            Outcome { try cruise(dataset, session, power) } content: {
                                 Text("\($0.tasKt.shown()) kt, \($0.fuelFlowGPH.shown(1)) gal/h, \(($0.tasKt / $0.fuelFlowGPH).shown(1)) nm/gal")
                             }
                         }

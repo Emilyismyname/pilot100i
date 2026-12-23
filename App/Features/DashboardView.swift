@@ -19,7 +19,7 @@ struct DashboardView: View {
                 }
                 if let dataset = model.dataset, let profile = model.state.selectedProfile {
                     NavigationLink { WeightAndBalanceView() } label: {
-                        Outcome(try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.loading())) { result in
+                        Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.loading()) } content: { result in
                             VStack {
                                 ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display)
                                 ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display)
@@ -34,7 +34,7 @@ struct DashboardView: View {
             Section("Cruise") {
                 NavigationLink { CruiseView() } label: {
                     if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
-                        Outcome(try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat)) {
+                        Outcome { try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat) } content: {
                             ResultRow(label: "\($0.percentPower)% power", value: "\($0.tasKt.shown()) kt", note: "\($0.fuelFlowGPH.shown(1)) gal/h, \($0.rpm.shown()) RPM. Unverified POH data.")
                         }
                     } else {
@@ -55,17 +55,17 @@ struct DashboardView: View {
     private func airport(_ airport: AirportConditions, _ title: String) -> some View {
         Section(airport.identifier.isEmpty ? title : "\(title), \(airport.identifier)") {
             NavigationLink { AtmosphereView() } label: {
-                Outcome(try airport.pressureAltitudeFt()) { altitude in
+                Outcome { try airport.pressureAltitudeFt() } content: { altitude in
                     VStack {
                         ResultRow(label: "Pressure altitude", value: "\(altitude.shown()) ft")
                         if let oat = airport.oatC {
-                            Outcome(try Atmosphere.densityAltitude(pressureAltitudeFt: altitude, oatC: oat)) { ResultRow(label: "Density altitude", value: "\($0.shown()) ft") }
+                            Outcome { try Atmosphere.densityAltitude(pressureAltitudeFt: altitude, oatC: oat) } content: { ResultRow(label: "Density altitude", value: "\($0.shown()) ft") }
                         }
                     }
                 }
             }
             NavigationLink { WindView() } label: {
-                Outcome(try airport.windComponents()) { wind in
+                Outcome { try airport.windComponents() } content: { wind in
                     VStack {
                         ResultRow(label: wind.headwindKt >= 0 ? "Headwind" : "Tailwind", value: "\(abs(wind.headwindKt).shown()) kt")
                         ResultRow(label: "Crosswind", value: "\(abs(wind.crosswindKt).shown()) kt")
