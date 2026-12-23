@@ -97,7 +97,7 @@ public enum Distance {
     }
 
     private static func adjust(_ chart: AircraftDataset.DistanceChart, _ distance: Double, forHeadwind wind: Double) throws -> Double {
-        try requireInRange(wind, -chart.tailwindMaxKt...chart.headwindMaxKt, "Headwind (tailwind is negative)", "kt")
+        try requireInRange(abs(wind), 0...(wind < 0 ? chart.tailwindMaxKt : chart.headwindMaxKt), wind < 0 ? "Tailwind" : "Headwind", "kt")
         if wind == 0 { return distance }
         let share = wind > 0 ? wind / chart.headwindMaxKt : -wind / chart.tailwindMaxKt
         let lines = (wind > 0 ? chart.headwindLines : chart.tailwindLines).map { (x: $0[0], y: $0[0] + ($0[1] - $0[0]) * share) }

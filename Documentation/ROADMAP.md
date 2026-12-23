@@ -17,18 +17,19 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 
 ## Phase 4, aircraft performance
 - Done: cruise from the three POH tables (transcription cross-checked, data not independently verified)
-- [ ] Digitize Figs. 5-7, 5-9, 5-11, 5-13 (takeoff) and 5-41, 5-43 (landing)
+- [x] Digitize Figs. 5-7, 5-9, 5-11, 5-13 (takeoff) and 5-41, 5-43 (landing)
+- [x] Takeoff and landing modules, with the pilot's own margin and runway length
 - [ ] Digitize Figs. 5-15, 5-17 (climb) and 5-37 (descent)
 - [ ] Check every digitized chart against its printed example and hand readings, with a stated tolerance
-- [ ] Takeoff, landing and climb modules, source chart display if copyright allows
+- [ ] Climb module, source chart display if copyright allows
 
 ## Phase 5, flight planning
-- [ ] Fuel planning, planning margins, METAR, airport data
+- [ ] Fuel planning, custom margin percentage, METAR, airport data
 
 ## Phase 6, refinement
 - [ ] Accessibility, light and dark mode, performance, error handling on real devices
 
 ## Phase 7, verification and deployment
 - [ ] Independent comparison of every dataset with the POH
-- [ ] Apple Developer Program account and signing, needed to install through TestFlight without a Mac
-- [ ] Physical iPhone test, repeatable release process
+- [ ] Install on the owner's iPhone from their iMac with a free Apple ID (stops opening after 7 days, no paid account)
+- [ ] Physical iPhone test

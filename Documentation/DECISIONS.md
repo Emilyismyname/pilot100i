@@ -13,6 +13,9 @@
 | 9 | A CG that meets the limit only after rounding to 0.1 in shows as a caution, not exceeded | Owner's decision, 2026-12-22. The POH accepts it in Fig. 6-9 |
 | 10 | An instructor verifies each dataset against the POH | Owner's decision, 2026-12-22 |
 | 11 | A pass against unverified POH limits shows neutral, not green | The brief reserves neutral for unverified status |
+| 12 | Nothing that costs money: no paid Apple account, TestFlight or App Store | Owner's decision, 2026-12-22. An iMac on macOS 15.6 or later is available later for a free install |
+| 13 | Distance graphs are measured from the scan by a script kept in `Tools` | Anyone with the POH can repeat every number |
+| 14 | Between altitude lines, distances are interpolated at the same ISA deviation | Makes the whole printed area usable. Same method as cruise |
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

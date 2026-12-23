@@ -18,10 +18,10 @@ PDF page = printed page number + 144. Printed examples are the reference cases f
 | 5-1 | Temperature conversion | 5-11 | graph | | | | not needed |
 | 5-3 | Airspeed calibration | 5-12 | graph | KIAS, flaps | 2550 lb | none | to digitize |
 | 5-5 | Stall speed | 5-13 | graph | weight, bank, flaps | power off | 2350 lb, 40° bank, flaps up: 56 KIAS | to digitize |
-| 5-7 | Takeoff over 50 ft, flaps up | 5-14 | graph | OAT, PA, weight, wind | paved, level, dry, full throttle before brake release | 2000 ft, 23 °C, 2400 lb, 8 kt head: 1907 ft | to digitize |
-| 5-9 | Takeoff over 50 ft, flaps 25° | 5-15 | graph | same | same | same inputs: 1674 ft | to digitize |
-| 5-11 | Takeoff ground roll, flaps up | 5-16 | graph | same | same | same inputs: 1073 ft | to digitize |
-| 5-13 | Takeoff ground roll, flaps 25° | 5-17 | graph | same | same | same inputs: 1071 ft | to digitize |
+| 5-7 | Takeoff over 50 ft, flaps up | 5-14 | graph | OAT, PA, weight, wind | paved, level, dry, full throttle before brake release | 2000 ft, 23 °C, 2400 lb, 8 kt head: 1907 ft | **digitized** |
+| 5-9 | Takeoff over 50 ft, flaps 25° | 5-15 | graph | same | same | same inputs: 1674 ft | **digitized** |
+| 5-11 | Takeoff ground roll, flaps up | 5-16 | graph | same | same | same inputs: 1073 ft | **digitized** |
+| 5-13 | Takeoff ground roll, flaps 25° | 5-17 | graph | same | same | same inputs: 1071 ft | **digitized** |
 | 5-15 | Rate of climb | 5-18 | graph | OAT, PA | 2550 lb, 76 KIAS, flaps up | 4000 ft, 19 °C: 487 ft/min | to digitize |
 | 5-17 | Time, fuel, distance to climb | 5-19 | graph | OAT, PA | 2550 lb, 76 KIAS | 2000 ft 23 °C to 6000 ft 15 °C: 9 min, 2 gal, 12 nm | to digitize |
 | 5-19 | RPM for power at ISA | 5-20 | graph | PA, power | ISA | 65%, 7375 ft: 2487 RPM | used as a test of 5-23 |
@@ -33,8 +33,8 @@ PDF page = printed page number + 144. Printed examples are the reference cases f
 | 5-33, 5-35 | Endurance, without and with reserve | 5-28, 5-29 | graph | PA, power | same | 65%, 6000 ft: 4.7 / 4.1 h | to digitize |
 | 5-37 | Time, fuel, distance to descend | 5-30 | graph | OAT, PA | 2550 lb, 122 KIAS, 2500 RPM | 6000 ft 15 °C to 2500 ft 21 °C: 10 min, 1.9 gal, 20 nm | to digitize |
 | 5-39 | Glide range | 5-31 | graph | PA | 2250 lb, 76 KIAS, no wind | 6000 ft: 11.2 nm | to digitize |
-| 5-41 | Landing over 50 ft | 5-32 | graph | OAT, PA, weight, wind | 40° flaps, 66 KIAS, power off, max braking, paved, level, dry | 2500 ft, 21 °C, 2240 lb, 5 kt head: 1290 ft | to digitize |
-| 5-43 | Landing ground roll | 5-33 | graph | same | same | same inputs: 820 ft | to digitize |
+| 5-41 | Landing over 50 ft | 5-32 | graph | OAT, PA, weight, wind | 40° flaps, 66 KIAS, power off, max braking, paved, level, dry | 2500 ft, 21 °C, 2240 lb, 5 kt head: 1290 ft | **digitized** |
+| 5-43 | Landing ground roll | 5-33 | graph | same | same | same inputs: 820 ft | **digitized** |
 
 Chart limits seen: takeoff to 8000 ft and ISA-15 to ISA+35. Landing to 7000 ft, ISA-15 to ISA+35 over 50 ft but only ISA+30 for ground roll. Wind to 15 kt head and about 5 kt tail. All performance is unfactored (page 5-1), and extrapolation is not to be used for planning.
 
@@ -52,5 +52,7 @@ Weights, seats, fuel, V-speeds, CG limits, station arms, taxi allowance, demonst
 | U6 | Climb fuel chart includes start, taxi and takeoff fuel. The weight and balance form also allows 8 lb for taxi | Must not be counted twice in fuel planning |
 | U7 | No corrections for slope, grass, wet or contaminated runways, and no weight correction for climb or cruise | Unsupported, to be stated in the app |
 | U8 | Cruise tables print TAS only for the coldest and warmest row at each altitude | Straight line between them, disclosed in the details |
+| U9 | Fig. 5-43, landing ground roll, carries a small "Archer III" label | Shown as a warning with the result. Ask Piper or an instructor whether it applies to the Pilot 100i |
+| U10 | The drawn example lines on Figs. 5-41 and 5-43 fall slightly faster than the printed lines beside them, so the printed answers are 7 to 9 ft shorter than the graph gives | The app follows the printed lines, which is the longer distance |
 | M1 | Each aircraft's empty weight, moment and record date | Entered per tail number, no default |
 | M2 | Which seats and wheel pants each aircraft has | Rear seat is in the profile. Wheel pants wait on U1 |
