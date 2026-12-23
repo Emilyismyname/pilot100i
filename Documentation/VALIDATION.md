@@ -4,8 +4,8 @@
 
 | What | Status on 2026-12-22 |
 |---|---|
-| Swift core and its tests | Compiled, all 28 tests pass on GitHub's macOS runner (commit 1f50dd0) |
-| SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit 1f50dd0). Pictures reviewed there: takeoff, landing, landing below the graph, cruise before and after "Got it", dashboard, labelled graph edge. Refusal in too much tailwind was reviewed at 1b66533. Pictures reviewed at 27bf7a4: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, a tailwind the graph covers, flaps up, larger text sizes, VoiceOver |
+| Swift core and its tests | Compiled, all tests pass on GitHub's macOS runner (commit 7404e47, 33 test functions) |
+| SwiftUI app | Automated walkthrough passes in the iPhone simulator (commit 4f09654). Climb, descent and dashboard pictures reviewed there. After it, the not-verified note on the climb and descent screens was moved (7404e47): compiled, not seen on screen. Pictures reviewed at 1f50dd0: takeoff, landing, landing below the graph, cruise before and after "Got it", dashboard, labelled graph edge. Refusal in too much tailwind was reviewed at 1b66533. Pictures reviewed at 27bf7a4: typing, results worked by hand, over-limit warnings, dark mode, restart. **Never run on a real iPhone.** Not covered: dragging sliders, editing or deleting aircraft, gusts, a tailwind the graph covers, flaps up, larger text sizes, VoiceOver |
 | Labelled graph-edge distances (decision 15) | Tested on all six graphs: each gives exactly the value at the limit, with the label. Only the headwind label was seen on screen, the sea level and 2,000 lb labels were not |
 | "Got it" and landing below the graph (decisions 16, 17) | Tested in the core and the walkthrough, including after a restart. Not seen on screen: the shorter crosswind and ramp weight texts, and notes returning after "Reset preferences" |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |

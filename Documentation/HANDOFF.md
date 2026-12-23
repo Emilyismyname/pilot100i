@@ -7,7 +7,7 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances, climb and descent.
 - Not built: fuel planning, METAR and airport data, custom margin percentage.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 1f50dd0, 26 pictures) and the takeoff, landing, cruise and dashboard pictures were looked at.
+- The last walkthrough passed (commit 4f09654, 29 pictures) and the climb, descent, cruise and dashboard pictures were looked at.
 
 ## Next steps
 1. Fuel planning. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel graph includes start, taxi and takeoff, which the climb screen already takes out.
