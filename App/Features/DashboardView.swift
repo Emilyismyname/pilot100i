@@ -56,8 +56,11 @@ struct DashboardView: View {
             if let dataset = model.dataset {
                 let phase = end == .departure ? AircraftDataset.Phase.takeoff : .landing
                 NavigationLink { DistanceView(phase: phase) } label: {
-                    Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: true) } content: {
-                        ResultRow(label: end == .departure ? "Takeoff" : "Landing", value: "\($0.distanceFt.shown()) ft", note: "Over 50 ft, no margin. Unverified POH data.")
+                    Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: true) } content: { result in
+                        VStack(alignment: .leading) {
+                            ResultRow(label: end == .departure ? "Takeoff" : "Landing", value: "\(result.distanceFt.shown()) ft", note: "Over 50 ft, no margin. Unverified POH data.")
+                            ForEach(result.trace.warnings, id: \.self) { WarningLabel(text: $0) }
+                        }
                     }
                 }
             }

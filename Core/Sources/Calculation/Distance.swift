@@ -25,7 +25,8 @@ public enum Distance {
     }
 
     /// Follows the graph's three sections. Between two printed lines the distance is shared out in proportion.
-    /// Anything the graph does not cover is refused.
+    /// Below the lowest altitude or weight, or above the strongest headwind, the real distance is shorter than at the
+    /// graph's edge, so the edge is used and labelled (decision 15). Anything else off the graph is refused.
     public static func evaluate(
         _ dataset: AircraftDataset, _ phase: AircraftDataset.Phase, flapsDeg: Int, over50Ft: Bool,
         pressureAltitudeFt: Double, oatC: Double, weightLb: Double, headwindKt: Double
@@ -33,12 +34,22 @@ public enum Distance {
         guard let chart = dataset.distanceCharts.first(where: { $0.phase == phase && $0.flapsDeg == flapsDeg && $0.over50Ft == over50Ft }) else {
             throw PerformanceError.unsupported("The POH has no \(phase.rawValue) graph for flaps \(flapsDeg)°.")
         }
-        let atMaxWeight = try reference(chart, pressureAltitudeFt, oatC)
-        let noWind = try adjust(chart, atMaxWeight, forWeight: weightLb)
-        let distance = try adjust(chart, noWind, forHeadwind: headwindKt)
+        let lowestFt = chart.altitudes[0].pressureAltitudeFt, lightestLb = chart.weightsLb.last!
+        var edges: [String] = []
+        func edge(_ limit: Double, _ entered: Double, _ unit: String, _ name: String) -> Double {
+            edges.append(String(format: "Graph stops at %.0f %@ %@. Value shown is for %.0f %@, not your %.1f %@.", limit, unit, name, limit, unit, entered, unit))
+            return limit
+        }
+        let altitude = pressureAltitudeFt < lowestFt ? edge(lowestFt, pressureAltitudeFt, "ft", "pressure altitude") : pressureAltitudeFt
+        let weight = weightLb < lightestLb ? edge(lightestLb, weightLb, "lb", "weight") : weightLb
+        let headwind = headwindKt > chart.headwindMaxKt ? edge(chart.headwindMaxKt, headwindKt, "kt", "headwind") : headwindKt
+
+        let atMaxWeight = try reference(chart, altitude, oatC)
+        let noWind = try adjust(chart, atMaxWeight, forWeight: weight)
+        let distance = try adjust(chart, noWind, forHeadwind: headwind)
         guard (chart.minFt...chart.maxFt).contains(distance) else { throw offChart(chart, "wind") }
 
-        var trace = CalculationTrace(category: .interpolated, source: chart.source)
+        var trace = CalculationTrace(category: edges.isEmpty ? .interpolated : .graphEdge, source: chart.source)
         trace.inputs = [
             .init(label: "Pressure altitude", value: String(format: "%.0f ft", pressureAltitudeFt)),
             .init(label: "Temperature", value: String(format: "%.1f °C", oatC)),
@@ -48,8 +59,8 @@ public enum Distance {
         ]
         trace.steps = [
             .init(label: String(format: "At %.0f lb, no wind", chart.weightsLb[0]), value: String(format: "%.0f ft", atMaxWeight)),
-            .init(label: "At this weight, no wind", value: String(format: "%.0f ft", noWind)),
-            .init(label: "With wind", value: String(format: "%.0f ft", distance)),
+            .init(label: String(format: "Adjusted to %.0f lb, no wind", weight), value: String(format: "%.0f ft", noWind)),
+            .init(label: String(format: "With %.1f kt %@", abs(headwind), headwind < 0 ? "tailwind" : "headwind"), value: String(format: "%.0f ft", distance)),
         ]
         trace.assumptions = chart.conditions + [
             "Read from the printed graph by measuring a scan of the page.",
@@ -57,7 +68,7 @@ public enum Distance {
             "The POH has no correction for slope, grass, or a wet or contaminated runway.",
             "Steady wind only. Gusts are not used.",
         ]
-        trace.warnings = chart.note.map { [$0] } ?? []
+        trace.warnings = edges + (chart.note.map { [$0] } ?? [])
         return DistanceResult(distanceFt: distance, trace: trace)
     }
 

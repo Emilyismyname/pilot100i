@@ -82,8 +82,11 @@ struct DistanceView: View {
     }
 
     private func noWind(_ dataset: AircraftDataset, _ title: String, over50Ft: Bool) -> some View {
-        Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: over50Ft, usingWind: false) } content: {
-            LabeledContent(title, value: "\($0.distanceFt.shown()) ft")
+        Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: over50Ft, usingWind: false) } content: { result in
+            LabeledContent { Text("\(result.distanceFt.shown()) ft") } label: {
+                Text(title)
+                Text(result.trace.category.rawValue)
+            }
         }
     }
 }

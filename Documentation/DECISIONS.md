@@ -16,6 +16,7 @@
 | 12 | Nothing that costs money: no paid Apple account, TestFlight or App Store | Owner's decision, 2026-12-22. An iMac on macOS 15.6 or later is available later for a free install |
 | 13 | Distance graphs are measured from the scan by a script kept in `Tools` | Anyone with the POH can repeat every number |
 | 14 | Between altitude lines, distances are interpolated at the same ISA deviation | Makes the whole printed area usable. Same method as cruise |
+| 15 | Takeoff and landing below sea level pressure altitude, over 15 kt headwind or under 2,000 lb use the value at the graph's edge, labelled with the limit and the entered value | Owner's decision, 2026-12-22. The real distance should be shorter there, so the edge errs on the long side. Everything else off the graph is still refused |
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

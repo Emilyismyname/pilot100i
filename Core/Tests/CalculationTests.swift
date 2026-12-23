@@ -157,18 +157,41 @@ final class DistanceTests: XCTestCase {
         func refused(_ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double, line: UInt = #line) {
             XCTAssertThrowsError(try distance(.takeoff, 0, over50Ft: true, altitude, oat, weight, wind), line: line)
         }
-        refused(-1, 15, 2_400, 0)
         refused(8_001, 0, 2_400, 0)
         refused(0, 51, 2_400, 0)
         refused(0, -1, 2_400, 0)
         refused(0, 15, 2_551, 0)
-        refused(0, 15, 1_999, 0)
-        refused(0, 15, 2_400, 15.1)
         refused(0, 15, 2_400, -5.1)
         refused(0, 0, 2_050, 0) // below the lowest weight line once that has left the graph
+        refused(0, 0, 1_999, 0)
+        refused(-500, 51, 2_400, 0) // being below sea level does not excuse too much heat, weight or tailwind
+        refused(-500, 15, 2_551, 0)
+        refused(-500, 15, 1_999, -5.1)
         refused(.nan, 15, 2_400, 0)
         refused(0, 15, .nan, 0)
+        refused(0, 15, 2_400, .nan)
         XCTAssertThrowsError(try distance(.takeoff, 10, over50Ft: true, 0, 15, 2_400, 0))
+    }
+
+    func testHarmlessSideShowsTheLabelledEdge() throws {
+        for chart in dataset.distanceCharts {
+            func at(_ altitude: Double, _ weight: Double, _ wind: Double) throws -> DistanceResult {
+                try Distance.evaluate(dataset, chart.phase, flapsDeg: chart.flapsDeg, over50Ft: chart.over50Ft, pressureAltitudeFt: altitude, oatC: 30, weightLb: weight, headwindKt: wind)
+            }
+            func shows(_ off: DistanceResult, _ edge: DistanceResult, _ labels: [String], line: UInt = #line) {
+                XCTAssertEqual(off.distanceFt, edge.distanceFt, line: line)
+                XCTAssertEqual(off.trace.category, .graphEdge, line: line)
+                XCTAssertEqual(edge.trace.category, .interpolated, line: line)
+                XCTAssertEqual(off.trace.warnings, labels + edge.trace.warnings, line: line)
+            }
+            let altitude = "Graph stops at 0 ft pressure altitude. Value shown is for 0 ft, not your -500.0 ft."
+            let weight = "Graph stops at 2000 lb weight. Value shown is for 2000 lb, not your 1900.0 lb."
+            let wind = "Graph stops at 15 kt headwind. Value shown is for 15 kt, not your 20.0 kt."
+            shows(try at(-500, 2_400, 0), try at(0, 2_400, 0), [altitude])
+            shows(try at(2_000, 1_900, 0), try at(2_000, 2_000, 0), [weight])
+            shows(try at(6_000, 2_400, 20), try at(6_000, 2_400, 15), [wind])
+            shows(try at(-500, 1_900, 0), try at(0, 2_000, 0), [altitude, weight])
+        }
     }
 
     func testUsesThePlannedFlight() throws {
