@@ -76,7 +76,7 @@ public enum WeightAndBalance {
         let endsAreIn = takeoffStatus.isAcceptable && landingStatus.isAcceptable
         let excursion = try endsAreIn ? path.first { try !status($0, maxLb: limits.maxTakeoffLb, dataset.envelope).isAcceptable } : nil
 
-        var trace = CalculationTrace(category: .formula, source: arms.source)
+        var trace = CalculationTrace(category: .pohMethod, source: arms.source)
         func line(_ name: String, _ lb: Double, _ arm: Double) -> CalculationTrace.Line {
             .init(label: name, value: String(format: "%.1f lb × %.1f in = %.0f lb-in", lb, arm, lb * arm))
         }

@@ -12,6 +12,11 @@ struct RootView: View {
             tab("Aircraft", "airplane") { AircraftListView() }
             tab("Settings", "gearshape") { SettingsView() }
         }
+        // Tapping a filled field selects its text, so typing replaces it.
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+            guard let field = note.object as? UITextField else { return }
+            DispatchQueue.main.async { field.selectAll(nil) }
+        }
         .alert("Attention", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
             Button("OK") {}
         } message: {

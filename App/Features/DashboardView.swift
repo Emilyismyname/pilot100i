@@ -20,9 +20,10 @@ struct DashboardView: View {
                 if let dataset = model.dataset, let profile = model.state.selectedProfile {
                     NavigationLink { WeightAndBalanceView() } label: {
                         Outcome { try WeightAndBalance.evaluate(dataset, profile: profile, loading: session.loading()) } content: { result in
-                            VStack {
-                                ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display)
-                                ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display)
+                            VStack(spacing: 8) {
+                                ResultRow(label: "Takeoff", value: "\(result.takeoff.weightLb.shown()) lb", note: result.takeoffStatus.text, status: result.takeoffStatus.display(dataset.verification))
+                                ResultRow(label: "Landing", value: "\(result.landing.weightLb.shown()) lb", note: result.landingStatus.text, status: result.landingStatus.display(dataset.verification))
+                                if dataset.verification != .independentlyVerified { WarningLabel(text: "Unverified POH data").frame(maxWidth: .infinity, alignment: .leading) }
                                 if result.burnExcursion != nil { ResultRow(label: "CG in flight", value: "Out of limits", status: .exceeded) }
                             }
                         }

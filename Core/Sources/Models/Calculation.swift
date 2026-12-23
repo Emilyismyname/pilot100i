@@ -20,6 +20,7 @@ public enum PerformanceError: Error, Equatable, LocalizedError, Sendable {
 public enum ResultCategory: String, Codable, Sendable {
     case published = "Published POH value"
     case interpolated = "Interpolated from POH"
+    case pohMethod = "POH method and data"
     case formula = "Standard formula, not from the POH"
 }
 

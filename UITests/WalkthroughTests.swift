@@ -77,15 +77,22 @@ final class WalkthroughTests: XCTestCase {
         shot("15-dashboard")
         app.swipeUp()
         shot("16-dashboard-more")
-        XCUIDevice.shared.appearance = .dark
-        toTop()
-        shot("17-dashboard-dark")
 
+        tab("Settings")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Appearance'")).firstMatch.tap()
+        app.buttons["Dark"].tap()
         app.terminate()
-        XCUIDevice.shared.appearance = .light
         app.launch()
-        expect("2,154 lb") // still there after a restart
-        shot("18-after-restart")
+        expect("2,154 lb") // the flight and the dark setting survive a restart
+        shot("17-dark-after-restart")
+
+        // Typing over old values must replace them. 1582 + 551 + 160 + 288 - 8 = 2573 lb, the maximum is 2550.
+        open("Weight and balance")
+        enter("Usable fuel, gal", "48")
+        enter("Pilot, lb", "551")
+        toTop()
+        expect("23.0 lb over the maximum")
+        shot("18-overweight-dark")
     }
 
     override func setUp() { continueAfterFailure = true }

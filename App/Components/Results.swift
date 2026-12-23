@@ -63,14 +63,22 @@ struct Outcome<Value, Content: View>: View {
     }
 }
 
+struct WarningLabel: View {
+    let text: String
+
+    var body: some View {
+        Label { Text(text) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }.font(.footnote)
+    }
+}
+
 struct DetailsLink: View {
     let trace: CalculationTrace
     let dataset: AircraftDataset
 
     var body: some View {
-        ForEach(trace.warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.footnote) }
+        ForEach(trace.warnings, id: \.self) { WarningLabel(text: $0) }
         if dataset.verification != .independentlyVerified {
-            Label("POH data not independently verified. Check against your POH.", systemImage: "exclamationmark.triangle").font(.footnote)
+            WarningLabel(text: "POH data not independently verified. Check against your POH.")
         }
         NavigationLink("Calculation details") { TraceView(trace: trace, dataset: dataset) }
     }
