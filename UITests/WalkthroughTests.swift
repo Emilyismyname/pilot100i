@@ -69,14 +69,51 @@ final class WalkthroughTests: XCTestCase {
         shot("12-atmosphere")
         back()
 
-        open("Aircraft reference")
-        shot("13-reference")
-        tab("Settings")
-        shot("14-settings")
-        tab("Dashboard")
-        shot("15-dashboard")
+        open("Takeoff")
+        expect("Choose takeoff flaps")
+        find(app.buttons["Flaps 25°"]).tap()
+        toTop()
+        expect("outside the supported range") // 17 kt headwind, the graph ends at 15
+        shot("13-takeoff-refused")
+        find(app.buttons["Runway and wind"]).tap()
+        enter("Wind speed, kt", "10")
+        back()
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My safety margin'")).firstMatch).tap()
+        app.buttons["50%"].tap()
+        enter("Runway available, ft", "1500")
+        toTop()
+        expect("878 ft") // Tools/check_maths.py: 2,000 ft, 30 °C, 2,154 lb, 8.66 kt
+        expect("1,360 ft")
+        shot("14-takeoff")
         app.swipeUp()
-        shot("16-dashboard-more")
+        shot("15-takeoff-more")
+        back()
+
+        open("Landing")
+        find(app.buttons["Airport and temperature"]).tap()
+        enter("Elevation, ft", "1500")
+        enter("Altimeter, inHg", "28.8557")
+        enter("Temperature, °C", "21")
+        back()
+        find(app.buttons["Runway and wind"]).tap()
+        enter("Runway heading, °M", "360")
+        enter("Wind from, °", "360")
+        enter("Variation, east +, west -, °", "0")
+        enter("Wind speed, kt", "5")
+        back()
+        toTop()
+        expect("755 ft") // Tools/check_maths.py: 2,500 ft, 21 °C, 2,034 lb, 5 kt
+        shot("16-landing")
+        back()
+
+        open("Aircraft reference")
+        shot("17-reference")
+        tab("Settings")
+        shot("18-settings")
+        tab("Dashboard")
+        shot("19-dashboard")
+        app.swipeUp()
+        shot("20-dashboard-more")
 
         tab("Settings")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Appearance'")).firstMatch.tap()
@@ -84,7 +121,7 @@ final class WalkthroughTests: XCTestCase {
         app.terminate()
         app.launch()
         expect("2,154 lb") // the flight and the dark setting survive a restart
-        shot("17-dark-after-restart")
+        shot("21-dark-after-restart")
 
         // Typing over old values must replace them. 1582 + 551 + 160 + 288 - 8 = 2573 lb, the maximum is 2550.
         open("Weight and balance")
@@ -92,7 +129,7 @@ final class WalkthroughTests: XCTestCase {
         enter("Pilot, lb", "551")
         toTop()
         expect("23.0 lb over the maximum")
-        shot("18-overweight-dark")
+        shot("22-overweight-dark")
     }
 
     override func setUp() { continueAfterFailure = true }

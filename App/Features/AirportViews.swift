@@ -18,7 +18,7 @@ private struct EndPicker: View {
 
 struct WindView: View {
     @Environment(AppModel.self) private var model
-    @State private var end = FlightEnd.departure
+    @State var end = FlightEnd.departure
 
     var body: some View {
         @Bindable var model = model
@@ -88,7 +88,7 @@ private struct WindDiagram: View {
 
 struct AtmosphereView: View {
     @Environment(AppModel.self) private var model
-    @State private var end = FlightEnd.departure
+    @State var end = FlightEnd.departure
 
     var body: some View {
         @Bindable var model = model

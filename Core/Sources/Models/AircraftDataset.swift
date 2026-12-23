@@ -52,6 +52,35 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
         public let rows: [Row]
     }
 
+    public enum Phase: String, Codable, Sendable {
+        case takeoff, landing
+    }
+
+    /// One takeoff or landing distance graph, read left to right: temperature and altitude, then weight, then wind.
+    public struct DistanceChart: Codable, Sendable {
+        public struct AltitudeLine: Codable, Sendable {
+            public let pressureAltitudeFt: Double
+            public let oatC, ft: [Double]
+        }
+        public let phase: Phase
+        public let flapsDeg: Int
+        public let over50Ft: Bool
+        public let source: SourceRef
+        public let conditions: [String]
+        public let note: String?
+        /// Ends of the printed distance scale.
+        public let minFt, maxFt: Double
+        public let altitudes: [AltitudeLine]
+        /// First entry is the reference weight. Each weight line has one distance per weight, nil once it leaves the graph.
+        public let weightsLb: [Double]
+        public let weightLines: [[Double?]]
+        /// Straight lines: distance without wind, distance at the maximum wind.
+        public let headwindMaxKt: Double
+        public let headwindLines: [[Double]]
+        public let tailwindMaxKt: Double
+        public let tailwindLines: [[Double]]
+    }
+
     public struct ReferenceItem: Codable, Hashable, Sendable {
         public let group, name, value: String
         public let source: SourceRef
@@ -65,6 +94,7 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
     public let loading: Loading
     public let envelope: Envelope
     public let cruise: [CruiseTable]
+    public let distanceCharts: [DistanceChart]
     public let reference: [ReferenceItem]
 
     public static func bundled(_ id: String = "pa28-181-vb2960r1") throws -> AircraftDataset {

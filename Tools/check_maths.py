@@ -64,4 +64,24 @@ near("POH Fig. 6-9 takeoff moment", ramp_m - 8 * arm["fuelArmIn"], 225896, 1)
 near("POH Fig. 6-9 takeoff CG", (ramp_m - 8 * arm["fuelArmIn"]) / 2550, 88.6, 0.05)
 near("forward limit at 2,300 lb", line(2300, [(p["weightLb"], p["cgIn"]) for p in DATA["envelope"]["forwardLimit"]]), 85.3, 1e-9)
 near("30 degree crosswind, 20 kt", 20 * math.sin(math.radians(30)), 10, 1e-9)
+
+
+def distance(phase, flaps, over50, pa, oat, weight, wind):
+    c = next(c for c in DATA["distanceCharts"] if (c["phase"], c["flapsDeg"], c["over50Ft"]) == (phase, flaps, over50))
+    alts = [(a["pressureAltitudeFt"], line(oat + (pa - a["pressureAltitudeFt"]) / 500, zip(a["oatC"], a["ft"])))
+            for a in c["altitudes"] if abs(a["pressureAltitudeFt"] - pa) < 2000 and a["oatC"][0] <= oat + (pa - a["pressureAltitudeFt"]) / 500 <= a["oatC"][-1]]
+    d = line(pa, alts) if len(alts) > 1 else alts[0][1]
+    if weight < c["weightsLb"][0]:
+        d = line(d, [(w[0], line(weight, [p for p in zip(c["weightsLb"], w) if p[1] is not None])) for w in c["weightLines"]
+                     if weight >= min(p[0] for p in zip(c["weightsLb"], w) if p[1] is not None)])
+    if wind:
+        lines, top = (c["headwindLines"], c["headwindMaxKt"]) if wind > 0 else (c["tailwindLines"], c["tailwindMaxKt"])
+        d = line(d, [(a, a + (b - a) * abs(wind) / top) for a, b in lines])
+    return d
+
+
+for flaps, over50, printed in ((0, True, 1907), (25, True, 1674), (0, False, 1073), (25, False, 1071)):
+    near(f"POH takeoff example, flaps {flaps}, over 50 ft {over50}", distance("takeoff", flaps, over50, 2000, 23, 2400, 8), printed, printed * 0.01)
+for over50, printed in ((True, 1290), (False, 820)):
+    near(f"POH landing example, over 50 ft {over50}", distance("landing", 40, over50, 2500, 21, 2240, 5), printed, printed * 0.01)
 print("All reference values agree.")

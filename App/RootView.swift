@@ -33,14 +33,14 @@ struct RootView: View {
 struct CalculatorList: View {
     var body: some View {
         List {
+            NavigationLink("Takeoff") { DistanceView(phase: .takeoff) }
+            NavigationLink("Landing") { DistanceView(phase: .landing) }
             NavigationLink("Weight and balance") { WeightAndBalanceView() }
             NavigationLink("Cruise performance") { CruiseView() }
             NavigationLink("Wind components") { WindView() }
             NavigationLink("Atmosphere") { AtmosphereView() }
             NavigationLink("Aircraft reference") { ReferenceView() }
             Section("Not available yet") {
-                pending("Takeoff performance", "Needs POH Figs. 5-7, 5-9, 5-11 and 5-13, which are graphs still to be digitized and checked.")
-                pending("Landing performance", "Needs POH Figs. 5-41 and 5-43, which are graphs still to be digitized and checked.")
                 pending("Climb performance", "Needs POH Figs. 5-15 and 5-17, which are graphs still to be digitized and checked.")
                 pending("Fuel planning", "Follows climb and descent, so that fuel is not counted twice.")
             }

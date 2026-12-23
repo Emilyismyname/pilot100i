@@ -30,8 +30,8 @@ struct DashboardView: View {
                     }
                 }
             }
-            airport(session.departure, "Departure")
-            airport(session.destination, "Destination")
+            airport(session.departure, .departure)
+            airport(session.destination, .destination)
             Section("Cruise") {
                 NavigationLink { CruiseView() } label: {
                     if let dataset = model.dataset, let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC {
@@ -44,8 +44,6 @@ struct DashboardView: View {
                 }
             }
             Section {
-                LabeledContent("Takeoff distance", value: "Not available yet")
-                LabeledContent("Landing distance", value: "Not available yet")
                 LabeledContent("Weather and airport data", value: "Entered by hand")
             } footer: {
                 Text("For planning only. Use the approved POH, current weather and NOTAMs, and your own judgment.")
@@ -53,9 +51,17 @@ struct DashboardView: View {
         }
     }
 
-    private func airport(_ airport: AirportConditions, _ title: String) -> some View {
-        Section(airport.identifier.isEmpty ? title : "\(title), \(airport.identifier)") {
-            NavigationLink { AtmosphereView() } label: {
+    private func airport(_ airport: AirportConditions, _ end: FlightEnd) -> some View {
+        Section(airport.identifier.isEmpty ? end.rawValue : "\(end.rawValue), \(airport.identifier)") {
+            if let dataset = model.dataset {
+                let phase = end == .departure ? AircraftDataset.Phase.takeoff : .landing
+                NavigationLink { DistanceView(phase: phase) } label: {
+                    Outcome { try Distance.forFlight(dataset, model.state, phase, over50Ft: true) } content: {
+                        ResultRow(label: end == .departure ? "Takeoff" : "Landing", value: "\($0.distanceFt.shown()) ft", note: "Over 50 ft, no margin. Unverified POH data.")
+                    }
+                }
+            }
+            NavigationLink { AtmosphereView(end: end) } label: {
                 Outcome { try airport.pressureAltitudeFt() } content: { altitude in
                     VStack {
                         ResultRow(label: "Pressure altitude", value: "\(altitude.shown()) ft")
@@ -65,7 +71,7 @@ struct DashboardView: View {
                     }
                 }
             }
-            NavigationLink { WindView() } label: {
+            NavigationLink { WindView(end: end) } label: {
                 Outcome { try airport.windComponents() } content: { wind in
                     VStack {
                         ResultRow(label: wind.headwindKt >= 0 ? "Headwind" : "Tailwind", value: "\(abs(wind.headwindKt).shown()) kt")

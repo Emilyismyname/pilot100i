@@ -30,6 +30,7 @@ public struct AirportConditions: Codable, Equatable, Sendable {
     public var elevationFt, altimeterInHg, oatC: Double?
     public var runwayMagneticDeg, windFromDeg, windSpeedKt, gustKt, variationEastDeg: Double?
     public var windReference = DirectionReference.trueNorth
+    public var runwayLengthFt: Double?
 
     public init() {}
 
@@ -57,6 +58,9 @@ public struct FlightSession: Codable, Equatable, Sendable {
     public var pilotLb, frontPassengerLb, rearPassengerLb, fuelGal, taxiFuelLb, flightBurnGal: Double?
     public var cruiseAltitudeFt, cruiseOATC: Double?
     public var cruisePower = 65
+    public var takeoffFlapsDeg: Int?
+    /// The pilot's own margin on top of the POH distance.
+    public var distanceMarginPercent: Double?
 
     public init() {}
 

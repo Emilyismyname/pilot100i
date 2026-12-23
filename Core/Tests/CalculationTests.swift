@@ -99,6 +99,105 @@ final class CruiseTests: XCTestCase {
     }
 }
 
+final class DistanceTests: XCTestCase {
+    private let dataset = try! AircraftDataset.bundled()
+
+    private func distance(_ phase: AircraftDataset.Phase, _ flaps: Int, over50Ft: Bool, _ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double) throws -> Double {
+        try Distance.evaluate(dataset, phase, flapsDeg: flaps, over50Ft: over50Ft, pressureAltitudeFt: altitude, oatC: oat, weightLb: weight, headwindKt: wind).distanceFt
+    }
+
+    func testPrintedExamples() throws {
+        // The worked example on each graph. 1%: the examples are drawn by hand along the same lines.
+        let takeoffs: [(Int, Bool, Double)] = [(0, true, 1907), (25, true, 1674), (0, false, 1073), (25, false, 1071)]
+        for (flaps, over50Ft, printed) in takeoffs {
+            XCTAssertEqual(try distance(.takeoff, flaps, over50Ft: over50Ft, 2_000, 23, 2_400, 8), printed, accuracy: printed * 0.01)
+        }
+        XCTAssertEqual(try distance(.landing, 40, over50Ft: true, 2_500, 21, 2_240, 5), 1_290, accuracy: 12.9)
+        XCTAssertEqual(try distance(.landing, 40, over50Ft: false, 2_500, 21, 2_240, 5), 820, accuracy: 8.2)
+    }
+
+    func testCornersReadByEye() throws {
+        // Read by eye off the graphs' grid before they were traced: coldest at sea level, hottest at the top altitude.
+        let corners: [(AircraftDataset.Phase, Int, Bool, Double, Double, Double, Double)] = [
+            (.takeoff, 0, true, 1719, 8_000, 34, 4770), (.takeoff, 25, true, 1377, 8_000, 34, 3873),
+            (.takeoff, 0, false, 908, 8_000, 34, 2614), (.takeoff, 25, false, 970, 8_000, 34, 2784),
+            (.landing, 40, true, 1356, 7_000, 36, 1772), (.landing, 40, false, 865, 7_000, 31, 1255),
+        ]
+        for (phase, flaps, over50Ft, cold, top, hottest, hot) in corners {
+            XCTAssertEqual(try distance(phase, flaps, over50Ft: over50Ft, 0, 0, 2_550, 0), cold, accuracy: cold * 0.01)
+            XCTAssertEqual(try distance(phase, flaps, over50Ft: over50Ft, top, hottest, 2_550, 0), hot, accuracy: hot * 0.01)
+        }
+    }
+
+    func testMoreWeightHeatAltitudeOrTailwindIsNeverShorter() throws {
+        for chart in dataset.distanceCharts {
+            func at(_ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double) -> Double? {
+                try? distance(chart.phase, chart.flapsDeg, over50Ft: chart.over50Ft, altitude, oat, weight, wind)
+            }
+            var compared = 0
+            for altitude in stride(from: 0.0, through: 6_000, by: 1_000) {
+                for oat in stride(from: 0.0, through: 30, by: 10) {
+                    for weight in stride(from: 2_000.0, through: 2_500, by: 100) {
+                        for wind in stride(from: -4.0, through: 14, by: 2) {
+                            guard let here = at(altitude, oat, weight, wind) else { continue }
+                            let harder = [at(altitude + 500, oat, weight, wind), at(altitude, oat + 5, weight, wind), at(altitude, oat, weight + 50, wind), at(altitude, oat, weight, wind - 1)]
+                            for other in harder.compactMap({ $0 }) {
+                                XCTAssertGreaterThan(other, here, "\(chart.source.item) \(altitude) \(oat) \(weight) \(wind)")
+                                compared += 1
+                            }
+                        }
+                    }
+                }
+            }
+            XCTAssertGreaterThan(compared, 1_000)
+        }
+    }
+
+    func testRefusesAnythingOffTheGraph() {
+        func refused(_ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double, line: UInt = #line) {
+            XCTAssertThrowsError(try distance(.takeoff, 0, over50Ft: true, altitude, oat, weight, wind), line: line)
+        }
+        refused(-1, 15, 2_400, 0)
+        refused(8_001, 0, 2_400, 0)
+        refused(0, 51, 2_400, 0)
+        refused(0, -1, 2_400, 0)
+        refused(0, 15, 2_551, 0)
+        refused(0, 15, 1_999, 0)
+        refused(0, 15, 2_400, 15.1)
+        refused(0, 15, 2_400, -5.1)
+        refused(0, 0, 2_050, 0) // below the lowest weight line once that has left the graph
+        refused(.nan, 15, 2_400, 0)
+        refused(0, 15, .nan, 0)
+        XCTAssertThrowsError(try distance(.takeoff, 10, over50Ft: true, 0, 15, 2_400, 0))
+    }
+
+    func testUsesThePlannedFlight() throws {
+        var state = AppState(), profile = AircraftProfile()
+        profile.emptyWeightLb = 1_582
+        profile.emptyMomentLbIn = 136_843
+        state.save(profile)
+        XCTAssertThrowsError(try Distance.forFlight(dataset, state, .takeoff, over50Ft: true))
+        state.session.pilotLb = 400
+        state.session.frontPassengerLb = 186
+        state.session.fuelGal = 40
+        state.session.taxiFuelLb = 8 // 1582 + 586 + 240 - 8 = 2400 lb, as in the printed example
+        state.session.flightBurnGal = 0
+        state.session.departure.elevationFt = 1_000
+        state.session.departure.altimeterInHg = 28.8557 // 2,000 ft pressure altitude
+        state.session.departure.oatC = 23
+        state.session.departure.runwayMagneticDeg = 360
+        state.session.departure.windFromDeg = 360
+        state.session.departure.windReference = .magnetic
+        state.session.departure.windSpeedKt = 8
+        XCTAssertThrowsError(try Distance.forFlight(dataset, state, .takeoff, over50Ft: true), "flaps not chosen")
+        state.session.takeoffFlapsDeg = 25
+        let result = try Distance.forFlight(dataset, state, .takeoff, over50Ft: true)
+        XCTAssertEqual(result.distanceFt, 1_674, accuracy: 16.7)
+        XCTAssertEqual(result.withMargin(percent: 50), result.distanceFt * 1.5, accuracy: 1e-9)
+        XCTAssertGreaterThan(try Distance.forFlight(dataset, state, .takeoff, over50Ft: true, usingWind: false).distanceFt, result.distanceFt)
+    }
+}
+
 final class WeightAndBalanceTests: XCTestCase {
     private let dataset = try! AircraftDataset.bundled()
 
