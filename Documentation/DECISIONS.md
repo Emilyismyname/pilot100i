@@ -10,9 +10,9 @@
 | 6 | Pressure altitude from the standard atmosphere, 1,000 ft per inch shown beside it | The rule is off by about 8% |
 | 7 | Cruise interpolates in ISA deviation, then altitude, and only where both neighbouring altitudes publish that deviation | Matches the tables' own row labels and refuses the full-throttle corner instead of guessing |
 | 8 | POH and page images stay out of the repository | Copyright |
+| 9 | A CG that meets the limit only after rounding to 0.1 in shows as a caution, not exceeded | Owner's decision, 2026-12-22. The POH accepts it in Fig. 6-9 |
+| 10 | An instructor verifies each dataset against the POH | Owner's decision, 2026-12-22 |
 
 ## Waiting for the owner
-- **A. CG exactly on the limit.** Now: caution when it passes only after the POH's rounding to 0.1 in. Alternative: treat it as exceeded.
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.
 - **C. Private GitHub repository**, needed for the first real app build.
-- **D. Who verifies the data.** A second person, ideally an instructor, has to compare each dataset with the POH.

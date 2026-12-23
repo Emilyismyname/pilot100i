@@ -9,7 +9,7 @@
 | CI workflow and `project.yml` | Written, never run |
 | Formulas, dataset and expected test values | Agree with outside references in a separate Python implementation (`Tools/check_maths.py`) |
 | Cruise table transcription | Matches a second reading from the PDF's text: RPM, TAS, fuel flow, temperatures (`Tools/check_cruise_tables.py`) |
-| Independent check of any dataset by a second person | **Not done** |
+| Independent check of any dataset by an instructor | **Not done** |
 
 ## Reference cases
 | Case | Source | Tolerance | Why |
@@ -24,6 +24,6 @@
 Swift tests also cover refusal of out-of-range, missing and impossible inputs, true and magnetic wind, saving, and unreadable files.
 
 ## Before a dataset can be marked `independentlyVerified`
-1. Someone other than the transcriber compares every value with the POH.
+1. An instructor compares every value with the POH.
 2. For graphs, readings at grid points and between them, across the whole chart, are within a tolerance stated beforehand.
 3. Record name, date, document revision and result here, then change `verification` in the dataset.
