@@ -3,14 +3,14 @@
 Read this first in a new session, then `CLAUDE.md`. Details live in the other documents and are not repeated here.
 
 ## Where things stand
-- Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed.
+- Private repository: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
 - Working: weight and balance, cruise, wind, atmosphere, reference, aircraft profiles, dashboard, settings, takeoff and landing distances.
 - Not built: climb, descent, fuel planning, METAR and airport data, custom margin percentage.
 - All POH data is `unverified` until an instructor checks it.
-- The last walkthrough passed (commit 27bf7a4, 22 pictures) and the takeoff, landing, dashboard and overweight pictures were looked at. After it, only the wording of the wind-out-of-range message changed.
+- The last walkthrough passed (commit 1b66533, 24 pictures) and the takeoff, landing and dashboard pictures were looked at.
 
 ## Next steps
-1. Compile, test and photograph the labelled graph edge (decision 15) on branch `feature/graph-edge-values`, then merge it.
+1. Merge branch `feature/graph-edge-values` (labelled graph edge, decision 15, tested) into `main` when the owner agrees.
 2. Climb and descent: Figs. 5-15, 5-17, 5-37. `Tools/digitize_charts.py` is written for the six distance graphs. Its grid and line tracing can be reused, but these graphs have a different layout.
 3. Fuel planning after that. Mind U6 in `POH_DATA_INVENTORY.md`: the climb fuel chart already includes start, taxi and takeoff.
 4. When the owner is at the iMac: make the project open directly in Xcode (synced folders and a committed project, or XcodeGen there), replace the placeholder bundle ID, then install with a free Apple ID.
