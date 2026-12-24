@@ -51,8 +51,10 @@
 | 47 | Distances on the front are over 50 ft. The form does not say which | The longer one errs on the safe side. Also a question for the instructor |
 | 48 | A cross-country to an airport that is not on OU's list is unfavorable | Procedures: only approved destinations. The list is from 1/3/2025 |
 | 49 | Reminders only after the pilot says yes, and without any answers in them | A lock screen can be read by others |
+| 50 | "My usual numbers" fill weight, fuel, taxi fuel, burn, flaps and cruise into a new flight. The sheet then says to compare the fuel with what is on board | One entry instead of many on every flight. They are the pilot's own numbers |
+| 51 | Newer weather replaces only what the pilot did not touch. Two days ahead the wind comes from the general forecast | Old weather on the sheet would be wrong, and typed values must win |
 
-Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 49 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
+Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 51 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

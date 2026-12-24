@@ -50,8 +50,10 @@ The owner's master prompt of 2026-12-23. Order: first the whole path from a rese
 | Phase | Content | State |
 |---|---|---|
 | 0 | Audit, documents, sources, what Flight Schedule Pro and Apple allow | Done |
-| 1 | Schedule, next flight, Siri, calendar, OU rules, TAF, Flight Outlook, FRAT preparation, checklist, link to performance | Written, see `VALIDATION_REPORT.md` for its testing |
-| 2 | Reminders, better times nearby, weather along the route | Planned |
+| 1 | Schedule, next flight, Siri, calendar, OU rules, TAF, Flight Outlook, FRAT preparation, checklist, link to performance | Simulator |
+| 1b | Smart FRAT with the sheet for paper, flight hours, usual numbers | Simulator |
+| 2 | Reminders, better times nearby | Simulator, reminders never seen to arrive |
+| 2b | Weather along the route | Planned |
 | 3 | Instrument depth: freezing level, icing, winds aloft, approach minimums entered by hand | Planned |
 | 4 | Lesson and checkride preparation, debrief, currency | Debrief note done, rest planned |
 | 5 | Briefing to share, offline package, widget | Planned |

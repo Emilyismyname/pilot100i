@@ -529,6 +529,7 @@ final class WalkthroughTests: XCTestCase {
 
     /// Lists what Apple's own accessibility check finds in the log, without failing.
     private func audit(_ name: String) throws {
+        sleep(1) // until the screen has stopped moving
         shot("\(name)-large")
         try app.performAccessibilityAudit { issue in
             print("AUDIT \(name): \(issue.compactDescription) [\(issue.element?.label ?? "")]")
