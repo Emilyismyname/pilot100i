@@ -12,7 +12,7 @@
 
 ## Medium
 - Forecast freezing level and icing for instrument flights
-- Repeating flights
+- Changing all weeks of a repeated flight at once
 - Offline package and a briefing to print or share
 - Lesson and checkride preparation per lesson
 - Currency and hours

@@ -85,6 +85,7 @@ struct FlightEditor: View {
     @State private var draft: PlannedFlight
     @State private var isNew: Bool
     @State private var hours: Double
+    @State private var moreWeeks = 0
     @State private var problem: String?
 
     init(flight: PlannedFlight?) {
@@ -102,6 +103,7 @@ struct FlightEditor: View {
                 Section {
                     DatePicker("Start", selection: $draft.start)
                     Stepper("Length: \(hours.formatted(.number.precision(.fractionLength(0...2)))) hours", value: $hours, in: 0.5...12, step: 0.5)
+                    if isNew { Stepper(moreWeeks == 0 ? "Only once" : "And the next \(moreWeeks) weeks", value: $moreWeeks, in: 0...20) }
                 } footer: {
                     if draft.calendarEventID != nil { Text("The next look at your calendar puts its own time back.") }
                 }
@@ -162,7 +164,16 @@ struct FlightEditor: View {
             for code in [flight.airport, flight.destination].compactMap({ $0 }) { _ = try AviationWeather.airportURL(code) }
             var saved = model.state[flight: flight.id] ?? flight
             saved.apply(flight, at: .now)
-            try model.state.schedule(saved)
+            var updated = model.state
+            try updated.schedule(saved)
+            // Each week is a flight of its own from now on. By the calendar, so 10 AM stays 10 AM when the clocks change.
+            for week in 0..<moreWeeks {
+                var next = flight
+                (next.id, next.start) = (UUID(), Calendar.current.date(byAdding: .day, value: 7 * (week + 1), to: flight.start) ?? flight.start)
+                next.end = next.start.addingTimeInterval(hours * 3_600)
+                try updated.schedule(next)
+            }
+            model.state = updated
         } catch { problem = error.localizedDescription; return }
         if flight.isConfirmed { model.state.confirm(flight) }
         Task { await model.refreshFlights(force: false) }

@@ -6,6 +6,7 @@
 - "Prepare everything" on Today gets the weather, fills in the form and starts the calculators in one tap.
 - Reminders the evening before, three hours before and after a flight, if you want them.
 - My flight hours, OU's 84 approved cross-country airports, and the same flight at other times of the day.
+- A new flight can repeat every week.
 - Siri: "Prepare my next flight" and "FRAT progress".
 - Today: your next flight with a countdown, its Flight Outlook, what changed, and what is left to prepare.
 - Flights: a schedule you fill by hand, with Siri ("Schedule a flight in Pilot 100i") or from a calendar that Flight Schedule Pro writes to. A new time or aircraft unchecks what it affects.
