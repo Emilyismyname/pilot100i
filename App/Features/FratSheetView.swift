@@ -246,7 +246,11 @@ struct FratPaper: View {
                 guard number == 0 else { continue }
                 left.append(("Weight, arm, moment", ""))
                 if let problem = front.loadProblem { left.append((problem, "____")) }
-                left += front.loads.map { ($0.label, [$0.weight, $0.arm, $0.moment].filter { !$0.isEmpty }.joined(separator: "  |  ")) }
+                left += front.loads.flatMap { load -> [(String, String)] in
+                    // The limits have no weight, and are too long for one line.
+                    if load.weight.isEmpty { return [(load.label, load.arm), ("The same as moments", load.moment)] }
+                    return [(load.label, [load.weight, load.arm, load.moment].filter { !$0.isEmpty }.joined(separator: "  |  "))]
+                }
             }
             if !front.warnings.isEmpty { airports += [("WARNINGS", "")] + front.warnings.map { ($0, "") } }
             pages.append(FratPaper(title: "Front. \(name)", columns: [left, airports], fontSize: 11))
