@@ -29,6 +29,9 @@ Public on OU's student resources page: `risk-management-and-weight-balance.pdf`,
 | Signatures, CFI name, PRF number | On paper only |
 
 ## Rules
+- Nothing is suggested from an airport forecast older than 8 hours, the same limit as in the outlook.
+- Every warning that belongs to a number (edge of a POH graph, outside the weight limits, unchecked aircraft record) also stands on the printed and the shared sheet.
+- Usual numbers and newer weather: decisions 50 and 51.
 - A suggestion counts only once confirmed. If the forecast later says something else, the row asks for another look. Nothing changes silently.
 - The score uses the printed points and areas. One 5 is yellow, two are red, whatever the total.
 - Personal answers are never copied from another flight, never read out by Siri and never shown in a notification. They are deleted once the flight has an outcome.

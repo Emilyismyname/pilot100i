@@ -7,6 +7,8 @@
 - Reminders the evening before, three hours before and after a flight, if you want them.
 - My flight hours, OU's 84 approved cross-country airports, and the same flight at other times of the day.
 - Choose the app's color, crimson too. Maneuver lessons show OU's lowest heights, also as altimeter readings.
+- A failed weather download is tried again, and every airport that failed is named. Airports you looked up can be removed from the Weather list.
+- An airport forecast older than 8 hours suggests nothing for the FRAT. Warnings about distances and weights are also on the printed and shared sheet.
 - A new flight can repeat every week.
 - Your usual numbers: save your weight, fuel, flaps and cruise once, and every new flight starts with them.
 - Newer weather replaces the old one in the calculators, except where you changed something. The sheet says when it is out of date.
