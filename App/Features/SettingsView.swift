@@ -13,7 +13,7 @@ struct SettingsView: View {
                 ForEach(model.state.profiles) { Text($0.tailNumber).tag(Optional($0.id)) }
             }
             Picker("Appearance", selection: $model.state.appearance) {
-                Text("Match iPhone").tag(Appearance.system)
+                Text("Match device").tag(Appearance.system)
                 Text("Light").tag(Appearance.light)
                 Text("Dark").tag(Appearance.dark)
             }
@@ -25,10 +25,16 @@ struct SettingsView: View {
             } footer: {
                 Text("The current flight does not change. Without a reserve here, each new flight asks for one.")
             }
+            Section("My flights") {
+                NavigationLink("Calendar connection") { CalendarSettingsView() }
+                TextField("Home airport, KOUN", text: .init(get: { model.state.homeAirport ?? "" }, set: { model.state.homeAirport = $0.isEmpty ? nil : $0.uppercased() }))
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled().accessibilityLabel("Home airport")
+                Stepper("Usual flight: \((model.state.usualFlightHours ?? 2).shown(1)) hours", value: .init(get: { model.state.usualFlightHours ?? 2 }, set: { model.state.usualFlightHours = $0 }), in: 0.5...8, step: 0.5)
+            }
             Section {
                 Toggle("Refresh weather when the app opens", isOn: .init(get: { model.state.refreshesWeather ?? false }, set: { model.state.refreshesWeather = $0 }))
             } footer: {
-                Text("Weather you changed by hand is left alone. You can also pull the dashboard down.")
+                Text("For the airports in the calculators. Weather you changed by hand is left alone. The weather for your scheduled flights always refreshes.")
             }
             Section {
                 Picker("Temperature", selection: .init(get: { model.state.usesFahrenheit ?? false }, set: { model.state.usesFahrenheit = $0 })) {

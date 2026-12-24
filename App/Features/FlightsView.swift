@@ -41,7 +41,7 @@ struct FlightsView: View {
                 Text(model.state.savedFlights?.isEmpty ?? true ? "None yet." : "Swipe left on a flight to delete it. Weather in a saved flight is as old as the flight.")
             }
         }
-        .navigationTitle("Flights")
+        .navigationTitle("Saved plans")
         .confirmationDialog("Open \(opening?.name ?? "")?", isPresented: .init(get: { opening != nil }, set: { if !$0 { opening = nil } }), titleVisibility: .visible, presenting: opening) { flight in
             Button("Open flight") { model.state.open(flight) }
         } message: { _ in

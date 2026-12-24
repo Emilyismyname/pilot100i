@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct Pilot100iApp: App {
-    @State private var model = AppModel()
+    @State private var model = AppModel.shared
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
@@ -13,7 +13,9 @@ struct Pilot100iApp: App {
                 .preferredColorScheme(model.state.appearance.colorScheme)
                 .onChange(of: phase, initial: true) {
                     // Without a connection the old report stays, with its age.
-                    if phase == .active, model.state.refreshesWeather == true { Task { try? await model.refreshWeather() } }
+                    guard phase == .active else { return }
+                    Task { await model.refreshFlights(force: false) }
+                    if model.state.refreshesWeather == true { Task { try? await model.refreshWeather() } }
                 }
         }
     }
@@ -21,6 +23,8 @@ struct Pilot100iApp: App {
 
 @MainActor @Observable
 final class AppModel {
+    /// One for the screens and for Siri, so neither overwrites the other's changes.
+    static let shared = AppModel()
     // shortcut: writes the whole file on every change, add a delay if saved history makes it large.
     var state: AppState {
         didSet { if canSave { save() } }
@@ -28,7 +32,13 @@ final class AppModel {
     var problem: String?
     let dataset: AircraftDataset?
     let fleet = try? Fleet.bundled()
-    private var canSave = false
+    let policy = try? SchoolPolicy.bundled()
+    let calendar = CalendarReader()
+    var isRefreshing = false
+    var weatherProblem, calendarProblem: String?
+    var skippedEvents = 0
+    private(set) var canSave = false
+    private(set) var lastSaveFailed = false
     private let store = StateStore(url: URL.applicationSupportDirectory.appending(path: "state.json"))
 
     init() {
@@ -88,7 +98,7 @@ final class AppModel {
 
     private func report(_ id: String) async throws -> Metar? { try AviationWeather.metar(from: await download(AviationWeather.metarURL(id))) }
 
-    private func download(_ url: URL) async throws -> Data {
+    func download(_ url: URL) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15))
         guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
             throw PerformanceError.missingData("The weather service did not answer properly. Try again later.")
@@ -97,7 +107,8 @@ final class AppModel {
     }
 
     private func save() {
-        do { try store.save(state) } catch { problem = "Changes could not be saved. \(error.localizedDescription)" }
+        lastSaveFailed = false
+        do { try store.save(state) } catch { lastSaveFailed = true; problem = "Changes could not be saved. \(error.localizedDescription)" }
     }
 }
 

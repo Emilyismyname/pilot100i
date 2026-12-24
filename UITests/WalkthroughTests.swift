@@ -10,7 +10,7 @@ final class WalkthroughTests: XCTestCase {
         app.launch()
         shot("01-first-launch")
 
-        tab("Aircraft")
+        more("Aircraft")
         app.buttons["Add aircraft"].tap()
         app.textFields["Tail number"].tap()
         app.typeText("SAMPLE")
@@ -83,7 +83,7 @@ final class WalkthroughTests: XCTestCase {
         expect("Graph stops at 15 kt headwind")
         shot("13-takeoff-edge")
         back()
-        tab("Dashboard")
+        summary()
         _ = find(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Graph stops at 15 kt'")).firstMatch)
         expect("Graph stops at 15 kt headwind")
         shot("13b-dashboard-edge")
@@ -172,8 +172,8 @@ final class WalkthroughTests: XCTestCase {
         shot("16i-weight-from-plan")
         back()
 
-        tab("Dashboard")
-        app.navigationBars.buttons["Flights"].tap()
+        summary()
+        app.navigationBars.buttons["Saved plans"].tap()
         app.buttons["Save this flight"].tap()
         app.buttons["Start a new flight"].tap()
         app.buttons["Start new"].firstMatch.tap()
@@ -199,10 +199,10 @@ final class WalkthroughTests: XCTestCase {
         shot("16m-wind-from-metar")
         back()
         back()
-        tab("Dashboard")
+        summary()
         expect("Runway 18")
         shot("16n-dashboard-weather")
-        app.navigationBars.buttons["Flights"].tap()
+        app.navigationBars.buttons["Saved plans"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My flight'")).firstMatch.tap()
         app.buttons["Open flight"].firstMatch.tap()
         back()
@@ -211,12 +211,12 @@ final class WalkthroughTests: XCTestCase {
         open("Aircraft reference")
         shot("17-reference")
         back()
-        tab("Settings")
+        more("Settings")
         shot("18-settings")
         find(app.buttons["Dashboard order"]).tap()
         shot("18b-dashboard-order")
         back()
-        tab("Dashboard")
+        summary()
         toTop()
         expect("not independently verified") // stays here although acknowledged elsewhere
         expect("2,092 lb") // 2,154 lb less 10.35 gal, the burn from the fuel plan
@@ -227,7 +227,7 @@ final class WalkthroughTests: XCTestCase {
         expect("28.3 gal")
         shot("20b-dashboard-fuel")
 
-        tab("Settings")
+        more("Settings")
         toTop()
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Temperature'")).firstMatch).tap()
         app.buttons["°F"].firstMatch.tap()
@@ -236,12 +236,13 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertEqual(find(app.textFields["Temperature, °F"]).value as? String, "86") // 30 °C
         shot("20d-fahrenheit")
         back()
-        tab("Settings")
+        more("Settings")
         toTop()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Appearance'")).firstMatch.tap()
         app.buttons["Dark"].tap()
         app.terminate()
         app.launch()
+        summary()
         expect("2,154 lb") // the flight and the dark setting survive a restart
         shot("21-dark-after-restart")
         open("Cruise performance")
@@ -258,7 +259,94 @@ final class WalkthroughTests: XCTestCase {
         shot("22-overweight-dark")
     }
 
-    /// Runs second and goes on from the walkthrough's flight.
+    /// The schedule, the outlook and the risk form with a flight tomorrow. The weather is real, so only what never changes is checked.
+    func testAFlightOutlook() throws {
+        app.launch()
+        expect("No flight on the schedule")
+        shot("40-today-empty")
+        app.buttons["Add a flight"].tap()
+        choose("Lesson", "Commercial maneuvers")
+        choose("Flight rules", "VFR")
+        choose("Crew", "Dual")
+        shot("41-new-flight")
+        app.buttons["Choose an OU aircraft"].firstMatch.tap()
+        app.buttons["OUA15, N240U"].firstMatch.tap()
+        app.buttons["Save"].tap()
+        expect("Commercial maneuvers")
+        expect("N240U")
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Weather from'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 60), "no weather")
+        sleep(5)
+        shot("42-today")
+        app.swipeUp()
+        shot("43-today-prepare")
+        toTop()
+        find(card).tap()
+        expect("Flight Outlook")
+        shot("44-outlook")
+        find(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'School hours'")).firstMatch).tap()
+        shot("45-outlook-more")
+        app.swipeUp()
+        expect("NOTAMs")
+        shot("46-outlook-checks")
+        back()
+
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Risk form'")).firstMatch).tap()
+        expect("22 rows open")
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Read NOTAMs'")).firstMatch).tap()
+        app.buttons["No: 5"].firstMatch.tap()
+        toTop()
+        expect("Yellow") // one 5 is enough, the form says
+        shot("47-frat")
+        back()
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Checklist'")).firstMatch).tap()
+        app.switches.firstMatch.tap()
+        shot("48-checklist")
+        back()
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance'")).firstMatch).tap()
+        app.buttons["Plan this flight"].tap()
+        app.buttons["Flight summary"].firstMatch.tap()
+        expect("N240U")
+        shot("49-planned-summary")
+
+        root("Flights")
+        expect("Commercial maneuvers")
+        shot("50-flights")
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Calendar connection'")).firstMatch).tap()
+        shot("51-calendar")
+        root("Weather")
+        shot("52-weather")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'KOUN'")).firstMatch.tap()
+        expect("Airport forecast")
+        shot("53-station")
+        app.swipeUp()
+        shot("54-station-more")
+        more("Personal minimums")
+        shot("55-minimums")
+        more("School rules")
+        shot("56-rules")
+        more("Practice areas")
+        shot("57-areas")
+
+        // Leaves nothing behind for the other tests.
+        root("Flights")
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Commercial maneuvers'")).firstMatch
+        showActions(row)
+        app.buttons["Remove"].firstMatch.tap()
+        app.buttons["Remove flight"].firstMatch.tap()
+        expect("Nothing scheduled")
+        more("Settings")
+        find(app.buttons["Clear current flight"]).tap()
+        app.buttons["Clear flight"].firstMatch.tap()
+        more("Aircraft")
+        let plane = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'N240U'")).firstMatch
+        showActions(plane)
+        app.buttons["Delete"].firstMatch.tap()
+        let delete = app.buttons.matching(identifier: "Delete")
+        delete.element(boundBy: delete.count - 1).tap()
+    }
+
+    /// Runs after that and goes on from the walkthrough's flight.
     func testYSlidersAircraftAndPreferences() throws {
         app.launch()
         open("Weight and balance")
@@ -290,7 +378,7 @@ final class WalkthroughTests: XCTestCase {
         shot("24-flaps-up-tailwind")
         back()
 
-        tab("Aircraft")
+        more("Aircraft")
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'SAMPLE'")).firstMatch
         row.press(forDuration: 1.2)
         app.buttons["Duplicate"].firstMatch.tap()
@@ -317,11 +405,11 @@ final class WalkthroughTests: XCTestCase {
         expect("from Flight Schedule Pro")
         shot("25d-fleet-weight")
         back()
-        tab("Aircraft")
+        more("Aircraft")
         toTop()
         row.tap()
 
-        tab("Settings")
+        more("Settings")
         find(app.buttons["Dashboard order"]).tap()
         let handleX = app.frame.width * 0.89, corner = app.coordinate(withNormalizedOffset: .zero)
         let fuel = app.staticTexts["Fuel"].firstMatch.frame.midY, aircraft = app.staticTexts["Aircraft"].firstMatch.frame.midY
@@ -329,11 +417,11 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertLessThan(app.staticTexts["Fuel"].firstMatch.frame.midY, app.staticTexts["Departure"].firstMatch.frame.midY, "Fuel must have moved up")
         shot("26-order-changed")
         back()
-        tab("Dashboard")
+        summary()
         toTop()
         expect("Usable fuel on board") // the fuel section, now near the top
         shot("26b-dashboard-reordered")
-        tab("Settings")
+        more("Settings")
         toTop()
         find(app.buttons["Reset preferences"]).tap()
         open("Cruise performance")
@@ -345,13 +433,15 @@ final class WalkthroughTests: XCTestCase {
     func testZLargeTextAndAccessibility() throws {
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
+        try audit("29-today")
+        summary()
         try audit("30-dashboard")
         for (number, name) in ["Takeoff", "Fuel planning", "Wind components", "Weight and balance", "Airport and weather"].enumerated() {
             open(name)
             try audit("\(31 + number)-\(name)")
             back()
         }
-        tab("Settings")
+        more("Settings")
         try audit("36-settings")
     }
 
@@ -370,9 +460,27 @@ final class WalkthroughTests: XCTestCase {
     private func back() { app.navigationBars.buttons.element(boundBy: 0).tap() }
     private func toTop() { for _ in 0..<3 { app.swipeDown(velocity: .fast) } }
 
+    /// To the tab's first screen, whatever was open in it.
+    private func root(_ name: String) {
+        tab(name)
+        for _ in 0..<4 where !app.navigationBars[name].exists { back() }
+    }
+
     private func open(_ calculator: String) {
-        tab("Calculators")
+        root("Performance")
         find(app.buttons[calculator]).tap()
+    }
+
+    private func summary() { open("Flight summary") }
+
+    private func more(_ screen: String) {
+        root("More")
+        find(app.buttons[screen]).tap()
+    }
+
+    private func choose(_ picker: String, _ option: String) {
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", picker)).firstMatch).tap()
+        app.buttons[option].firstMatch.tap()
     }
 
     private func find(_ element: XCUIElement) -> XCUIElement {

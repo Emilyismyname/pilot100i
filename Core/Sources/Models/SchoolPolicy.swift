@@ -78,5 +78,6 @@ public struct SchoolPolicy: Decodable, Sendable {
         return minimums[lesson == .pattern ? "soloPattern" : lesson.isCrossCountry ? "soloCrossCountry" : "soloArea"]
     }
 
+    public var weatherMinimums: [Minimum] { minimums.values.sorted { $0.name < $1.name } }
     var noAlternate: Minimum? { minimums["noAlternate"] }
 }

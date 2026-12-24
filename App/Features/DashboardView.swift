@@ -21,14 +21,15 @@ struct DashboardView: View {
             }
         }
         .refreshable { await model.refreshWeatherOrExplain() }
-        .toolbar { NavigationLink { FlightsView() } label: { Label("Flights", systemImage: "tray.full") } }
+        .navigationTitle("Flight summary")
+        .toolbar { NavigationLink { FlightsView() } label: { Label("Saved plans", systemImage: "tray.full") } }
     }
 
     private var aircraft: some View {
         @Bindable var model = model
         return Section("Aircraft") {
             if model.state.profiles.isEmpty {
-                Text("Add an aircraft in the Aircraft tab.").foregroundStyle(.secondary)
+                Text("Add an aircraft under More, Aircraft.").foregroundStyle(.secondary)
             } else {
                 Picker("Tail number", selection: $model.state.selectedProfileID) {
                     Text("None").tag(UUID?.none)
@@ -99,7 +100,9 @@ struct DashboardView: View {
                 if let place = airport.airport {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(airport.runway.map { "Runway \($0.name)" } ?? "Choose a runway").font(.headline)
-                        if airport.metar == nil { Text("No weather report for \(place.id)").foregroundStyle(.secondary) }
+                        if airport.metar == nil {
+                            Text(model.state.session.plannedFlightID != nil && airport.oatC != nil ? "Forecast for your flight, not a report" : "No weather report for \(place.id)").foregroundStyle(.secondary)
+                        }
                         MetarRows(airport: airport)
                     }
                 } else if let heading = airport.runwayMagneticDeg {

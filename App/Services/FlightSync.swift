@@ -1,0 +1,81 @@
+import Foundation
+import PerformanceCore
+
+/// Keeps the schedule and its forecasts current.
+extension AppModel {
+    var nextFlight: PlannedFlight? { state.nextFlight(at: .now) }
+
+    func outlook(for flight: PlannedFlight) -> FlightOutlook? {
+        policy.map {
+            OutlookEngine(policy: $0, crosswindLimitKt: dataset?.demonstratedCrosswindKt)
+                .evaluate(flight, weather: state.stationWeather ?? [:], minimums: state.minimums ?? [:], isStudentPilot: state.isStudentPilot, now: .now)
+        }
+    }
+
+    /// Calendar first, because it decides which forecasts are needed.
+    func refreshFlights(force: Bool) async {
+        readCalendar()
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        let soon = state.plannedFlights.filter { $0.isActive && $0.isInAircraft && $0.end > .now && $0.start < .now.addingTimeInterval(7 * 86_400) }
+        for code in Set(soon.flatMap { [$0.airport, $0.destination].compactMap { $0 } }).sorted() {
+            if !force, let known = state.stationWeather?[code], Date.now.timeIntervalSince(known.retrieved) < 10 * 60 { continue }
+            await refreshStation(code)
+        }
+        for flight in soon {
+            guard state.stationWeather?[flight.airport] != nil, var current = state[flight: flight.id], let outlook = outlook(for: current) else { continue }
+            current.record(outlook, at: .now)
+            if current != state[flight: flight.id] { state[flight: flight.id] = current }
+        }
+    }
+
+    /// What cannot be downloaded keeps its old value, which carries its own time, and is named.
+    func refreshStation(_ code: String) async {
+        var missing: [String] = []
+        func attempt<Value>(_ name: String, _ get: () async throws -> Value) async -> Value? {
+            do { return try await get() } catch { missing.append(name); return nil }
+        }
+        let known = state.stationWeather?[code] ?? state.recentAirports?.first { $0.id == code }.map { StationWeather(airport: $0, retrieved: .distantPast) }
+        var airport = known?.airport
+        if airport?.latitude == nil || Date.now.timeIntervalSince(airport?.retrieved ?? .distantPast) > 28 * 86_400 {
+            let found = await attempt("airport") { try AviationWeather.airport(from: await self.download(AviationWeather.airportURL(code)), retrieved: .now) }
+            airport = (found ?? nil) ?? airport
+        }
+        guard let airport else {
+            weatherProblem = "\(code) could not be downloaded. Check the code and the connection."
+            return
+        }
+        var station = known ?? StationWeather(airport: airport, retrieved: .now)
+        station.airport = airport
+        if let metar = await attempt("current report", { try AviationWeather.metar(from: await self.download(AviationWeather.metarURL(airport.id))) }) { station.metar = metar }
+        if let taf = await attempt("airport forecast", { try AviationWeather.taf(from: await self.download(AviationWeather.tafURL(airport.id))) }) { station.taf = taf }
+        let advisories = await attempt("advisories") {
+            try AviationWeather.advisories(gairmets: await self.download(AviationWeather.gairmetURL), sigmets: await self.download(AviationWeather.sigmetURL), near: airport)
+        }
+        let near = advisories ?? nil
+        (station.advisories, station.advisoriesUntil) = (near?.found, near?.until)
+        if let url = GeneralForecast.pointURL(airport), let place = await attempt("general forecast", { try GeneralForecast.place(from: await self.download(url)) }) {
+            station.timeZone = place.timeZone ?? station.timeZone
+            if let hours = await attempt("general forecast", { try GeneralForecast.hours(from: await self.download(place.url)) }) { station.hours = hours }
+        }
+        (station.missing, station.retrieved) = (missing, .now)
+        weatherProblem = missing.isEmpty ? nil : "Not downloaded for \(code): \(missing.joined(separator: ", "))."
+        state.stationWeather = (state.stationWeather ?? [:]).merging([code: station]) { $1 }
+    }
+
+    func readCalendar() {
+        guard let id = state.calendarID else { return }
+        guard calendar.isAllowed else { calendarProblem = "This app may no longer read your calendar. Allow it in the iPhone's Settings."; return }
+        let from = Date.now.addingTimeInterval(-86_400), to = Date.now.addingTimeInterval(60 * 86_400)
+        guard let events = calendar.events(in: id, from: from, to: to) else { calendarProblem = "The chosen calendar is gone. Choose it again."; return }
+        var updated = state
+        skippedEvents = updated.merge(events, from: from, to: to, fleet: fleet, at: .now)
+        state = updated
+        calendarProblem = nil
+    }
+
+    func prepare(_ flight: PlannedFlight) {
+        state.prepare(flight, weather: state.stationWeather ?? [:], policy: policy, fleet: fleet, at: .now)
+    }
+}
