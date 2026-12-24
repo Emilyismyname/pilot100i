@@ -93,7 +93,7 @@ public struct Frat: Decodable, Sendable {
             let known = row.measure.flatMap { evidence[$0] }
             let suggestion = known.flatMap { known in row.options.first { $0.covers(known.value) } }
             guard let answer = flight.fratAnswers[row.id] else {
-                let remark = known != nil && suggestion == nil ? "The form has no box for this. Ask your instructor." : nil
+                let remark = known != nil && suggestion == nil ? "No box on the form clearly fits. Ask your instructor." : nil
                 return Entry(row: row, status: suggestion == nil ? .open : .suggested, answer: nil, suggestion: suggestion, evidence: known, remark: remark)
             }
             var remark: String?

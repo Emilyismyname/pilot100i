@@ -44,8 +44,15 @@
 | 40 | A flight that disappears from the calendar is marked, never deleted. A finished time is not taken as flown | Work on it stays, and only the pilot knows |
 | 41 | Weather for scheduled flights refreshes whenever the app opens, at most every 10 minutes | An old outlook is worse than a download. The switch in Settings is for the calculators |
 | 42 | A new installation starts in dark mode, and the app also runs on iPad | The master prompt. An existing choice stays |
+| 43 | OU's paper form is followed line by line on one screen, front and back, as a sheet to copy from. It says "draft" and is never sent anywhere | The owner's words, 2026-12-24: fill it in, show it cleanly, copy it to paper |
+| 44 | A filled-in FRAT row counts only when confirmed. If the facts change later, it asks for another look and changes nothing | The owner's smart FRAT prompt: never alter a reviewed answer silently |
+| 45 | Rest, sleep, health, medicine, alcohol, stressors and NOTAMs are never suggested, and count only when answered on the day of the flight | Same prompt. Yesterday's answer says nothing about today |
+| 46 | Flight hours are the pilot's own entry and are used for 14 days | Same prompt: never count hours from the schedule. The 14 days are this app's own choice |
+| 47 | Distances on the front are over 50 ft. The form does not say which | The longer one errs on the safe side. Also a question for the instructor |
+| 48 | A cross-country to an airport that is not on OU's list is unfavorable | Procedures: only approved destinations. The list is from 1/3/2025 |
+| 49 | Reminders only after the pilot says yes, and without any answers in them | A lock screen can be read by others |
 
-Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 42 were also made by Claude, from the owner's master prompt of 2026-12-23.
+Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 49 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

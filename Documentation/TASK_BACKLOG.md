@@ -7,12 +7,11 @@
 ## High
 - One real Flight Schedule Pro event from the owner's calendar, to fit the reading of its text
 - First try on the real iPhone: Siri, calendar, sliders, no connection
-- Reminders on the iPhone: evening before, FRAT, outlook got worse
+- The owner's own FRAT screenshots, to compare with OU's public form
 - Unusual routes: destination weather along the way, not only at both ends
 
 ## Medium
-- Better times nearby when the outlook is poor
-- Forecast freezing level, icing and winds aloft for instrument flights
+- Forecast freezing level and icing for instrument flights
 - Repeating flights
 - Offline package and a briefing to print or share
 - Lesson and checkride preparation per lesson
@@ -30,8 +29,10 @@
 - Direct Flight Schedule Pro connection: not allowed for phone apps
 - iCloud sync, push notifications: paid Apple program
 - NOTAMs: no free source without an account was found yet
-- Approved cross-country airports, PRFs: documents missing
+- PRFs: documents missing
+- Winds aloft: the free service was switched off in 2026
 - Which cruise speed is right (U1), "Archer III" label (U9): instructor
 
 ## Completed
+- 2026-12-24: smart FRAT with the sheet to copy to paper, reminders, flight hours, approved airports, other times, two more Siri commands. See `SMART_FRAT.md`
 - 2026-12-23: schedule, calendar connection, Siri shortcuts, TAF and general forecast, Flight Outlook, OU rules, FRAT preparation, personal minimums, checklist, practice areas, link to the calculators. State of testing: `VALIDATION_REPORT.md`

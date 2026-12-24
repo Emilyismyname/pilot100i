@@ -26,6 +26,7 @@ Everything found stays in the list, whatever the status.
 - Before the TAF reaches the flight, the general forecast can only give marginal hints. It never makes the outlook green or red.
 - An observation counts only from an hour before the flight.
 - Crosswind is worked out for the runway most into the wind. A variable wind counts as all crosswind.
+- A cross-country destination must be on OU's approved list of 1/3/2025.
 - Accelerated stalls need 3,000 ft AGL (supplement p. 65) plus 500 ft below clouds. Too little room is marginal, because the rest of the lesson can still be flown.
 
 ## This app's own choices, labelled so on screen
@@ -38,4 +39,5 @@ They are in `ou-policy.json` under `conflicts` and in the app under More, School
 3. First call coming back: Approach or Tower?
 4. Areas 19 and 20: "stay west of I-35" does not fit Lexington, east of Highway 77.
 5. FRAT: is the Pilot 100i a "TAA"? The form has no boxes for some values, such as a crosswind of 11 to 16 kt.
-6. The asterisk at "all flights except Instrument*" has no footnote.
+6. FRAT front: takeoff and landing distance over 50 ft or ground roll?
+7. The asterisk at "all flights except Instrument*" has no footnote.

@@ -18,7 +18,7 @@ Branch `feature/flight-outlook`, started from `main` at 68d51fd. **Not merged**:
 
 ### Waiting for the owner
 - Connect Flight Schedule Pro to Google Calendar and show one event as it appears there.
-- Ask the instructor the six questions at the end of `AVIATION_RULES.md`, and whether this app may be used for homework weight and balance. OU forbids generative AI for coursework (procedures p. 8) and wants ForeFlight as the flight app (p. 44).
+- Ask the instructor the seven questions at the end of `AVIATION_RULES.md`, and whether this app may be used for homework weight and balance. OU forbids generative AI for coursework (procedures p. 8) and wants ForeFlight as the flight app (p. 44).
 
 ## The version on `main`
 - Public repository since 2026-12-23, no license, by the owner's choice: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
