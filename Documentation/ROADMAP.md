@@ -12,7 +12,7 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 - [x] Dashboard: chosen runway, current weather
 - [x] First CI run on a Mac
 - [x] Launch the app and look at its screens
-- OU's 28 aircraft on the Aircraft page (decision 33): compiled, core tested, not seen on screen yet
+- OU's 28 aircraft on the Aircraft page (decision 33)
 
 ## Phase 3, core calculations
 - Done: atmosphere, wind, strict interpolation, input validation, weight and balance
