@@ -30,6 +30,9 @@ struct SettingsView: View {
                 TextField("Home airport, KOUN", text: .init(get: { model.state.homeAirport ?? "" }, set: { model.state.homeAirport = $0.isEmpty ? nil : $0.uppercased() }))
                     .textInputAutocapitalization(.characters).autocorrectionDisabled().accessibilityLabel("Home airport")
                 Stepper("Usual flight: \((model.state.usualFlightHours ?? 2).shown(1)) hours", value: .init(get: { model.state.usualFlightHours ?? 2 }, set: { model.state.usualFlightHours = $0 }), in: 0.5...8, step: 0.5)
+                Toggle("Reminders about my flights", isOn: .init(get: { model.state.wantsReminders == true }, set: { isOn in
+                    if isOn { Task { await model.turnOnReminders() } } else { model.state.wantsReminders = false; model.planReminders() }
+                }))
             }
             Section {
                 Toggle("Refresh weather when the app opens", isOn: .init(get: { model.state.refreshesWeather ?? false }, set: { model.state.refreshesWeather = $0 }))

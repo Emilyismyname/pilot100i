@@ -84,6 +84,7 @@ public struct OutlookEngine: Sendable {
             factors.append(.init(name: "Flight details", value: "Not confirmed", status: .insufficient, explanation: "Confirm the lesson, VFR or IFR, and dual or solo. They decide which limits apply."))
         }
         factors += hours(flight, weather[flight.airport], isStudentPilot)
+        if let approval = approval(flight) { factors.append(approval) }
         let codes = flight.destination.map { $0 == flight.airport ? [flight.airport] : [flight.airport, $0] } ?? [flight.airport]
         for code in codes {
             let found = weather[code].map { station($0, flight, minimums, now) } ?? [.init(name: "Forecast", value: "Not downloaded", status: .insufficient, explanation: "Refresh with a connection.")]
@@ -108,6 +109,17 @@ public struct OutlookEngine: Sendable {
         if flight.rules == .ifr { checks.append("Approach, takeoff and alternate minimums. OU needs at least the lowest Category A approach minimums for takeoff (\(policy.cite(.init(document: "procedures", item: "item 16", page: 30)))).") }
         if flight.crew == .solo { checks.append("Your endorsements and your instructor's own limits") }
         return checks
+    }
+
+    private func approval(_ flight: PlannedFlight) -> OutlookFactor? {
+        guard let destination = flight.destination, destination != flight.airport else {
+            guard flight.lesson?.isCrossCountry == true else { return nil }
+            return OutlookFactor(name: "Destination", value: "Not entered", status: .insufficient, explanation: "Enter it, so its weather and OU's approved list can be checked.")
+        }
+        let found = policy.approvedAirport(destination)
+        return OutlookFactor(name: "Destination", value: found.map { "\($0.name), on the list" } ?? "\(destination), not on the list", status: found == nil ? .unfavorable : .favorable,
+                     limit: policy.cite(policy.approvedAirportsSource) + ", " + (policy.documents[policy.approvedAirportsSource.document]?.revision ?? ""),
+                     explanation: found == nil ? "Cross-countries go only to approved airports. Ask whether a newer list has it." : found?.hasFuel == false ? "The list shows no fuel there." : nil)
     }
 
     // MARK: Time of day

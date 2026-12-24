@@ -41,7 +41,7 @@ final class ScheduleTests: XCTestCase {
         merge(&state, [event("a", "Dual flight N240U", 24)])
         var flight = state.plannedFlights[0]
         flight.doneTasks = [.weatherBriefing, .weightAndBalance, .lesson]
-        flight.fratAnswers = ["ceiling": 1, "totalTime": 4, "variant": 1]
+        flight.fratAnswers = ["ceiling": 1, "totalTime": 4, "variant": 1].mapValues { FratAnswer(points: $0, date: now) }
         flight.practiceArea = 11
         state[flight: flight.id] = flight
 
@@ -49,7 +49,7 @@ final class ScheduleTests: XCTestCase {
         flight = state.plannedFlights[0]
         XCTAssertEqual(flight.start, hours(30))
         XCTAssertEqual(flight.doneTasks, [.weightAndBalance, .lesson], "a new time only affects the weather")
-        XCTAssertEqual(flight.fratAnswers, ["totalTime": 4, "variant": 1])
+        XCTAssertEqual(flight.fratAnswers.mapValues(\.points), ["totalTime": 4, "variant": 1])
         XCTAssertEqual(flight.practiceArea, 11)
         XCTAssertEqual(flight.changes.count, 1)
 
@@ -57,7 +57,7 @@ final class ScheduleTests: XCTestCase {
         flight = state.plannedFlights[0]
         XCTAssertEqual(flight.tailNumber, "N55555")
         XCTAssertEqual(flight.doneTasks, [.lesson], "another aircraft needs its own weight and balance")
-        XCTAssertEqual(flight.fratAnswers, ["totalTime": 4])
+        XCTAssertEqual(flight.fratAnswers.mapValues(\.points), ["totalTime": 4])
     }
 
     func testCanceledAndMissingEventsAreMarkedAndNeverDeleted() {
@@ -111,7 +111,7 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(state.flightsToClose(at: now).map(\.id), [past.id], "flown or not is the pilot's to say")
         state.focusedFlightID = later.id
         XCTAssertEqual(state.nextFlight(at: now)?.id, later.id)
-        state[flight: later.id]?.fratAnswers = ["health": 3]
+        state[flight: later.id]?.fratAnswers = ["health": FratAnswer(points: 3, date: now)]
         state[flight: later.id]?.finish(.canceledWeather)
         XCTAssertEqual(state.nextFlight(at: now)?.id, running.id)
         XCTAssertEqual(state[flight: later.id]?.fratAnswers, [:], "health answers are not kept")

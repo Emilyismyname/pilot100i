@@ -6,7 +6,7 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var model = model
-        TabView {
+        TabView(selection: $model.tab) {
             tab("Today", "sun.horizon") { TodayView() }
             tab("Flights", "calendar") { ScheduleView() }
             tab("Weather", "cloud.sun") { WeatherView() }
@@ -28,6 +28,7 @@ struct RootView: View {
     private func tab<Content: View>(_ title: String, _ icon: String, @ViewBuilder content: () -> Content) -> some View {
         NavigationStack { content().navigationTitle(title) }
             .tabItem { Label(title, systemImage: icon) }
+            .tag(title)
     }
 }
 
@@ -71,10 +72,12 @@ struct MoreView: View {
             Section {
                 NavigationLink("Aircraft") { AircraftListView().navigationTitle("Aircraft") }
                 NavigationLink("Personal minimums") { MinimumsView() }
+                NavigationLink("My flight hours") { ExperienceView() }
             }
             Section("OU reference") {
                 NavigationLink("School rules") { SchoolRulesView() }
                 NavigationLink("Practice areas") { PracticeAreaList() }
+                NavigationLink("Approved airports") { ApprovedAirportList() }
             }
             Section { NavigationLink("Settings") { SettingsView().navigationTitle("Settings") } }
         }

@@ -104,6 +104,17 @@ public struct SavedFlight: Codable, Identifiable, Equatable, Sendable {
     public var session: FlightSession
 }
 
+/// Copied from the logbook by the pilot. Never counted up from scheduled flights.
+public struct PilotExperience: Codable, Equatable, Sendable {
+    public var totalHours, typeHours, last90Hours: Double?
+    public var updated: Date?
+
+    public init() {}
+
+    /// This app's own choice: after two weeks the numbers have to be looked at again.
+    public func isOld(at now: Date) -> Bool { updated.map { now.timeIntervalSince($0) > 14 * 86_400 } ?? true }
+}
+
 /// Everything saved on the device.
 public struct AppState: Codable, Equatable, Sendable {
     public var profiles: [AircraftProfile] = []
@@ -141,6 +152,11 @@ public struct AppState: Codable, Equatable, Sendable {
     /// Nil until the pilot says so, because a student pilot has stricter rules.
     public var isStudentPilot: Bool?
     public var homeAirport: String?
+    public var experience: PilotExperience?
+    /// Airports the pilot called familiar.
+    public var familiarAirports: [String]?
+    /// Nil until the pilot was asked.
+    public var wantsReminders: Bool?
     public var usualFlightHours: Double?
 
     public init() {}
@@ -158,7 +174,8 @@ public struct AppState: Codable, Equatable, Sendable {
         (fresh.savedFlights, fresh.recentAirports, fresh.stationWeather) = (savedFlights, recentAirports, stationWeather)
         (fresh.flights, fresh.focusedFlightID, fresh.lessonMemory, fresh.ignoredEvents) = (flights, focusedFlightID, lessonMemory, ignoredEvents)
         (fresh.calendarID, fresh.importsEveryEvent, fresh.lastCalendarRefresh) = (calendarID, importsEveryEvent, lastCalendarRefresh)
-        (fresh.minimums, fresh.isStudentPilot) = (minimums, isStudentPilot)
+        (fresh.minimums, fresh.isStudentPilot, fresh.experience, fresh.familiarAirports) = (minimums, isStudentPilot, experience, familiarAirports)
+        fresh.wantsReminders = wantsReminders
         self = fresh
     }
 

@@ -19,6 +19,23 @@
    "pdfPage": 42
   }
  },
+ "maneuveringSpeed": {
+  "points": [
+   {
+    "weightLb": 1917,
+    "kias": 98
+   },
+   {
+    "weightLb": 2550,
+    "kias": 113
+   }
+  ],
+  "source": {
+   "item": "2.3",
+   "page": "2-2",
+   "pdfPage": 40
+  }
+ },
  "demonstratedCrosswindKt": 17,
  "demonstratedCrosswindSource": {
   "item": "4.3(f); 2.35 note: not a limitation",

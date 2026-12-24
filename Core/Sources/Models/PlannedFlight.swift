@@ -79,6 +79,16 @@ public enum PrepTask: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// One row of the risk form.
+public struct FratAnswer: Codable, Equatable, Sendable {
+    public var points: Int
+    public var date: Date
+    /// What the app suggested at that time. When the suggestion changes, the row asks for another look.
+    public var suggested: Int?
+
+    public init(points: Int, date: Date, suggested: Int? = nil) { (self.points, self.date, self.suggested) = (points, date, suggested) }
+}
+
 /// How the outlook looked at one moment. Only written when it was really worked out.
 public struct OutlookSnapshot: Codable, Equatable, Sendable {
     public let date: Date
@@ -114,8 +124,10 @@ public struct PlannedFlight: Codable, Identifiable, Equatable, Sendable {
     public var outcome: FlightOutcome?
     public var debrief = ""
     public var doneTasks: [PrepTask] = []
-    /// Points the pilot chose, by row of the form.
-    public var fratAnswers: [String: Int] = [:]
+    /// What the pilot answered or confirmed, by row of the form.
+    public var fratAnswers: [String: FratAnswer] = [:]
+    /// For the front of the form, looked up by the pilot: "030", "060", "090".
+    public var windsAloft: [String: String] = [:]
     public var history: [OutlookSnapshot] = []
     public var changes: [FlightChange] = []
 
@@ -131,6 +143,11 @@ public struct PlannedFlight: Codable, Identifiable, Equatable, Sendable {
         changes.insert(FlightChange(date: date, text: text), at: 0)
         doneTasks.removeAll(where: tasks.contains)
         for row in fratRows { fratAnswers[row] = nil }
+    }
+
+    /// What the pilot chose for a row of the risk form, next to what the app had suggested. Nil opens the row again.
+    public mutating func answer(_ entry: Frat.Entry, points: Int?, at date: Date) {
+        fratAnswers[entry.id] = points.map { FratAnswer(points: $0, date: date, suggested: entry.suggestion?.points) }
     }
 
     /// Keeps a snapshot when the status or the main concern is new.
@@ -150,7 +167,7 @@ public struct PlannedFlight: Codable, Identifiable, Equatable, Sendable {
 extension PlannedFlight {
     static let weatherTasks: [PrepTask] = [.weatherBriefing, .notams, .takeoffLanding, .fuel, .frat, .minimums, .approachMinimums]
     static let aircraftTasks: [PrepTask] = [.squawks, .weightAndBalance, .takeoffLanding, .fuel, .frat]
-    static let timeRows = ["heat", "category", "night", "visibility", "ceiling", "winds", "crosswind", "stability", "rest", "sleep", "medicine", "alcohol", "notams"]
+    static let timeRows = ["heat", "category", "night", "visibility", "ceiling", "winds", "crosswind", "stability", "rest", "sleep", "health", "medicine", "alcohol", "stressors", "notams"]
     static let aircraftRows = ["variant", "maintenance", "hoursInType"]
 
     /// What the pilot edited by hand. The same things go stale as when the calendar changes them.
@@ -171,7 +188,7 @@ extension PlannedFlight {
         if airport != old.airport || destination != old.destination {
             change("The airport changed.", at: date, undoing: Self.weatherTasks, fratRows: Self.timeRows + ["destination"])
         }
-        if instructor != old.instructor, old.instructor != nil { change("The instructor changed.", at: date, undoing: [.instructor]) }
+        if instructor != old.instructor, old.instructor != nil { change("The instructor changed.", at: date, undoing: [.instructor, .frat]) }
         if lesson != old.lesson || rules != old.rules || crew != old.crew, old.isConfirmed {
             change("The kind of flight changed.", at: date, undoing: [.minimums, .approachMinimums, .frat, .lesson, .practiceArea], fratRows: ["crew"])
         }

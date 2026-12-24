@@ -13,7 +13,7 @@ struct Pilot100iApp: App {
                 .preferredColorScheme(model.state.appearance.colorScheme)
                 .onChange(of: phase, initial: true) {
                     // Without a connection the old report stays, with its age.
-                    guard phase == .active else { return }
+                    guard phase == .active else { return model.planReminders() }
                     Task { await model.refreshFlights(force: false) }
                     if model.state.refreshesWeather == true { Task { try? await model.refreshWeather() } }
                 }
@@ -38,6 +38,8 @@ final class AppModel {
     var weatherProblem: String?
     var calendarProblem: String?
     var skippedEvents = 0
+    /// The tab on screen, so that Siri can open one.
+    var tab = "Today"
     private(set) var canSave = false
     private(set) var lastSaveFailed = false
     private let store = StateStore(url: URL.applicationSupportDirectory.appending(path: "state.json"))

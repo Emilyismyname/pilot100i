@@ -112,6 +112,24 @@ struct OutlookDetailView: View {
                     Text("This compares the forecast with limits. It does not say whether to fly. That is for you and your instructor.")
                 }
                 Section("What was looked at") { ForEach(outlook.factors) { FactorRow(factor: $0) } }
+                let slots = model.otherTimes(for: flight)
+                if flight.start > .now, !slots.isEmpty {
+                    Section {
+                        ForEach(slots) { slot in
+                            HStack {
+                                Image(systemName: slot.status.icon).foregroundStyle(slot.status.color).accessibilityLabel(slot.status.title)
+                                Text(slot.start.formatted(.dateTime.weekday().hour().minute()))
+                                Spacer()
+                                Text(slot.concern ?? slot.status.title).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    } header: {
+                        Text("The same flight at other times")
+                    } footer: {
+                        Text("As far as the airport forecast reaches. The app does not know whether an aircraft or your instructor is free.")
+                    }
+                }
                 Section("Check these yourself") { ForEach(outlook.manualChecks, id: \.self) { Label($0, systemImage: "eye") } }
                 if flight.history.count > 1 {
                     Section("How the outlook changed") {

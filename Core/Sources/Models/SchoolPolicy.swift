@@ -35,6 +35,11 @@ public struct SchoolPolicy: Decodable, Sendable {
         public let hazard: String?
         public var id: Int { number }
     }
+    public struct ApprovedAirport: Decodable, Identifiable, Sendable {
+        /// As printed, without the K.
+        public let id, name: String
+        public let hasFuel: Bool
+    }
     public struct Rule: Decodable, Hashable, Sendable { public let text: String, source: Source }
     public struct Conflict: Decodable, Hashable, Sendable { public let topic, text: String }
 
@@ -51,6 +56,8 @@ public struct SchoolPolicy: Decodable, Sendable {
     public let maneuvers: [Maneuver]
     public let practiceAreas: [PracticeArea]
     public let practiceAreaSource: Source
+    public let approvedAirports: [ApprovedAirport]
+    public let approvedAirportsSource: Source
     public let rules: [Rule]
     public let conflicts: [Conflict]
     public let frat: Frat
@@ -68,6 +75,10 @@ public struct SchoolPolicy: Decodable, Sendable {
     }
 
     public var zone: TimeZone { TimeZone(identifier: timeZone) ?? .current }
+
+    public func approvedAirport(_ code: String) -> ApprovedAirport? {
+        approvedAirports.first { $0.id == code || "K" + $0.id == code }
+    }
 
     /// The published weather minimum for this flight. Nil when it is not known who flies or under which rules.
     func minimum(for flight: PlannedFlight) -> Minimum? {

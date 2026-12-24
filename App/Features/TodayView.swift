@@ -98,11 +98,12 @@ struct FlightSections: View {
             }
         }
         if flight.isInAircraft {
-            Section("Prepare") {
+            Section {
+                Button { Task { await model.prepareEverything(flight.id) } } label: { Label("Prepare everything", systemImage: "wand.and.stars") }.bold().disabled(model.isRefreshing)
                 NavigationLink { ChecklistView(id: flight.id) } label: { LabeledContent("Checklist", value: "\(flight.tasks.filter(flight.doneTasks.contains).count) of \(flight.tasks.count)") }
                 NavigationLink { FratView(id: flight.id) } label: { LabeledContent("Risk form (FRAT)", value: frat) }
                 NavigationLink { PlanningView(id: flight.id) } label: {
-                    LabeledContent("Performance", value: model.state.session.plannedFlightID == flight.id ? "Started" : "Not started")
+                    LabeledContent("Performance", value: performance)
                 }
                 if let policy = model.policy, flight.tasks.contains(.practiceArea) {
                     Picker("Practice area", selection: .init(get: { flight.practiceArea }, set: { model.state[flight: flight.id]?.practiceArea = $0 })) {
@@ -110,6 +111,18 @@ struct FlightSections: View {
                         ForEach(policy.practiceAreas) { Text("\($0.number) \($0.name)").tag(Optional($0.number)) }
                     }
                     if let area = policy.practiceAreas.first(where: { $0.number == flight.practiceArea }) { PracticeAreaRow(area: area) }
+                }
+            } header: {
+                Text("Prepare")
+            } footer: {
+                Text("Gets the newest weather, fills in the risk form as far as the app can, and starts the calculators for this flight.")
+            }
+            if model.state.wantsReminders == nil, flight.start > now {
+                Section {
+                    Button("Remind me about my flights") { Task { await model.turnOnReminders() } }
+                    Button("No reminders") { model.state.wantsReminders = false }
+                } footer: {
+                    Text("The evening before, three hours before, and after the flight. You can change this in Settings.")
                 }
             }
         }
@@ -139,8 +152,15 @@ struct FlightSections: View {
     }
 
     private var frat: String {
-        guard let score = model.policy?.frat.score(flight.fratAnswers, crew: flight.crew), !flight.fratAnswers.isEmpty else { return "Not started" }
-        return score.level.title + (score.unanswered > 0 ? ", \(score.unanswered) open" : ", \(score.total) points")
+        guard let draft = model.fratDraft(for: flight) else { return "Missing" }
+        if draft.isComplete { return "\(draft.score.level.title), \(draft.score.total) points" }
+        let review = draft.count(.review), level = draft.score.level
+        return (level == .incomplete ? "" : "\(level.title), ") + (review > 0 ? "\(review) to look at again" : "\(draft.count(.done)) of \(draft.entries.count)")
+    }
+
+    private var performance: String {
+        guard let sheet = try? model.fratFront(for: flight) else { return "Not started" }
+        return sheet.missing == 0 ? "Filled in" : "\(sheet.missing) lines empty"
     }
 }
 

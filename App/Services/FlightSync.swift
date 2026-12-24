@@ -12,6 +12,29 @@ extension AppModel {
         }
     }
 
+    func fratDraft(for flight: PlannedFlight) -> Frat.Draft? {
+        policy.map { $0.frat.draft(for: flight, evidence: Frat.evidence(for: flight, state: state, fleet: fleet, at: .now), zone: $0.zone) }
+    }
+
+    func fratFront(for flight: PlannedFlight) throws -> FratSheet {
+        guard let dataset else { throw PerformanceError.missingData("The aircraft data is missing from this copy of the app.") }
+        return try FratSheet.front(flight, state: state, dataset: dataset, fleet: fleet, zone: policy?.zone ?? .current)
+    }
+
+    func otherTimes(for flight: PlannedFlight) -> [OutlookEngine.Slot] {
+        policy.map {
+            OutlookEngine(policy: $0, crosswindLimitKt: dataset?.demonstratedCrosswindKt)
+                .otherTimes(for: flight, weather: state.stationWeather ?? [:], minimums: state.minimums ?? [:], isStudentPilot: state.isStudentPilot, now: .now)
+        } ?? []
+    }
+
+    /// Everything the app can do by itself for one flight. Weights and weather the pilot already entered for it stay.
+    func prepareEverything(_ id: UUID) async {
+        while isRefreshing { try? await Task.sleep(for: .milliseconds(300)) }
+        await refreshFlights(force: true)
+        if let flight = state[flight: id] { prepare(flight) }
+    }
+
     /// Calendar first, because it decides which forecasts are needed.
     func refreshFlights(force: Bool) async {
         readCalendar()
@@ -28,6 +51,7 @@ extension AppModel {
             current.record(outlook, at: .now)
             if current != state[flight: flight.id] { state[flight: flight.id] = current }
         }
+        planReminders()
     }
 
     /// What cannot be downloaded keeps its old value, which carries its own time, and is named.

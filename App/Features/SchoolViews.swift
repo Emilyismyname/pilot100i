@@ -126,3 +126,74 @@ struct PracticeAreaRow: View {
         }
     }
 }
+
+/// Where the school lets cross-countries go.
+struct ApprovedAirportList: View {
+    @Environment(AppModel.self) private var model
+    @State private var search = ""
+
+    var body: some View {
+        List {
+            if let policy = model.policy {
+                Section {
+                    ForEach(policy.approvedAirports.filter { search.isEmpty || "\($0.name) \($0.id)".localizedCaseInsensitiveContains(search) }) { airport in
+                        LabeledContent(airport.name) {
+                            HStack {
+                                if airport.hasFuel { Image(systemName: "fuelpump.fill").accessibilityLabel("Fuel") }
+                                Text(airport.id).font(.headline.monospaced())
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("\(policy.documents[policy.approvedAirportsSource.document]?.title ?? "") of \(policy.documents[policy.approvedAirportsSource.document]?.revision ?? ""). Ask whether a newer one is out, and call ahead for fuel.")
+                }
+            }
+        }
+        .searchable(text: $search, prompt: "City or code")
+        .navigationTitle("Approved airports")
+    }
+}
+
+/// Copied from the logbook. The risk form asks for these.
+struct ExperienceView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Form {
+            Section {
+                NumericInput(label: "Total time", unit: "hr", value: value(\.totalHours), range: 0...1_000, decimals: 1)
+                NumericInput(label: "In the PA-28-181", unit: "hr", value: value(\.typeHours), range: 0...300, decimals: 1)
+                NumericInput(label: "Last 90 days", unit: "hr", value: value(\.last90Hours), range: 0...100, decimals: 1)
+            } footer: {
+                Text("Copy these from your logbook. The app never adds scheduled flights by itself.")
+            }
+            Section {
+                if let updated = model.state.experience?.updated {
+                    LabeledContent("Checked", value: updated.formatted(date: .abbreviated, time: .omitted))
+                    if model.state.experience?.isOld(at: .now) == true { WarningLabel(text: "Older than two weeks, so the risk form does not use them.") }
+                    Button("Still right today") { model.state.experience?.updated = .now }
+                }
+            }
+            if let familiar = model.state.familiarAirports, !familiar.isEmpty {
+                Section {
+                    ForEach(familiar, id: \.self) { Text($0) }.onDelete { model.state.familiarAirports?.remove(atOffsets: $0) }
+                } header: {
+                    Text("Airports familiar to me")
+                } footer: {
+                    Text("Swipe one away to remove it.")
+                }
+            }
+        }
+        .navigationTitle("My flight hours")
+    }
+
+    private func value(_ path: WritableKeyPath<PilotExperience, Double?>) -> Binding<Double?> {
+        .init(get: { model.state.experience?[keyPath: path] }, set: {
+            var own = model.state.experience ?? PilotExperience()
+            guard own[keyPath: path] != $0 else { return }
+            own[keyPath: path] = $0
+            own.updated = .now
+            model.state.experience = own
+        })
+    }
+}

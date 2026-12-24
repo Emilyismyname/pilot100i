@@ -8,7 +8,13 @@
       "revision": "Revised October 2025",
       "sha256": "279e9a905d9afcaed8031b2326b73d866b8da10b8c337d1da8dcca9b7cd1069a"
     },
-    "regulations": {"title": "14 CFR", "revision": "Cornell Law School copy, read 2026-12-23"}
+    "regulations": {"title": "14 CFR", "revision": "Cornell Law School copy, read 2026-12-23"},
+    "form": {
+      "title": "OU Risk Management and Weight & Balance form",
+      "revision": "FRAT dated 15-Oct-2025, on OU's site since 2025-11-06",
+      "sha256": "b4623549d4bc13bfa14823dc86617aab8d5a2d65ccfc499268cbc9d73912bc89"
+    },
+    "airports": {"title": "OU Approved Cross Country Destination List", "revision": "1/3/2025", "sha256": "775876b4bdb14d3d8d69667826e609040a13f770f5f11672faa9a4da66743f59"}
   },
   "minimums": {
     "soloPattern": {"name": "OU solo traffic pattern", "ceilingFt": 1500, "visibilitySM": 3, "source": {"document": "procedures", "item": "item 15", "page": 30}},
@@ -196,11 +202,19 @@
     {
       "topic": "Gaps in the FRAT",
       "text": "The form has no points for some values, such as a ceiling of 4,500 ft or a crosswind of 11 to 16 kts. This app then makes no suggestion."
+    },
+    {
+      "topic": "Which FRAT box the Pilot 100i takes",
+      "text": "The form names Crimson 1-11, 13, 37-40 and 75, and \"TAA\" without saying which aircraft those are. This app suggests a box only for the printed numbers. Ask your instructor about the others."
+    },
+    {
+      "topic": "Takeoff and landing distance on the front of the form",
+      "text": "The form does not say ground roll or over 50 ft. This app uses the longer one, over 50 ft."
     }
   ],
   "frat": {
-    "title": "OU Flight Risk Assessment Tool, form dated 15-Oct-2025",
-    "source": {"document": "supplement", "item": "FRAT form", "page": 24},
+    "title": "OU Flight Risk Assessment Tool, 15-Oct-2025",
+    "source": {"document": "form", "item": "FRAT", "page": 2},
     "rows": [
       {
         "id": "crew",
@@ -221,20 +235,33 @@
           {"points": 3, "text": "5.1 to 6 hours"},
           {"points": 4, "text": "4.1 to 5 hours"},
           {"points": 5, "text": "<4 hours"}
-        ]
+        ],
+        "isAboutToday": true
       },
-      {"id": "sleep", "title": "Sleep was restful", "options": [{"points": 1, "text": "Yes"}, {"points": 3, "text": "Partially"}, {"points": 5, "text": "No"}]},
-      {"id": "health", "title": "Health", "options": [{"points": 1, "text": "No issues"}, {"points": 3, "text": "Recovering"}, {"points": 5, "text": "Health issues"}]},
+      {
+        "id": "sleep",
+        "title": "Sleep was restful",
+        "options": [{"points": 1, "text": "Yes"}, {"points": 3, "text": "Partially"}, {"points": 5, "text": "No"}],
+        "isAboutToday": true
+      },
+      {
+        "id": "health",
+        "title": "Health",
+        "options": [{"points": 1, "text": "No issues"}, {"points": 3, "text": "Recovering"}, {"points": 5, "text": "Health issues"}],
+        "isAboutToday": true
+      },
       {
         "id": "medicine",
         "title": "Last use of medicine",
-        "options": [{"points": 1, "text": ">48 hours"}, {"points": 3, "text": "25 to 48"}, {"points": 5, "text": "12 to 24"}]
+        "options": [{"points": 1, "text": ">48 hours"}, {"points": 3, "text": "25 to 48"}, {"points": 5, "text": "12 to 24"}],
+        "isAboutToday": true
       },
       {
         "id": "alcohol",
         "title": "8-12 hrs alcohol",
         "options": [{"points": 1, "text": "None"}, {"points": 3, "text": "Some 9-12"}, {"points": 5, "text": "Some 8-9"}],
-        "note": "No alcohol 8 hours prior."
+        "note": "No alcohol 8 hours prior.",
+        "isAboutToday": true
       },
       {
         "id": "heat",
@@ -247,7 +274,12 @@
         ],
         "measure": "heatIndexF"
       },
-      {"id": "stressors", "title": "External stressors", "options": [{"points": 1, "text": "Few"}, {"points": 3, "text": "Several"}, {"points": 5, "text": "Many"}]},
+      {
+        "id": "stressors",
+        "title": "External stressors",
+        "options": [{"points": 1, "text": "Few"}, {"points": 3, "text": "Several"}, {"points": 5, "text": "Many"}],
+        "isAboutToday": true
+      },
       {
         "id": "category",
         "title": "Flight type",
@@ -319,37 +351,58 @@
       {
         "id": "destination",
         "title": "Destination",
-        "options": [{"points": 1, "text": "Familiar"}, {"points": 4, "text": "Unfamiliar"}],
-        "note": "Unfamiliar and solo: must discuss with CFI."
+        "options": [{"points": 1, "text": "Familiar", "from": 1, "to": 1}, {"points": 4, "text": "Unfamiliar"}],
+        "note": "Unfamiliar and solo: must discuss with CFI.",
+        "measure": "familiar"
       },
       {
         "id": "variant",
         "title": "OU variant aircraft",
-        "options": [{"points": 1, "text": "Crm 1-11, 13"}, {"points": 2, "text": "TAA, 75"}, {"points": 3, "text": "Crm 37, 38, 39, 40"}]
+        "options": [
+          {"points": 1, "text": "Crm 1-11, 13", "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13]},
+          {"points": 2, "text": "TAA, 75", "numbers": [75]},
+          {"points": 3, "text": "Crm 37, 38, 39, 40", "numbers": [37, 38, 39, 40]}
+        ],
+        "measure": "crimson"
       },
       {"id": "maintenance", "title": "Aircraft Mx status", "options": [{"points": 1, "text": "Clean"}, {"points": 3, "text": "Recent write up"}]},
       {
         "id": "hoursInType",
         "title": "Hours in type",
-        "options": [{"points": 1, "text": ">200"}, {"points": 2, "text": "151-200"}, {"points": 3, "text": "100-150"}, {"points": 4, "text": "50-99"}, {"points": 5, "text": "<50"}]
+        "options": [
+          {"points": 1, "text": ">200", "from": 201, "to": 100000},
+          {"points": 2, "text": "151-200", "from": 151, "to": 200},
+          {"points": 3, "text": "100-150", "from": 100, "to": 150},
+          {"points": 4, "text": "50-99", "from": 50, "to": 99},
+          {"points": 5, "text": "<50", "from": 0, "to": 49}
+        ],
+        "measure": "typeHours"
       },
       {
         "id": "last90",
         "title": "Flight hrs last 90 days",
         "options": [
-          {"points": 1, "text": ">20"},
-          {"points": 2, "text": "15 to 20"},
-          {"points": 3, "text": "10 to 14"},
-          {"points": 4, "text": "5 to 9"},
-          {"points": 5, "text": "<5"}
-        ]
+          {"points": 1, "text": ">20", "from": 21, "to": 100000},
+          {"points": 2, "text": "15 to 20", "from": 15, "to": 20},
+          {"points": 3, "text": "10 to 14", "from": 10, "to": 14},
+          {"points": 4, "text": "5 to 9", "from": 5, "to": 9},
+          {"points": 5, "text": "<5", "from": 0, "to": 4}
+        ],
+        "measure": "last90Hours"
       },
       {
         "id": "totalTime",
         "title": "Total flight time",
-        "options": [{"points": 1, "text": ">500"}, {"points": 2, "text": "251-500"}, {"points": 3, "text": "100-250"}, {"points": 4, "text": "20-99"}, {"points": 5, "text": "<20"}]
+        "options": [
+          {"points": 1, "text": ">500", "from": 501, "to": 100000},
+          {"points": 2, "text": "251-500", "from": 251, "to": 500},
+          {"points": 3, "text": "100-250", "from": 100, "to": 250},
+          {"points": 4, "text": "20-99", "from": 20, "to": 99},
+          {"points": 5, "text": "<20", "from": 0, "to": 19}
+        ],
+        "measure": "totalHours"
       },
-      {"id": "notams", "title": "Read NOTAMs and PRF", "options": [{"points": 1, "text": "Yes"}, {"points": 5, "text": "No"}]}
+      {"id": "notams", "title": "Read NOTAMs and PRF", "isAboutToday": true, "options": [{"points": 1, "text": "Yes"}, {"points": 5, "text": "No"}]}
     ],
     "yellowFrom": 46,
     "redFrom": 52,
@@ -358,5 +411,92 @@
     "normalText": "No unusual hazards. Use normal flight planning and establish personal mins and operating procedures.",
     "yellowText": "Some additional risk. Talk to your CFI and dispatcher about risk areas. Conduct flight planning with extra care. Review personal mins and operations procedures, mitigate risk areas if possible (change airport, change planes, etc). An Assistant Chief signs the form.",
     "redText": "Higher risk. Must get approval of Sup. of Ops/fleet for flight. Conduct flight planning with extra care. Review elements to ID those that could be modified to reduce risk. Develop contingency plans before takeoff. Decide before flight on an alternate and consider special precautions. Consider delaying flight until risk conditions are reduced. An Assistant Chief signs the form."
-  }
+  },
+  "approvedAirports": [
+    {"id": "ADH", "name": "Ada", "hasFuel": true},
+    {"id": "AXS", "name": "Altus", "hasFuel": true},
+    {"id": "AVK", "name": "Alva", "hasFuel": true},
+    {"id": "1F0", "name": "Ardmore Downtown", "hasFuel": true},
+    {"id": "ADM", "name": "Ardmore", "hasFuel": true},
+    {"id": "BVO", "name": "Bartlesville", "hasFuel": true},
+    {"id": "BKN", "name": "Blackwell", "hasFuel": true},
+    {"id": "CHK", "name": "Chickasha", "hasFuel": true},
+    {"id": "GCM", "name": "Claremore", "hasFuel": true},
+    {"id": "CSM", "name": "Clinton", "hasFuel": true},
+    {"id": "CUH", "name": "Cushing", "hasFuel": true},
+    {"id": "DUC", "name": "Duncan", "hasFuel": true},
+    {"id": "DUA", "name": "Durant", "hasFuel": true},
+    {"id": "RQO", "name": "El Reno", "hasFuel": true},
+    {"id": "ELK", "name": "Elk City", "hasFuel": false},
+    {"id": "F08", "name": "Eufaula", "hasFuel": false},
+    {"id": "FDR", "name": "Frederick", "hasFuel": false},
+    {"id": "1K4", "name": "Goldsby, David Jay Perry", "hasFuel": false},
+    {"id": "3O9", "name": "Grove, Grand Lake", "hasFuel": false},
+    {"id": "GMJ", "name": "Grove", "hasFuel": true},
+    {"id": "GOK", "name": "Guthrie", "hasFuel": true},
+    {"id": "GUY", "name": "Guymon", "hasFuel": true},
+    {"id": "F10", "name": "Henryetta", "hasFuel": true},
+    {"id": "HBR", "name": "Hobart", "hasFuel": false},
+    {"id": "4O4", "name": "Idabel", "hasFuel": false},
+    {"id": "LAW", "name": "Lawton", "hasFuel": true},
+    {"id": "1K2", "name": "Lindsay", "hasFuel": false},
+    {"id": "MLC", "name": "McAlester", "hasFuel": true},
+    {"id": "MKO", "name": "Muskogee", "hasFuel": true},
+    {"id": "HSD", "name": "Oklahoma City, Sundance", "hasFuel": true},
+    {"id": "PWA", "name": "Oklahoma City, Wiley Post", "hasFuel": true},
+    {"id": "OKC", "name": "Oklahoma City, Will Rogers", "hasFuel": true},
+    {"id": "OKM", "name": "Okmulgee", "hasFuel": true},
+    {"id": "PVJ", "name": "Pauls Valley", "hasFuel": true},
+    {"id": "F22", "name": "Perry", "hasFuel": false},
+    {"id": "PNC", "name": "Ponca City", "hasFuel": true},
+    {"id": "O47", "name": "Prague", "hasFuel": false},
+    {"id": "3O3", "name": "Purcell", "hasFuel": false},
+    {"id": "JSV", "name": "Sallisaw", "hasFuel": false},
+    {"id": "OWP", "name": "Sand Springs", "hasFuel": false},
+    {"id": "3O4", "name": "Sayre", "hasFuel": false},
+    {"id": "SRE", "name": "Seminole", "hasFuel": true},
+    {"id": "SNL", "name": "Shawnee", "hasFuel": false},
+    {"id": "SWO", "name": "Stillwater", "hasFuel": true},
+    {"id": "F30", "name": "Sulphur", "hasFuel": false},
+    {"id": "TQH", "name": "Tahlequah", "hasFuel": false},
+    {"id": "RVS", "name": "Tulsa, Riverside", "hasFuel": true},
+    {"id": "TUL", "name": "Tulsa International", "hasFuel": true},
+    {"id": "JWG", "name": "Watonga", "hasFuel": false},
+    {"id": "OJA", "name": "Weatherford", "hasFuel": true},
+    {"id": "WWR", "name": "Woodward", "hasFuel": true},
+    {"id": "RCE", "name": "Yukon, Clarence E. Page", "hasFuel": true},
+    {"id": "DTN", "name": "Shreveport Downtown LA", "hasFuel": false},
+    {"id": "ABI", "name": "Abilene TX", "hasFuel": true},
+    {"id": "AMA", "name": "Amarillo International TX", "hasFuel": true},
+    {"id": "TDW", "name": "Amarillo, Tradewind TX", "hasFuel": false},
+    {"id": "BGD", "name": "Borger TX", "hasFuel": false},
+    {"id": "CDS", "name": "Childress TX", "hasFuel": false},
+    {"id": "GYI", "name": "Denison, North Texas TX", "hasFuel": true},
+    {"id": "DTO", "name": "Denton TX", "hasFuel": true},
+    {"id": "AFW", "name": "Fort Worth Alliance TX", "hasFuel": false},
+    {"id": "GLE", "name": "Gainesville TX", "hasFuel": true},
+    {"id": "GPM", "name": "Grand Prairie TX", "hasFuel": true},
+    {"id": "TKI", "name": "McKinney TX", "hasFuel": true},
+    {"id": "HQZ", "name": "Mesquite TX", "hasFuel": true},
+    {"id": "MWL", "name": "Mineral Wells TX", "hasFuel": true},
+    {"id": "SWI", "name": "Sherman TX", "hasFuel": true},
+    {"id": "SLR", "name": "Sulphur Springs TX", "hasFuel": false},
+    {"id": "FYV", "name": "Fayetteville AR", "hasFuel": true},
+    {"id": "FSM", "name": "Fort Smith AR", "hasFuel": true},
+    {"id": "MEZ", "name": "Mena AR", "hasFuel": true},
+    {"id": "ASG", "name": "Springdale AR", "hasFuel": true},
+    {"id": "CFV", "name": "Coffeyville KS", "hasFuel": true},
+    {"id": "DDC", "name": "Dodge City KS", "hasFuel": true},
+    {"id": "EMP", "name": "Emporia KS", "hasFuel": true},
+    {"id": "HUT", "name": "Hutchinson KS", "hasFuel": true},
+    {"id": "IDP", "name": "Independence KS", "hasFuel": true},
+    {"id": "SLN", "name": "Salina KS", "hasFuel": true},
+    {"id": "AAO", "name": "Wichita, Jabara KS", "hasFuel": true},
+    {"id": "ICT", "name": "Wichita, Eisenhower KS", "hasFuel": true},
+    {"id": "BBG", "name": "Branson MO", "hasFuel": true},
+    {"id": "JLN", "name": "Joplin MO", "hasFuel": true},
+    {"id": "HFJ", "name": "Monett MO", "hasFuel": false},
+    {"id": "EOS", "name": "Neosho MO", "hasFuel": false}
+  ],
+  "approvedAirportsSource": {"document": "airports", "item": "list", "page": 1}
 }

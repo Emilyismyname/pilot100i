@@ -108,6 +108,17 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
         public let tailwindLines: [[Double]]
     }
 
+    /// VO. Between the two weights the POH allows straight-line interpolation (2.3).
+    public struct ManeuveringSpeed: Codable, Sendable {
+        public struct Point: Codable, Sendable { public let weightLb, kias: Double }
+        public let points: [Point]
+        public let source: SourceRef
+
+        public func kias(atLb weight: Double) throws -> Double {
+            try interpolate(weight, points.map { ($0.weightLb, $0.kias) }, input: "Weight", unit: "lb")
+        }
+    }
+
     public struct ReferenceItem: Codable, Hashable, Sendable {
         public let group, name, value: String
         public let source: SourceRef
@@ -116,6 +127,7 @@ public struct AircraftDataset: Codable, Sendable, Identifiable {
     public let id, aircraft, serialNumbers, document, revision, documentSHA256: String
     public let verification: VerificationStatus
     public let limits: Limits
+    public let maneuveringSpeed: ManeuveringSpeed
     public let demonstratedCrosswindKt: Double
     public let demonstratedCrosswindSource: SourceRef
     public let loading: Loading

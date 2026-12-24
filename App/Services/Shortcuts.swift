@@ -83,6 +83,37 @@ struct NextFlightIntent: AppIntent {
     }
 }
 
+/// Opens the app, because refreshing takes longer than Siri waits.
+struct PrepareFlightIntent: AppIntent {
+    static let title: LocalizedStringResource = "Prepare my next flight"
+    static let description = IntentDescription("Opens the app, gets the weather and fills in the risk form as far as the app can.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let model = AppModel.shared
+        guard let flight = model.nextFlight else { throw ShortcutProblem("You have no flight on the schedule.") }
+        model.tab = "Today"
+        Task { await model.prepareEverything(flight.id) }
+        return .result()
+    }
+}
+
+/// Counts only. Never reads out an answer or the score.
+struct FratProgressIntent: AppIntent {
+    static let title: LocalizedStringResource = "FRAT progress"
+    static let description = IntentDescription("Tells you how much of the risk form for your next flight is left.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        guard let flight = model.nextFlight, let draft = model.fratDraft(for: flight) else { return .result(dialog: "You have no flight on the schedule.") }
+        if draft.isComplete { return .result(dialog: "Every row for \(flight.name) is answered. Look it over and copy it to the official form.") }
+        let text = "For \(flight.name), \(draft.count(.done)) of \(draft.entries.count) rows are done. \(draft.count(.suggested)) are filled in and wait for you to confirm, and \(draft.count(.open) + draft.count(.review)) need your answer."
+        return .result(dialog: "\(text)")
+    }
+}
+
 struct ShortcutProblem: Error, CustomLocalizedStringResourceConvertible {
     let text: String
     init(_ text: String) { self.text = text }
@@ -95,5 +126,9 @@ struct FlightShortcuts: AppShortcutsProvider {
                     shortTitle: "Schedule a flight", systemImageName: "calendar.badge.plus")
         AppShortcut(intent: NextFlightIntent(), phrases: ["What is my next flight in \(.applicationName)", "Next flight in \(.applicationName)", "Flight outlook in \(.applicationName)"],
                     shortTitle: "Next flight", systemImageName: "airplane.departure")
+        AppShortcut(intent: PrepareFlightIntent(), phrases: ["Prepare my next flight in \(.applicationName)", "Prepare my FRAT in \(.applicationName)"],
+                    shortTitle: "Prepare my flight", systemImageName: "wand.and.stars")
+        AppShortcut(intent: FratProgressIntent(), phrases: ["FRAT progress in \(.applicationName)", "How far is my FRAT in \(.applicationName)"],
+                    shortTitle: "FRAT progress", systemImageName: "checklist")
     }
 }

@@ -3,8 +3,8 @@ import XCTest
 
 enum Samples {
     /// Westheimer. Runway headings are magnetic: 33, 213, 177 and 357.
-    static func airport(_ retrieved: Date) throws -> Airport {
-        try XCTUnwrap(AviationWeather.airport(from: Data(#"[{"icaoId":"KOUN","name":"NORMAN","source":"FAA","elev":360,"lat":35.2456,"lon":-97.4721,"magdec":"03E","runways":[{"id":"03/21","dimension":"4748x100","surface":"A","alignment":36},{"id":"18/36","dimension":"5199x100","surface":"A","alignment":180}]}]"#.utf8), retrieved: retrieved))
+    static func airport(_ retrieved: Date, code: String = "KOUN") throws -> Airport {
+        try XCTUnwrap(AviationWeather.airport(from: Data(#"[{"icaoId":"\#(code)","name":"NORMAN","source":"FAA","elev":360,"lat":35.2456,"lon":-97.4721,"magdec":"03E","runways":[{"id":"03/21","dimension":"4748x100","surface":"A","alignment":36},{"id":"18/36","dimension":"5199x100","surface":"A","alignment":180}]}]"#.utf8), retrieved: retrieved))
     }
 
     /// Good weather unless told otherwise. Its time is set by `station`.
@@ -255,32 +255,44 @@ final class OutlookTests: XCTestCase {
 
     func testFratSuggestsOnlyWhatTheFormPrints() throws {
         let frat = policy.frat
-        func points(_ row: String, _ measure: Frat.Measure, _ value: Double) -> Int? { frat.suggestion(for: frat.rows.first { $0.id == row }!, [measure: value])?.points }
+        func points(_ row: String, _ measure: Frat.Measure, _ value: Double) -> Int? {
+            frat.draft(for: flight(), evidence: [measure: .init(value: value, text: "", source: "")], zone: policy.zone).entries.first { $0.id == row }?.suggestion?.points
+        }
         XCTAssertEqual([500, 1_000, 2_000, 3_000, 5_000, 12_000].map { points("ceiling", .ceilingFt, $0) }, [5, 4, 4, 3, 2, 1])
         XCTAssertEqual([2_500, 4_500, 9_500].map { points("ceiling", .ceilingFt, $0) }, [nil, nil, nil], "gaps in the form")
         XCTAssertEqual([5, 6, 10, 11, 16, 17].map { points("crosswind", .crosswindKt, $0) }, [1, 3, 3, nil, nil, 5])
         XCTAssertEqual([9, 15, 18, 25, 31].map { points("winds", .windKt, $0) }, [1, 2, 3, 4, 5])
         XCTAssertNil(points("heat", .heatIndexF, 105))
-        XCTAssertNil(frat.suggestion(for: frat.rows.first { $0.id == "health" }!, [.crew: 1]), "never about the pilot")
+        XCTAssertEqual([49, 50, 99, 100, 150, 151, 200, 201].map { points("hoursInType", .typeHours, $0) }, [5, 4, 4, 3, 3, 2, 2, 1])
+        XCTAssertEqual([4, 5, 9, 10, 14, 15, 20, 21].map { points("last90", .last90Hours, $0) }, [5, 4, 4, 3, 3, 2, 2, 1])
+        XCTAssertEqual([19, 20, 99, 100, 250, 251, 500, 501].map { points("totalTime", .totalHours, $0) }, [5, 4, 4, 3, 3, 2, 2, 1])
+        XCTAssertEqual([1, 11, 12, 13, 15, 37, 40, 75].map { points("variant", .crimson, $0) }, [1, 1, nil, 1, nil, 3, 3, 2], "only the numbers printed on the form")
+        XCTAssertNil(points("health", .crew, 1), "never about the pilot")
     }
 
     func testFratValuesFromTheForecast() throws {
         let station = try Samples.station(now: now, taf: Samples.period(wind: 270, 10, visibility: 4, more: false, sky: "BKN", 2_800), from: now, to: hours(24))
-        let values = Frat.values(for: flight(), station: station)
+        var state = AppState()
+        state.stationWeather = ["KOUN": station]
+        func found(_ flight: PlannedFlight) -> [Frat.Measure: Double] { Frat.evidence(for: flight, state: state, fleet: nil, at: now).mapValues(\.value) }
+        let values = found(flight())
         XCTAssertEqual(values[.visibilitySM], 4)
         XCTAssertEqual(values[.ceilingFt], 2_800)
         XCTAssertEqual(values[.crosswindKt], 9) // 10 × sin 54° = 8.1, rounded up
         XCTAssertEqual(values[.category], 2) // MVFR
         XCTAssertEqual(values[.day], 1)
         XCTAssertEqual(values[.heatIndexF], 50)
-        let night = Frat.values(for: flight(start: 10, end: 12), station: station)
+        let night = found(flight(start: 10, end: 12))
         XCTAssertNil(night[.day], "the moon is for the pilot to look up")
-        XCTAssertNil(Frat.values(for: flight(start: 30, end: 32), station: station)[.ceilingFt])
+        XCTAssertNil(found(flight(start: 30, end: 32))[.ceilingFt])
     }
 
     func testEveryRuleHasASourcePage() throws {
         XCTAssertEqual(policy.verification, .unverified)
         XCTAssertEqual(policy.practiceAreas.map(\.number), Array(1...21))
+        XCTAssertEqual(policy.approvedAirports.count, 84) // 52 in Oklahoma, 1, 15, 4, 8 and 4 in the other states
+        XCTAssertEqual(policy.approvedAirport("KCHK")?.hasFuel, true)
+        XCTAssertNil(policy.approvedAirport("KDFW"))
         for source in policy.rules.map(\.source) + policy.maneuvers.map(\.source) + policy.minimums.values.map(\.source) {
             XCTAssertNotNil(policy.documents[source.document])
             XCTAssertTrue(source.page != nil || source.document == "regulations")

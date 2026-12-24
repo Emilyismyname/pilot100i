@@ -111,11 +111,7 @@ public enum WeightAndBalance {
 
     static func status(_ point: LoadPoint, maxLb: Double, _ envelope: AircraftDataset.Envelope) throws -> LoadStatus {
         guard point.weightLb <= maxLb else { return .overweight(byLb: point.weightLb - maxLb) }
-        let limit = envelope.forwardLimit
-        guard point.weightLb <= limit.last!.weightLb else { return .noPublishedCGLimit }
-        let forward = try point.weightLb <= limit[0].weightLb
-            ? limit[0].cgIn
-            : interpolate(point.weightLb, limit.map { ($0.weightLb, $0.cgIn) }, input: "Weight", unit: "lb")
+        guard let forward = try envelope.forwardLimitIn(atLb: point.weightLb) else { return .noPublishedCGLimit }
         func rounded(_ v: Double) -> Double { (v * 10).rounded() }
         if point.cgIn < forward {
             return rounded(point.cgIn) >= rounded(forward) ? .onLimitWhenRounded : .forwardOfLimit(byIn: forward - point.cgIn)
@@ -124,6 +120,16 @@ public enum WeightAndBalance {
             return rounded(point.cgIn) <= rounded(envelope.aftLimitIn) ? .onLimitWhenRounded : .aftOfLimit(byIn: point.cgIn - envelope.aftLimitIn)
         }
         return .within
+    }
+}
+
+extension AircraftDataset.Envelope {
+    /// Nil above the heaviest weight with a published limit.
+    func forwardLimitIn(atLb weight: Double) throws -> Double? {
+        guard weight <= forwardLimit.last!.weightLb else { return nil }
+        return try weight <= forwardLimit[0].weightLb
+            ? forwardLimit[0].cgIn
+            : interpolate(weight, forwardLimit.map { ($0.weightLb, $0.cgIn) }, input: "Weight", unit: "lb")
     }
 }
 
