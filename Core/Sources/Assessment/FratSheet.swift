@@ -19,6 +19,8 @@ public struct FratSheet: Equatable, Sendable {
     public let loadProblem: String?
     public let isWithinLimits: Bool?
     public let blocks: [Block]
+    /// Belong to the numbers above and go wherever they go, also on paper.
+    public let warnings: [String]
     public var missing: Int { (loadProblem == nil ? 0 : 1) + blocks.flatMap(\.lines).filter { $0.value == nil }.count }
 
     /// Uses the calculators' entries, which must belong to this flight.
@@ -38,7 +40,7 @@ public struct FratSheet: Equatable, Sendable {
             Line(label: "Aircraft", value: flight.tailNumber.map { [plane?.number, $0].compactMap { $0 }.joined(separator: " / ") }, note: flight.tailNumber == nil ? "Enter the tail number in the flight." : nil),
             Line(label: "Date", value: format.string(from: flight.start), note: nil)])]
 
-        var loads: [Load] = [], loadProblem: String?, isWithinLimits: Bool?
+        var loads: [Load] = [], loadProblem: String?, isWithinLimits: Bool?, warnings: [String] = []
         var takeoff, landing: LoadPoint?
         do {
             guard let profile = state.selectedProfile, profile.tailNumber == flight.tailNumber else { throw PerformanceError.missingData("Select this flight's aircraft.") }
@@ -58,6 +60,8 @@ public struct FratSheet: Equatable, Sendable {
                 loads.append(Load(label: "Fwd & aft limits", weight: "", arm: "\(tenth(forward)) to \(tenth(aft))", moment: "\(whole(forward * weight)) to \(whole(aft * weight))"))
             }
             isWithinLimits = result.rampStatus.isAcceptable && result.takeoffStatus.isAcceptable && result.landingStatus.isAcceptable && result.burnExcursion == nil
+            if isWithinLimits == false { warnings.append("Weight and balance is outside the limits.") }
+            warnings += result.trace.warnings
             (takeoff, landing) = (result.takeoff, result.landing)
         } catch { loadProblem = error.localizedDescription }
 
@@ -107,7 +111,8 @@ public struct FratSheet: Equatable, Sendable {
             func distance(_ label: String, _ phase: AircraftDataset.Phase) -> [Line] {
                 let result = Result { try Distance.forFlight(dataset, both, phase, over50Ft: true) }
                 let weight = (phase == .takeoff ? takeoff : landing).map { " at \(whole($0.weightLb)) lb" } ?? ""
-                let notes = ["Over 50 ft\(weight)."] + ((try? result.get())?.trace.warnings ?? [])
+                let edges = (try? result.get())?.trace.warnings ?? [], notes = ["Over 50 ft\(weight)."] + edges
+                warnings += edges.map { "\(label), \(title): \($0)" }
                 return [line(label, notes.joined(separator: " ")) { "\(whole(try result.get().distanceFt)) ft" },
                         line("x 1.5") { "\(whole(try result.get().withMargin(percent: 50))) ft" },
                         line("Gt rwy lngth?") {
@@ -120,7 +125,7 @@ public struct FratSheet: Equatable, Sendable {
                 Line(label: "Rwy lngth", value: airport.runwayLengthFt.map { "\(whole($0)) ft" }, note: airport.runwayLengthFt == nil ? "Choose a runway." : nil)]
                 + distance("T/O dist", .takeoff) + distance("Lndg dist", .landing)))
         }
-        return FratSheet(loads: loads, loadProblem: loadProblem, isWithinLimits: isWithinLimits, blocks: blocks)
+        return FratSheet(loads: loads, loadProblem: loadProblem, isWithinLimits: isWithinLimits, blocks: blocks, warnings: warnings)
     }
 
     private static func headwind(_ airport: AirportConditions) throws -> String {
@@ -143,6 +148,7 @@ public struct FratSheet: Equatable, Sendable {
         if let front {
             lines += front.loads.map { "\($0.label): \([$0.weight, $0.arm, $0.moment].filter { !$0.isEmpty }.joined(separator: " | "))" }
             if let problem = front.loadProblem { lines.append("Weight and balance: \(problem)") }
+            if !front.warnings.isEmpty { lines += ["", "WARNINGS"] + front.warnings }
             for block in front.blocks { lines += ["", block.title.uppercased()] + block.lines.map { "\($0.label): \($0.value ?? "____")" } }
         } else { lines.append("Not filled in yet.") }
         lines += ["", "BACK"] + draft.entries.map { entry in "\(entry.row.title): \(entry.status == .done ? entry.answer.map { "\($0.points) (\($0.text))" } ?? "____" : "____")" }

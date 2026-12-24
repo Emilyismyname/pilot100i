@@ -63,11 +63,11 @@ struct FratSheetView: View {
                     NavigationLink("Personal minimums") { MinimumsView() }
                 }
             }
+            if !sheet.warnings.isEmpty { Section("Warnings") { ForEach(sheet.warnings, id: \.self) { WarningLabel(text: $0) } } }
             if let top = sheet.blocks.first { lines(top) }
             Section("Weight and balance") {
                 if let problem = sheet.loadProblem { missing(problem) } else {
                     ForEach(sheet.loads, id: \.self) { LoadRow(load: $0) }
-                    if sheet.isWithinLimits == false { WarningLabel(text: "Outside the limits. See Weight and balance.") }
                 }
             }
             ForEach(sheet.blocks.dropFirst(), id: \.self) { block in
@@ -248,6 +248,7 @@ struct FratPaper: View {
                 if let problem = front.loadProblem { left.append((problem, "____")) }
                 left += front.loads.map { ($0.label, [$0.weight, $0.arm, $0.moment].filter { !$0.isEmpty }.joined(separator: "  |  ")) }
             }
+            if !front.warnings.isEmpty { airports += [("WARNINGS", "")] + front.warnings.map { ($0, "") } }
             pages.append(FratPaper(title: "Front. \(name)", columns: [left, airports], fontSize: 11))
         }
         var back = draft.entries.map { ($0.row.title, $0.status == .done ? $0.answer.map { "\($0.text)   \($0.points)" } ?? "____" : "____") }

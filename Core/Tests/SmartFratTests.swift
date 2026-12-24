@@ -149,6 +149,29 @@ final class SmartFratTests: XCTestCase {
         XCTAssertEqual(airport[5], "Y, longer than the runway")
         XCTAssertEqual(values("Personal minimums"), [nil, nil, nil, nil], "no number of its own")
         XCTAssertTrue(FratSheet.text(sheet, draft(flight), flight: flight).hasPrefix("DRAFT"))
+        XCTAssertEqual(sheet.warnings, [])
+
+        // The label of a value from the edge of a graph, and a load outside the limits, also go on paper.
+        here.windSpeedKt = 30
+        (state.session.departure, state.session.destination, state.session.fuelGal, state.session.frontPassengerLb) = (here, here, 48, 350)
+        let edge = try FratSheet.front(flight, state: state, dataset: dataset, fleet: nil, zone: policy.zone)
+        XCTAssertEqual(edge.isWithinLimits, false)
+        XCTAssertTrue(edge.warnings.contains("Weight and balance is outside the limits."))
+        let text = FratSheet.text(edge, draft(flight), flight: flight)
+        XCTAssertTrue(edge.warnings.allSatisfy(text.contains))
+    }
+
+    func testDistanceFromTheEdgeOfTheGraphKeepsItsLabelOnPaper() throws {
+        var profile = AircraftProfile(), flight = flight(), here = AirportConditions()
+        (profile.tailNumber, profile.emptyWeightLb, profile.emptyMomentLbIn, state.session.plannedFlightID) = ("SAMPLE", 1_582, 136_843, flight.id)
+        state.save(profile)
+        flight.crew = .dual
+        (here.identifier, here.elevationFt, here.altimeterInHg, here.oatC, here.runwayMagneticDeg, here.windFromDeg, here.windSpeedKt, here.variationEastDeg) = ("KOUN", 1_000, 28.8557, 30, 270, 280, 20, 10)
+        (state.session.departure, state.session.destination, state.session.takeoffFlapsDeg) = (here, here, 25)
+        (state.session.pilotLb, state.session.frontPassengerLb, state.session.fuelGal, state.session.taxiFuelLb, state.session.flightBurnGal) = (180, 160, 40, 8, 20)
+        let sheet = try FratSheet.front(flight, state: state, dataset: dataset, fleet: nil, zone: policy.zone)
+        XCTAssertEqual(sheet.warnings.filter { $0.contains("Graph stops at 15 kt") }.count, 2, "takeoff and landing, 20 kt on the nose")
+        XCTAssertTrue(FratSheet.text(sheet, draft(flight), flight: flight).contains("Graph stops at 15 kt"))
     }
 
     private func feet(_ text: String?) throws -> Double { try XCTUnwrap(Double(XCTUnwrap(text).filter(\.isNumber))) }
