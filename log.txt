@@ -1,0 +1,3 @@
+2026-12-24 03:25:59.635 appintentsmetadataprocessor[2565:11264] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-24 03:26:00.247 appintentsmetadataprocessor[2573:11280] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+Test Case '-[Pilot100iUITests.WalkthroughTests testWalkthrough]' started.
