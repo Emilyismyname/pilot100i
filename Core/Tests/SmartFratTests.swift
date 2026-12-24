@@ -59,6 +59,15 @@ final class SmartFratTests: XCTestCase {
         XCTAssertEqual(try entry("winds", flight).status, .review, "nothing left to back it up")
     }
 
+    func testOldForecastSuggestsNothing() throws {
+        try forecast(8)
+        func found(_ hours: Double) -> [Frat.Measure: Frat.Evidence] { Frat.evidence(for: flight(), state: state, fleet: nil, at: now.addingTimeInterval(hours * 3_600)) }
+        for measure in [Frat.Measure.windKt, .crosswindKt, .ceilingFt, .visibilitySM, .category] {
+            XCTAssertNotNil(found(7)[measure])
+            XCTAssertNil(found(9)[measure])
+        }
+    }
+
     func testPersonalAnswersCountOnlyOnTheDayOfTheFlight() throws {
         var flight = flight()
         for row in ["rest", "health", "notams"] { flight.answer(try entry(row, flight), points: 1, at: now) }

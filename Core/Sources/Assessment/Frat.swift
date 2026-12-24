@@ -134,7 +134,7 @@ public struct Frat: Decodable, Sendable {
         let ends = [station] + (flight.destination.flatMap { $0 == flight.airport ? nil : state.stationWeather?[$0] }.map { [$0] } ?? [])
         // A cross-country needs both ends, or the worst is not known.
         let isWhole = flight.destination == nil || flight.destination == flight.airport || ends.count == 2
-        let all = ends.map { weather(at: $0, during: flight) }
+        let all = ends.map { weather(at: $0, during: flight, now: now) }
         func worst(_ measure: Measure, _ pick: (Double, Double) -> Bool) {
             let values = all.compactMap { $0[measure] }
             if isWhole, values.count == ends.count { found[measure] = values.max { pick($1.value, $0.value) } }
@@ -145,7 +145,7 @@ public struct Frat: Decodable, Sendable {
         return found
     }
 
-    private static func weather(at station: StationWeather, during flight: PlannedFlight) -> [Measure: Evidence] {
+    private static func weather(at station: StationWeather, during flight: PlannedFlight, now: Date) -> [Measure: Evidence] {
         var found: [Measure: Evidence] = [:]
         let span = DateInterval(start: flight.start, end: flight.end), code = station.airport.id
         let hours = station.hours.filter { $0.time < flight.end && $0.time.addingTimeInterval(3_600) > flight.start }
@@ -158,7 +158,8 @@ public struct Frat: Decodable, Sendable {
            let sun = Sun.times(on: flight.start, latitude: latitude, longitude: longitude, zone: station.zone), flight.start >= sun.rise, flight.end <= sun.set {
             found[.day] = Evidence(value: 1, text: "Between sunrise and sunset at \(code)", source: "Sun times worked out by the app")
         }
-        guard let taf = station.taf, taf.from <= flight.start.addingTimeInterval(3_600), taf.to >= flight.end else { return found }
+        // An old forecast suggests nothing, as in the outlook.
+        guard let taf = station.taf, now.timeIntervalSince(taf.issued) <= OutlookEngine.oldForecastSeconds, taf.from <= flight.start.addingTimeInterval(3_600), taf.to >= flight.end else { return found }
         let source = "TAF \(code), issued \(taf.issued.formatted(date: .abbreviated, time: .shortened)), worst during the flight"
         let periods = taf.periods.filter { $0.overlaps(span) }, prevailing = periods.filter(\.isPrevailing)
         guard !prevailing.isEmpty else { return found }
