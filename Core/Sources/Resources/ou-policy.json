@@ -1,0 +1,362 @@
+{
+  "verification": "unverified",
+  "timeZone": "America/Chicago",
+  "documents": {
+    "procedures": {"title": "OU Procedures for Flight Students", "revision": "Current as of 8/24/26", "sha256": "18eec256575c82e5590b4f79156425becefcd9ea70ef6b6c6e963eaf49c39206"},
+    "supplement": {
+      "title": "OU Supplementary Information for Flight Students",
+      "revision": "Revised October 2025",
+      "sha256": "279e9a905d9afcaed8031b2326b73d866b8da10b8c337d1da8dcca9b7cd1069a"
+    },
+    "regulations": {"title": "14 CFR", "revision": "Cornell Law School copy, read 2026-12-23"}
+  },
+  "minimums": {
+    "soloPattern": {"name": "OU solo traffic pattern", "ceilingFt": 1500, "visibilitySM": 3, "source": {"document": "procedures", "item": "item 15", "page": 30}},
+    "soloArea": {"name": "OU solo area work", "ceilingFt": 2500, "visibilitySM": 5, "source": {"document": "procedures", "item": "item 15", "page": 30}},
+    "soloCrossCountry": {"name": "OU solo cross-country", "ceilingFt": 2500, "visibilitySM": 10, "source": {"document": "procedures", "item": "item 15", "page": 30}},
+    "dual": {"name": "OU dual", "ceilingFt": 1500, "visibilitySM": 3, "source": {"document": "procedures", "item": "item 15", "page": 30}},
+    "ifrApproval": {"name": "OU IFR without Chief approval", "ceilingFt": 600, "visibilitySM": 2, "source": {"document": "procedures", "item": "item 16", "page": 30}},
+    "basicVFR": {"name": "Basic VFR at a controlled airport", "ceilingFt": 1000, "visibilitySM": 3, "source": {"document": "regulations", "item": "91.155(c) and (d)"}},
+    "noAlternate": {"name": "No IFR alternate needed", "ceilingFt": 2000, "visibilitySM": 3, "source": {"document": "regulations", "item": "91.169(b)"}}
+  },
+  "wind": {"soloKt": 25, "dualKt": 35, "gustSpreadKt": 15, "source": {"document": "procedures", "item": "item 17", "page": 31}},
+  "temperature": {"maxHeatIndexF": 105, "minWindChillF": 0, "source": {"document": "procedures", "item": "item 15", "page": 30}},
+  "hours": {
+    "firstHour": 5,
+    "lastTakeoffHour": 23,
+    "soloLandedHour": 24,
+    "dualPlannedHour": 24,
+    "dualLatestHour": 26,
+    "source": {"document": "procedures", "item": "item 24", "page": 42},
+    "studentSunsetSource": {"document": "procedures", "item": "Appendix E, item 1.i", "page": 22}
+  },
+  "soloReserve": {"minutes": 60, "source": {"document": "procedures", "item": "item 11", "page": 28}},
+  "cloudsBelowFt": 500,
+  "cloudsBelowSource": {"document": "regulations", "item": "91.155(a)"},
+  "maneuvers": [
+    {"name": "Accelerated stalls", "commercial": true, "completeAboveAglFt": 3000, "source": {"document": "supplement", "item": "Accelerated Stalls", "page": 65}},
+    {
+      "name": "Steep spirals",
+      "commercial": true,
+      "completeAboveAglFt": 1500,
+      "note": "Start no higher than 6,000 MSL.",
+      "source": {"document": "supplement", "item": "Steep Spirals", "page": 69}
+    },
+    {
+      "name": "Rectangular course, S-turns, turns around a point",
+      "commercial": false,
+      "completeAboveAglFt": 600,
+      "note": "Between 600 and 1,000 AGL, at least 500 ft above obstacles.",
+      "source": {"document": "supplement", "item": "Ground Reference Maneuvers", "page": 71}
+    },
+    {
+      "name": "Simulated emergency approaches away from an airport",
+      "commercial": false,
+      "completeAboveAglFt": 500,
+      "source": {"document": "procedures", "item": "item 12", "page": 29}
+    },
+    {
+      "name": "Emergency descent",
+      "commercial": false,
+      "completeAboveAglFt": 500,
+      "source": {"document": "supplement", "item": "Emergency Descent (Pilot 100i)", "page": 60}
+    },
+    {
+      "name": "Solo maneuver practice",
+      "commercial": false,
+      "completeAboveAglFt": 600,
+      "note": "Or higher if 14 CFR 91.119 asks for more. Not landing practice.",
+      "source": {"document": "procedures", "item": "item 12", "page": 29}
+    }
+  ],
+  "practiceAreas": [
+    {"number": 1, "name": "Amber", "boundary": "Stay northwest of Turnpike.", "route": "Yankee (Y), Highway 9 and May Ave, white water tower"},
+    {
+      "number": 2,
+      "name": "Good Life",
+      "boundary": "Stay north of Highway 62, southeast of Turnpike. 18 DME off the IRW 203 radial (170K).",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower"
+    },
+    {
+      "number": 3,
+      "name": "East Chickasha",
+      "boundary": "Stay south of Highway 39 and 62, east of town of Chickasha.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower",
+      "hazard": "Watch for the active parachute jumping area."
+    },
+    {"number": 4, "name": "Alexx", "boundary": "Stay around town of Alex.", "route": "Yankee (Y), Highway 9 and May Ave, white water tower"},
+    {
+      "number": 5,
+      "name": "West Dibble",
+      "boundary": "Stay west of Highway 76. 20 DME off the IRW 186 radial.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower"
+    },
+    {
+      "number": 6,
+      "name": "North Dibble",
+      "boundary": "Stay east of Highway 76, north of town of Dibble.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower",
+      "hazard": "Assigned last on north flow days."
+    },
+    {
+      "number": 7,
+      "name": "South Dibble",
+      "boundary": "Stay east of Highway 76, south of town of Dibble and Highway 39.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower"
+    },
+    {"number": 8, "name": "Cole", "boundary": "Stay over and north of town of Cole.", "route": "Yankee (Y), Highway 9 and May Ave, white water tower"},
+    {"number": 9, "name": "Lindsay", "boundary": "Stay south of Woody Chapel and South Dibble.", "route": "Yankee (Y), Highway 9 and May Ave, white water tower"},
+    {
+      "number": 10,
+      "name": "Woody Chapel",
+      "boundary": "South of Highway 39, west of Highway 24, east of Highway 59.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower"
+    },
+    {
+      "number": 11,
+      "name": "Washington",
+      "boundary": "Stay around town of Washington. Do not go south of the double white water towers.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower"
+    },
+    {
+      "number": 12,
+      "name": "Purcell",
+      "boundary": "West of Purcell airport.",
+      "route": "Yankee (Y), Highway 9 and May Ave, white water tower",
+      "hazard": "Always check NOTAMs for possible sUAS (drone) activity up to 5,000 MSL."
+    },
+    {"number": 13, "name": "Pink", "boundary": "Stay north of Highway 9.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 14, "name": "Oil Silo", "boundary": "Stay south of Highway 9.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 15, "name": "Wanette", "boundary": "Stay around town of Wanette.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 16, "name": "East Lake Thunderbird", "boundary": "Stay around the dam.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 17, "name": "South Hickory Hills", "boundary": "Stay southeast of Hickory Hills airport.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 18, "name": "McCaslin", "boundary": "Stay northeast of McCaslin airport.", "route": "Zulu (Z), Postal Training Center"},
+    {"number": 19, "name": "Wayne", "boundary": "Stay south of river.", "route": "Zulu (Z), Postal Training Center"},
+    {
+      "number": 20,
+      "name": "Lexington",
+      "boundary": "Stay east of Highway 77, north of the river.",
+      "route": "Zulu (Z), Postal Training Center",
+      "hazard": "Always check the Lexington NOTAM (possible sUAS activity)."
+    },
+    {
+      "number": 21,
+      "name": "Thunder Valley",
+      "boundary": "Stay east of the river, west of McCaslin airport, south of town of Noble.",
+      "route": "Zulu (Z), Postal Training Center",
+      "hazard": "Assigned last on north flow days."
+    }
+  ],
+  "practiceAreaSource": {"document": "supplement", "item": "Practice Area Procedures", "page": 11},
+  "rules": [
+    {
+      "text": "The instructor makes the final weather decision. Never assume a flight is canceled because of weather.",
+      "source": {"document": "procedures", "item": "item 4", "page": 5}
+    },
+    {"text": "Arrive 15 minutes early with homework, weight and balance and FRAT done.", "source": {"document": "procedures", "item": "item 6", "page": 10}},
+    {"text": "Check the Pilot Read File (PRF) before every flight.", "source": {"document": "procedures", "item": "Appendix E, item 2", "page": 22}},
+    {"text": "The official weight and balance is the one in the aircraft's own POH.", "source": {"document": "procedures", "item": "item 22", "page": 33}},
+    {
+      "text": "File a flight plan for every cross-country. Only airports on OU's approved list.",
+      "source": {"document": "procedures", "item": "items 2 and 24", "page": 23}
+    },
+    {
+      "text": "Weather minimums apply to the whole route. The forecast must improve or stay the same.",
+      "source": {"document": "procedures", "item": "item 17", "page": 31}
+    },
+    {
+      "text": "IFR takeoff needs at least the lowest Category A approach minimums at the departure airport.",
+      "source": {"document": "procedures", "item": "item 16", "page": 30}
+    },
+    {"text": "No flight in an active military operations area.", "source": {"document": "procedures", "item": "item 13", "page": 29}},
+    {"text": "Outbound at 3,500 MSL, inbound at 2,500 MSL (2,700 over Goldsby, 1K4).", "source": {"document": "procedures", "item": "item 23", "page": 33}},
+    {
+      "text": "In OU aircraft, the standard flight app is ForeFlight, on a screen of at least iPad mini size. Other software needs the Chief Flight Instructor's approval.",
+      "source": {"document": "procedures", "item": "Appendix F", "page": 44}
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Dual flights from midnight to 2 AM",
+      "text": "The October 2025 supplement (p. 37) says no operations, the newer procedures (p. 42) say full stop landing. Both say a dual flight can land as late as 2 AM if necessary. This app uses that."
+    },
+    {
+      "topic": "Direction for practice area 12, Purcell",
+      "text": "Southwest through Yankee in the procedures p. 33 and the supplement p. 11. Southeast in the procedures p. 34, whose map still shows the line from Yankee. This app shows Yankee. Ask dispatch."
+    },
+    {
+      "topic": "First call when coming back",
+      "text": "Oklahoma City Approach in the procedures p. 33 and the supplement p. 11. Tower in the procedures p. 34. Ask your instructor."
+    },
+    {"topic": "Number of practice locations", "text": "The procedures p. 33 speak of 14 locations and list 21 on p. 35."},
+    {
+      "topic": "Wayne (19) and Lexington (20)",
+      "text": "The procedures p. 35 say to stay west of I-35. The boundaries put Lexington east of Highway 77. Ask your instructor."
+    },
+    {
+      "topic": "Gaps in the FRAT",
+      "text": "The form has no points for some values, such as a ceiling of 4,500 ft or a crosswind of 11 to 16 kts. This app then makes no suggestion."
+    }
+  ],
+  "frat": {
+    "title": "OU Flight Risk Assessment Tool, form dated 15-Oct-2025",
+    "source": {"document": "supplement", "item": "FRAT form", "page": 24},
+    "rows": [
+      {
+        "id": "crew",
+        "title": "Crew",
+        "options": [
+          {"points": 1, "text": "Dual w/CFI", "from": 1, "to": 1},
+          {"points": 2, "text": "Two Pilots", "from": 2, "to": 2},
+          {"points": 3, "text": "Solo", "from": 3, "to": 3}
+        ],
+        "measure": "crew"
+      },
+      {
+        "id": "rest",
+        "title": "Rest in last 24 hours",
+        "options": [
+          {"points": 1, "text": ">8 hours"},
+          {"points": 2, "text": "6.1 to 8 hours"},
+          {"points": 3, "text": "5.1 to 6 hours"},
+          {"points": 4, "text": "4.1 to 5 hours"},
+          {"points": 5, "text": "<4 hours"}
+        ]
+      },
+      {"id": "sleep", "title": "Sleep was restful", "options": [{"points": 1, "text": "Yes"}, {"points": 3, "text": "Partially"}, {"points": 5, "text": "No"}]},
+      {"id": "health", "title": "Health", "options": [{"points": 1, "text": "No issues"}, {"points": 3, "text": "Recovering"}, {"points": 5, "text": "Health issues"}]},
+      {
+        "id": "medicine",
+        "title": "Last use of medicine",
+        "options": [{"points": 1, "text": ">48 hours"}, {"points": 3, "text": "25 to 48"}, {"points": 5, "text": "12 to 24"}]
+      },
+      {
+        "id": "alcohol",
+        "title": "8-12 hrs alcohol",
+        "options": [{"points": 1, "text": "None"}, {"points": 3, "text": "Some 9-12"}, {"points": 5, "text": "Some 8-9"}],
+        "note": "No alcohol 8 hours prior."
+      },
+      {
+        "id": "heat",
+        "title": "Heat index",
+        "options": [
+          {"points": 1, "text": "<95", "from": -100, "to": 94},
+          {"points": 2, "text": "95 to 99", "from": 95, "to": 99},
+          {"points": 3, "text": "100 to 104", "from": 100, "to": 104},
+          {"points": 5, "text": ">105", "from": 106, "to": 200}
+        ],
+        "measure": "heatIndexF"
+      },
+      {"id": "stressors", "title": "External stressors", "options": [{"points": 1, "text": "Few"}, {"points": 3, "text": "Several"}, {"points": 5, "text": "Many"}]},
+      {
+        "id": "category",
+        "title": "Flight type",
+        "options": [
+          {"points": 1, "text": "VFR", "from": 1, "to": 1},
+          {"points": 2, "text": "MVFR", "from": 2, "to": 2},
+          {"points": 3, "text": "IFR", "from": 3, "to": 3},
+          {"points": 5, "text": "LIFR", "from": 4, "to": 4}
+        ],
+        "measure": "category"
+      },
+      {
+        "id": "night",
+        "title": "Day or night",
+        "options": [{"points": 1, "text": "Day", "from": 1, "to": 1}, {"points": 3, "text": "Night full moon"}, {"points": 5, "text": "No moon"}],
+        "measure": "day"
+      },
+      {
+        "id": "visibility",
+        "title": "Visibility",
+        "options": [
+          {"points": 1, "text": ">5 miles", "from": 5.01, "to": 1000},
+          {"points": 2, "text": "3-5 miles", "from": 3, "to": 5},
+          {"points": 3, "text": "<3 miles", "from": 1, "to": 2.99},
+          {"points": 5, "text": "<1 mile", "from": 0, "to": 0.99}
+        ],
+        "measure": "visibilitySM"
+      },
+      {
+        "id": "ceiling",
+        "title": "Ceiling",
+        "options": [
+          {"points": 1, "text": ">10,000", "from": 10001, "to": 1000000},
+          {"points": 2, "text": "5K-9K", "from": 5000, "to": 9000},
+          {"points": 3, "text": "3K-4K", "from": 3000, "to": 4000},
+          {"points": 4, "text": "1K-2K", "from": 1000, "to": 2000},
+          {"points": 5, "text": "<1K", "from": 0, "to": 999}
+        ],
+        "measure": "ceilingFt"
+      },
+      {
+        "id": "winds",
+        "title": "Winds",
+        "options": [
+          {"points": 1, "text": "<10 kts", "from": 0, "to": 9},
+          {"points": 2, "text": "10-15 kts", "from": 10, "to": 15},
+          {"points": 3, "text": ">15 kts", "from": 16, "to": 20},
+          {"points": 4, "text": ">20 kts", "from": 21, "to": 30},
+          {"points": 5, "text": ">30 kts", "from": 31, "to": 300}
+        ],
+        "measure": "windKt"
+      },
+      {
+        "id": "crosswind",
+        "title": "X wind actual",
+        "options": [
+          {"points": 1, "text": "0-5 kts", "from": 0, "to": 5},
+          {"points": 3, "text": "6-10 kts", "from": 6, "to": 10},
+          {"points": 5, "text": ">16 kts", "from": 17, "to": 300}
+        ],
+        "measure": "crosswindKt",
+        "note": "If the forecast crosswind increases beyond 15 kts you must talk with your CFI. The form has no points for 11 to 16 kts."
+      },
+      {
+        "id": "stability",
+        "title": "WX stability",
+        "options": [{"points": 1, "text": "Stable"}, {"points": 3, "text": "Slow deter"}, {"points": 5, "text": "Possible rapid"}]
+      },
+      {
+        "id": "destination",
+        "title": "Destination",
+        "options": [{"points": 1, "text": "Familiar"}, {"points": 4, "text": "Unfamiliar"}],
+        "note": "Unfamiliar and solo: must discuss with CFI."
+      },
+      {
+        "id": "variant",
+        "title": "OU variant aircraft",
+        "options": [{"points": 1, "text": "Crm 1-11, 13"}, {"points": 2, "text": "TAA, 75"}, {"points": 3, "text": "Crm 37, 38, 39, 40"}]
+      },
+      {"id": "maintenance", "title": "Aircraft Mx status", "options": [{"points": 1, "text": "Clean"}, {"points": 3, "text": "Recent write up"}]},
+      {
+        "id": "hoursInType",
+        "title": "Hours in type",
+        "options": [{"points": 1, "text": ">200"}, {"points": 2, "text": "151-200"}, {"points": 3, "text": "100-150"}, {"points": 4, "text": "50-99"}, {"points": 5, "text": "<50"}]
+      },
+      {
+        "id": "last90",
+        "title": "Flight hrs last 90 days",
+        "options": [
+          {"points": 1, "text": ">20"},
+          {"points": 2, "text": "15 to 20"},
+          {"points": 3, "text": "10 to 14"},
+          {"points": 4, "text": "5 to 9"},
+          {"points": 5, "text": "<5"}
+        ]
+      },
+      {
+        "id": "totalTime",
+        "title": "Total flight time",
+        "options": [{"points": 1, "text": ">500"}, {"points": 2, "text": "251-500"}, {"points": 3, "text": "100-250"}, {"points": 4, "text": "20-99"}, {"points": 5, "text": "<20"}]
+      },
+      {"id": "notams", "title": "Read NOTAMs and PRF", "options": [{"points": 1, "text": "Yes"}, {"points": 5, "text": "No"}]}
+    ],
+    "yellowFrom": 46,
+    "redFrom": 52,
+    "yellowFives": 1,
+    "redFives": 2,
+    "normalText": "No unusual hazards. Use normal flight planning and establish personal mins and operating procedures.",
+    "yellowText": "Some additional risk. Talk to your CFI and dispatcher about risk areas. Conduct flight planning with extra care. Review personal mins and operations procedures, mitigate risk areas if possible (change airport, change planes, etc). An Assistant Chief signs the form.",
+    "redText": "Higher risk. Must get approval of Sup. of Ops/fleet for flight. Conduct flight planning with extra care. Review elements to ID those that could be modified to reduce risk. Develop contingency plans before takeoff. Decide before flight on an alternate and consider special precautions. Consider delaying flight until risk conditions are reduced. An Assistant Chief signs the form."
+  }
+}

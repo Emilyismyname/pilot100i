@@ -19,6 +19,8 @@ public struct Airport: Codable, Identifiable, Equatable, Sendable {
     public let variationEastDeg: Double?
     public let runways: [Runway]
     public let retrieved: Date
+    /// Nil for airports saved before the app used them.
+    public var latitude, longitude: Double?
 }
 
 /// One weather report. Nil means the station did not report it.
@@ -28,6 +30,13 @@ public struct Metar: Codable, Equatable, Sendable {
     public let tempC, altimeterInHg, windSpeedKt, gustKt: Double?
     /// True, not magnetic. Nil with a wind speed means the direction is variable.
     public let windFromDeg: Double?
+    /// Nil for reports saved before the app used them.
+    public var visibilitySM: Double?
+    public var visibilityIsMore: Bool?
+    public var clouds: [TafPeriod.Cloud]?
+    public var weather: String?
+    /// VFR, MVFR, IFR or LIFR, as the service worked it out.
+    public var category: String?
 
     /// Reports come out once an hour, so by this age there should be a newer one.
     public func isOld(at now: Date) -> Bool { now.timeIntervalSince(observed) > 70 * 60 }
@@ -39,7 +48,7 @@ public enum AviationWeather {
     public static func airportURL(_ code: String) throws -> URL { try url("airport", code) }
     public static func metarURL(_ code: String) throws -> URL { try url("metar", code) }
 
-    private static func url(_ kind: String, _ code: String) throws -> URL {
+    static func url(_ kind: String, _ code: String) throws -> URL {
         let code = code.trimmingCharacters(in: .whitespaces).uppercased()
         guard code.count == 4, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }),
               let url = URL(string: "https://aviationweather.gov/api/data/\(kind)?ids=\(code)&format=json") else {
@@ -52,7 +61,7 @@ public enum AviationWeather {
     public static func airport(from data: Data, retrieved: Date) throws -> Airport? {
         struct Record: Decodable {
             struct Strip: Decodable { let id: String, dimension: String?, surface: String?, alignment: Double? }
-            let icaoId, name: String, elev: Double, magdec: String?, source: String?, runways: [Strip]?
+            let icaoId, name: String, elev: Double, lat, lon: Double?, magdec: String?, source: String?, runways: [Strip]?
         }
         let records: [Record] = try decode(data)
         guard let record = records.first(where: { $0.source == "FAA" }) ?? records.first else { return nil }
@@ -67,30 +76,27 @@ public enum AviationWeather {
             }
         }
         return Airport(id: record.icaoId, name: record.name.trimmingCharacters(in: .whitespaces), elevationFt: (record.elev / 0.3048).rounded(),
-                       variationEastDeg: variation, runways: runways, retrieved: retrieved)
+                       variationEastDeg: variation, runways: runways, retrieved: retrieved, latitude: record.lat, longitude: record.lon)
     }
 
     /// Nil when the station has no current report.
     public static func metar(from data: Data) throws -> Metar? {
         struct Record: Decodable {
-            enum Direction: Decodable {
-                case degrees(Double), variable
-                init(from decoder: Decoder) throws {
-                    let value = try decoder.singleValueContainer()
-                    if let degrees = try? value.decode(Double.self) { self = .degrees(degrees) } else { self = .variable }
-                }
-            }
-            let icaoId, rawOb: String, obsTime: TimeInterval, temp, altim, wspd, wgst: Double?, wdir: Direction?
+            struct Cloud: Decodable { let cover: String, base: Double? }
+            let icaoId, rawOb: String, obsTime: TimeInterval, temp, altim, wspd, wgst: Double?, wdir: WindDirection?
+            let visib: Visibility?, vertVis: Double?, clouds: [Cloud]?, cover, wxString, fltCat: String?
         }
         guard let record = try (decode(data) as [Record]).max(by: { $0.obsTime < $1.obsTime }) else { return nil }
-        var from: Double?
-        if case let .degrees(degrees) = record.wdir { from = degrees }
+        // A clear sky has no layers, only a word for it.
+        var clouds = record.clouds?.map { TafPeriod.Cloud(cover: $0.cover, baseFt: $0.cover == "OVX" ? record.vertVis : $0.base, isThunderstorm: false) } ?? []
+        if clouds.isEmpty, let cover = record.cover { clouds = [.init(cover: cover, baseFt: nil, isThunderstorm: false)] }
         return Metar(station: record.icaoId, raw: record.rawOb, observed: Date(timeIntervalSince1970: record.obsTime), tempC: record.temp,
-                     altimeterInHg: record.altim.map { ($0 * 2.95299831).rounded() / 100 }, windSpeedKt: record.wspd, gustKt: record.wgst, windFromDeg: from)
+                     altimeterInHg: record.altim.map { ($0 * 2.95299831).rounded() / 100 }, windSpeedKt: record.wspd, gustKt: record.wgst, windFromDeg: record.wdir?.degrees,
+                     visibilitySM: record.visib?.miles, visibilityIsMore: record.visib?.isMore, clouds: clouds, weather: record.wxString, category: record.fltCat)
     }
 
     /// The service answers with nothing at all when it has no match.
-    private static func decode<Record: Decodable>(_ data: Data) throws -> [Record] {
+    static func decode<Record: Decodable>(_ data: Data) throws -> [Record] {
         if data.isEmpty { return [] }
         do { return try JSONDecoder().decode([Record].self, from: data) } catch {
             throw PerformanceError.invalid("The weather service sent something this app cannot read. Enter the values by hand.")

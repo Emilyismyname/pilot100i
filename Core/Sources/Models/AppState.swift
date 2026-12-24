@@ -71,6 +71,8 @@ public struct FlightSession: Codable, Equatable, Sendable {
     public var reserveMinutes: Double? = 45
     /// The pilot's own margin on top of the POH distance.
     public var distanceMarginPercent: Double?
+    /// The flight on the schedule these entries belong to.
+    public var plannedFlightID: UUID?
 
     public init() {}
 
@@ -107,7 +109,7 @@ public struct AppState: Codable, Equatable, Sendable {
     public var profiles: [AircraftProfile] = []
     public var defaultProfileID, selectedProfileID: UUID?
     public var session = FlightSession()
-    public var appearance = Appearance.system
+    public var appearance = Appearance.dark
     /// General notes put away with "Got it", each tied to the dataset it was about.
     public var acknowledgedNotes: [String]?
     /// What a new flight starts with. No reserve means it is asked for.
@@ -121,6 +123,25 @@ public struct AppState: Codable, Equatable, Sendable {
     /// Get new reports by itself when the app opens.
     public var refreshesWeather: Bool?
     public var usesFahrenheit, usesHectopascals: Bool?
+    // The schedule. Use `plannedFlights` to read it.
+    var flights: [PlannedFlight]?
+    /// Chosen by the pilot over the next one in time.
+    public var focusedFlightID: UUID?
+    /// What the pilot confirmed for a reservation's title, used the next time.
+    var lessonMemory: [String: LessonGuess]?
+    /// Calendar entries the pilot removed.
+    var ignoredEvents: [String]?
+    public var calendarID: String?
+    public var importsEveryEvent: Bool?
+    public var lastCalendarRefresh: Date?
+    /// By airport code. Used without a connection, always with its age.
+    public var stationWeather: [String: StationWeather]?
+    /// By `MinimumsProfile`.
+    public var minimums: [String: PersonalMinimums]?
+    /// Nil until the pilot says so, because a student pilot has stricter rules.
+    public var isStudentPilot: Bool?
+    public var homeAirport: String?
+    public var usualFlightHours: Double?
 
     public init() {}
 
@@ -130,11 +151,14 @@ public struct AppState: Codable, Equatable, Sendable {
         return chosen + DashboardSection.allCases.filter { !chosen.contains($0) }
     }
 
-    /// Aircraft, the current flight and saved flights stay.
+    /// Aircraft, flights, the calendar connection and the pilot's own minimums stay.
     public mutating func resetPreferences() {
         var fresh = AppState()
         (fresh.profiles, fresh.selectedProfileID, fresh.session) = (profiles, selectedProfileID, session)
-        (fresh.savedFlights, fresh.recentAirports) = (savedFlights, recentAirports)
+        (fresh.savedFlights, fresh.recentAirports, fresh.stationWeather) = (savedFlights, recentAirports, stationWeather)
+        (fresh.flights, fresh.focusedFlightID, fresh.lessonMemory, fresh.ignoredEvents) = (flights, focusedFlightID, lessonMemory, ignoredEvents)
+        (fresh.calendarID, fresh.importsEveryEvent, fresh.lastCalendarRefresh) = (calendarID, importsEveryEvent, lastCalendarRefresh)
+        (fresh.minimums, fresh.isStudentPilot) = (minimums, isStudentPilot)
         self = fresh
     }
 
