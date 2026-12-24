@@ -562,8 +562,11 @@ final class WalkthroughTests: XCTestCase {
     }
 
     private func choose(_ picker: String, _ option: String) {
-        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", picker)).firstMatch).tap()
-        app.buttons[option].firstMatch.tap()
+        let menu = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", picker)).firstMatch, choice = app.buttons[option].firstMatch
+        find(menu).tap()
+        if !choice.waitForExistence(timeout: 5) { menu.tap() } // a busy Mac sometimes misses the first tap
+        _ = choice.waitForExistence(timeout: 5)
+        choice.tap()
     }
 
     private func find(_ element: XCUIElement) -> XCUIElement {

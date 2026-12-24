@@ -149,7 +149,8 @@ final class SmartFratTests: XCTestCase {
         XCTAssertEqual(airport[5], "Y, longer than the runway")
         XCTAssertEqual(values("Personal minimums"), [nil, nil, nil, nil], "no number of its own")
         XCTAssertTrue(FratSheet.text(sheet, draft(flight), flight: flight).hasPrefix("DRAFT"))
-        XCTAssertEqual(sheet.warnings, [])
+        // Decision 16: this landing is below the bottom of the graph in Fig. 5-41, which is 1,200 ft.
+        XCTAssertEqual(sheet.warnings, ["Lndg dist, KOUN: 1,200 ft or less. The graph stops here."])
 
         // The label of a value from the edge of a graph, and a load outside the limits, also go on paper.
         here.windSpeedKt = 30
