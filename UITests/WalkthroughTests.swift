@@ -269,8 +269,11 @@ final class WalkthroughTests: XCTestCase {
         choose("Flight rules", "VFR")
         choose("Crew", "Dual")
         shot("41-new-flight")
-        app.buttons["Choose an OU aircraft"].firstMatch.tap()
-        app.buttons["OUA15, N240U"].firstMatch.tap()
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'OU aircraft'")).firstMatch).tap()
+        let plane240 = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'OUA15, N240U'")).firstMatch
+        XCTAssertTrue(plane240.waitForExistence(timeout: 5))
+        shot("41b-choose-aircraft")
+        plane240.tap()
         app.buttons["Save"].tap()
         expect("Commercial maneuvers")
         expect("N240U")

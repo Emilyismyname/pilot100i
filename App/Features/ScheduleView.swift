@@ -123,7 +123,13 @@ struct FlightEditor: View {
                     code("Airport", .init(get: { draft.airport }, set: { draft.airport = $0 }))
                     code("Destination, if another airport", .init(get: { draft.destination ?? "" }, set: { draft.destination = $0.isEmpty ? nil : $0 }))
                     code("Tail number, if known", .init(get: { draft.tailNumber ?? "" }, set: { draft.tailNumber = $0.isEmpty ? nil : $0 }))
-                    if let fleet = model.fleet { Menu("Choose an OU aircraft") { ForEach(fleet.aircraft) { plane in Button("\(plane.number), \(plane.tailNumber)") { draft.tailNumber = plane.tailNumber } } } }
+                    if let fleet = model.fleet {
+                        Picker("OU aircraft", selection: .init(get: { fleet.aircraft.contains { $0.tailNumber == draft.tailNumber } ? draft.tailNumber : nil }, set: { draft.tailNumber = $0 })) {
+                            Text("Not chosen").tag(String?.none)
+                            ForEach(fleet.aircraft) { Text("\($0.number), \($0.tailNumber)").tag(Optional($0.tailNumber)) }
+                        }
+                        .pickerStyle(.navigationLink)
+                    }
                     TextField("Instructor", text: .init(get: { draft.instructor ?? "" }, set: { draft.instructor = $0.isEmpty ? nil : $0 }))
                 }
                 if let problem { WarningLabel(text: problem) }
