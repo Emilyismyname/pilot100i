@@ -1,4 +1,5 @@
 import PerformanceCore
+import PDFKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,7 +24,7 @@ struct FratSheetView: View {
                 }
                 if side == 0 { self.front(front, flight) } else { back(draft) }
                 Section {
-                    ShareLink(item: FratPDF(front: try? front.get(), draft: draft, flight: flight), preview: SharePreview("FRAT draft")) { Label("Print or share as PDF", systemImage: "printer") }
+                    NavigationLink { PaperPreview(paper: FratPDF(front: try? front.get(), draft: draft, flight: flight)) } label: { Label("See, print or share both pages", systemImage: "printer") }
                     ShareLink(item: FratSheet.text(try? front.get(), draft, flight: flight)) { Label("Share as text", systemImage: "square.and.arrow.up") }
                 } footer: {
                     Text("This contains your answers about health and rest. Share it only with people who should see them.")
@@ -165,6 +166,29 @@ private struct LoadRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+private struct PaperPreview: View {
+    let paper: FratPDF
+
+    var body: some View {
+        PDFPage(data: FratPaper.pdf(front: paper.front, draft: paper.draft, flight: paper.flight))
+            .ignoresSafeArea(edges: .bottom)
+            .navigationTitle("Both pages").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ShareLink(item: paper, preview: SharePreview("FRAT draft")) }
+    }
+}
+
+private struct PDFPage: UIViewRepresentable {
+    let data: Data
+
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        (view.autoScales, view.document) = (true, PDFDocument(data: data))
+        return view
+    }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
 }
 
 /// Made only when shared, and never left behind as a file.
