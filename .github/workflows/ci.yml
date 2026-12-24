@@ -10,13 +10,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   core:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - run: swift test --package-path Core
   app:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5

@@ -29,7 +29,7 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 
 ## Things that cost time
 - Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler. To see why a run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
-- The repository is public since 2026-12-23, and GitHub does not charge public repositories for its standard Mac runners. A walkthrough takes about 13 minutes, a push about 2. Put `[skip ci]` in documentation-only commits.
+- The repository is public since 2026-12-23, and GitHub does not charge public repositories for its standard Mac runners. The workflows use `macos-26-intel`: on 2026-12-23 the Apple-chip runners (`macos-latest`) were full, and jobs failed after 15 minutes with "not acquired by Runner". A walkthrough takes about 13 minutes, a push about 2. Put `[skip ci]` in documentation-only commits.
 - A passing walkthrough does not mean the screens look right. Look at the pictures.
 - The POH is `100ipoh.pdf` in the owner's Downloads folder. PDF page = printed page + 144 in Section 5. Never commit it or images of its pages.
 - Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log origin/main` (noreply). The owner had the history rewritten on 2026-12-23 to hide a private address. Local branches other than `feature/ou-fleet` still have the old history: never push or merge them.
