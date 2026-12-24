@@ -42,19 +42,26 @@ extension AppModel {
         isRefreshing = true
         defer { isRefreshing = false }
         let soon = state.plannedFlights.filter { $0.isActive && $0.isInAircraft && $0.end > .now && $0.start < .now.addingTimeInterval(7 * 86_400) }
-        var problems: [String] = []
-        for code in Set(soon.flatMap { [$0.airport, $0.destination].compactMap { $0 } }).sorted() {
-            if !force, let known = state.stationWeather?[code], known.missing.isEmpty, Date.now.timeIntervalSince(known.retrieved) < 10 * 60 { continue }
-            await refreshStation(code)
-            if let weatherProblem { problems.append(weatherProblem) }
-        }
-        weatherProblem = problems.isEmpty ? nil : problems.joined(separator: "\n")
+        let codes = Set(soon.flatMap { [$0.airport, $0.destination].compactMap { $0 } }).sorted()
+        await refreshStations(codes.filter { code in
+            guard !force, let known = state.stationWeather?[code], known.missing.isEmpty else { return true }
+            return Date.now.timeIntervalSince(known.retrieved) >= 10 * 60
+        })
         for flight in soon {
             guard state.stationWeather?[flight.airport] != nil, var current = state[flight: flight.id], let outlook = outlook(for: current) else { continue }
             current.record(outlook, at: .now)
             if current != state[flight: flight.id] { state[flight: flight.id] = current }
         }
         planReminders()
+    }
+
+    func refreshStations(_ codes: [String]) async {
+        var problems: [String] = []
+        for code in codes {
+            await refreshStation(code)
+            if let weatherProblem { problems.append(weatherProblem) }
+        }
+        weatherProblem = problems.isEmpty ? nil : problems.joined(separator: "\n")
     }
 
     /// What cannot be downloaded keeps its old value, which carries its own time, and is named.

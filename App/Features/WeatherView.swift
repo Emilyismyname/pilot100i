@@ -7,12 +7,17 @@ struct WeatherView: View {
 
     var body: some View {
         List {
-            Section("Airports") {
+            Section {
                 ForEach(codes, id: \.self) { code in
                     NavigationLink { StationView(code: code) } label: {
                         if let station = model.state.stationWeather?[code] { StationSummary(station: station) } else { Text(code).font(.headline) }
                     }
+                    .swipeActions { if !fixed.contains(code) { Button("Remove") { model.state.stationWeather?[code] = nil }.tint(.red) } }
                 }
+            } header: {
+                Text("Airports")
+            } footer: {
+                if codes.count > fixed.count { Text("Swipe left on an airport you looked up to remove it.") }
             }
             Section {
                 TextField("Four-letter code", text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled().accessibilityLabel("Airport code")
@@ -23,15 +28,15 @@ struct WeatherView: View {
                 Text("From aviationweather.gov and the National Weather Service, free U.S. government services. Not an official briefing.")
             }
         }
-        .refreshable { for code in codes { await model.refreshStation(code) } }
+        .refreshable { await model.refreshStations(codes) }
         .toolbar { if model.isRefreshing { ProgressView().accessibilityLabel("Refreshing") } }
     }
 
     /// Home first, then those of the next flight, then the rest.
-    private var codes: [String] {
-        var found = [model.state.homeAirport ?? "KOUN"]
-        for code in [model.nextFlight?.airport, model.nextFlight?.destination].compactMap({ $0 }) + (model.state.stationWeather ?? [:]).keys.sorted() where !found.contains(code) { found.append(code) }
-        return found
+    private var codes: [String] { fixed + (model.state.stationWeather ?? [:]).keys.sorted().filter { !fixed.contains($0) } }
+
+    private var fixed: [String] {
+        [model.state.homeAirport ?? "KOUN", model.nextFlight?.airport, model.nextFlight?.destination].compactMap { $0 }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
     private func look() {
