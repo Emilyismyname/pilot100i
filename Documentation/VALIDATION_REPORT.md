@@ -4,8 +4,8 @@
 
 | What | Status on 2026-12-24 |
 |---|---|
-| Flight Outlook and smart FRAT, core | All core tests pass on GitHub (commit 44202c0, 2026-12-24). Expected values come from OU's documents and form, 14 CFR, the U.S. Naval Observatory, the POH and hand calculation |
-| The same on screen | All four walkthrough tests pass in the iPhone simulator (commit 44202c0, 2026-12-24), and the pictures were looked at. The five large text pictures of the calculators were taken while the screen was still moving, so they show little. LASTRUN **Never tried on a real iPhone or iPad:** Siri, the calendar, reminders, printing |
+| Flight Outlook and smart FRAT, core | All core tests pass on GitHub (commit e975084, 2026-12-24). Expected values come from OU's documents and form, 14 CFR, the U.S. Naval Observatory, the POH and hand calculation |
+| The same on screen | All four walkthrough tests pass in the iPhone simulator (new screens at e975084, older screens at b15c045, 2026-12-24), and the pictures were looked at. One run at da4eed3 got stuck: the app did not come to rest for 20 minutes on Weight and balance. 3 later runs of the same test passed without it, two of them with the processor load recorded. The cause is not known. **Never tried on a real iPhone or iPad:** Siri, the calendar, reminders, printing |
 | OU rules, FRAT and airport list (`ou-policy.json`) | Copied by Claude from the documents and page pictures. The FRAT was compared row by row with OU's own PDF of 15-Oct-2025, and the 84 airports and their fuel marks with the text of the list. **Not checked by a second person** |
 | Front of the form | Weights, arms and moments worked by hand for the POH's loading example, distances from `Tools/check_maths.py`, VO by hand. **Not compared with a sheet filled in by a person** |
 | Reading of forecasts | Tested with answers saved from the real services on 2026-12-23 and 24, from KOUN, KOKC and airports with snow, wind shear and changing weather |

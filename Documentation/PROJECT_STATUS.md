@@ -3,7 +3,7 @@
 Read this first in a new session, then `CLAUDE.md`. Details live in the other documents and are not repeated here.
 
 ## Flight Outlook 2.0 and the smart FRAT
-Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`. Merge state: MERGESTATE
+Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`. Merged into `main` on 2026-12-24 under the owner's overnight permission, after every test passed on e975084. The app file is on branch `app-file` and in the owner's vault.
 
 - **Works from a reservation to the flight day:** schedule, Siri, calendar, forecasts, Flight Outlook, OU rules, smart FRAT with the sheet to copy to paper, reminders, checklist, "Prepare everything", the calculators.
 - **Smart FRAT:** `SMART_FRAT.md`. OU's real form was found on its public student page, so the owner's screenshots are only needed to compare.
