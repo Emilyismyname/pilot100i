@@ -4,6 +4,10 @@
 
 | What | Status on 2026-12-23 |
 |---|---|
+| Flight Outlook 2.0, core (branch `feature/flight-outlook`) | Compiled on GitHub, all 91 core tests pass (2026-12-23), 38 of them new. Expected values come from OU's documents, 14 CFR, the U.S. Naval Observatory and hand calculation |
+| Flight Outlook 2.0, app | Compiles for the simulator. **The walkthrough has not run yet, so no screen has been seen.** Siri, the calendar and iPad: never tried on any device |
+| OU rules and FRAT (`ou-policy.json`) | Copied once by Claude from the documents and page pictures. **Not checked by a second person** |
+| Reading of forecasts | Tested with answers saved from the real services on 2026-12-23 and 24, from KOUN, KOKC and airports with snow, wind shear and changing weather |
 | Swift core and its tests | Compiled, all tests pass on GitHub's macOS runner (commit c0a2c29, 53 test functions) |
 | SwiftUI app | The three walkthrough tests pass in the iPhone simulator (commit 7140e7a). Its pictures were looked at there or in the run before: entries, results worked by hand, warnings, refusals, airport and live weather, fuel, sliders, °F, dark mode, restart, editing and deleting aircraft, dashboard order. An earlier run froze in the simulator: a freshly started app froze too, and it did not happen again. **Not tested on a real iPhone**, only installed there. Not seen on screen: hPa entry, too little fuel, the low taxi fuel warning, airports without a connection |
 | Walkthrough of the update with the OU fleet and the new icon | **No complete pass yet.** At 4ff5a94 the main test passed every check in 13 minutes, over its time limit of then, and the other two were cut off. At c0a2c29, same app code, on a very slow Intel Mac: the large text test passed, the main test lost a typed digit and stopped, and the sliders test then failed where it needed the main test's entries. A later run never got a Mac from GitHub. The owner approved the merge on 2026-12-23 without reporting any single iPhone check, so this stays open |
