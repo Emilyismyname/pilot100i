@@ -13,9 +13,8 @@ Branch `feature/flight-outlook`, started from `main` at 68d51fd. **Not merged**:
 
 ### Next action
 1. Run the walkthrough with this branch (`CLAUDE.md`, App pictures), fix what fails in `UITests/WalkthroughTests.swift` or the app, and look at every picture from `40-` to `57-`.
-2. Session "Pilot 100i app updates" has a test commit c749fab (the owner's five iPhone checks) that also changes `WalkthroughTests.swift`. Its tab names must become the new ones when the two meet.
-3. Show the owner the pictures and ask about the merge and a new app file.
-4. Then the High items in `TASK_BACKLOG.md`.
+2. Show the owner the pictures and ask about the merge and a new app file.
+3. Then the High items in `TASK_BACKLOG.md`.
 
 ### Waiting for the owner
 - Connect Flight Schedule Pro to Google Calendar and show one event as it appears there.
