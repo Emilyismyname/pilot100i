@@ -152,7 +152,9 @@ extension AppState {
     /// Fills the calculators for this flight from its forecast. The flight that was there is saved first.
     /// The altimeter setting stays empty unless there is a report from within an hour of the start: no forecast has one.
     public mutating func prepare(_ flight: PlannedFlight, weather: [String: StationWeather], policy: SchoolPolicy?, fleet: Fleet?, at now: Date) {
-        if session.plannedFlightID == flight.id { return }
+        defer { selectAircraft(of: flight, fleet: fleet) }
+        // Again for the same flight: only newer weather, and only where the pilot changed nothing.
+        if session.plannedFlightID == flight.id { return fillForecast(flight, weather: weather, keepingChanges: true) }
         var empty = AppState()
         (empty.defaultMarginPercent, empty.defaultReserveMinutes) = (defaultMarginPercent, defaultReserveMinutes)
         empty.startNewFlight()
@@ -161,21 +163,32 @@ extension AppState {
         startNewFlight()
         session.plannedFlightID = flight.id
         session.pilotLb = pilot
+        if let usual = usualNumbers {
+            session.pilotLb = usual.pilotLb ?? pilot
+            // Alone means nobody in the front right seat.
+            if flight.crew == .dual { session.frontPassengerLb = usual.frontPassengerLb }
+            (session.fuelGal, session.taxiFuelLb, session.flightBurnGal) = (usual.fuelGal, usual.taxiFuelLb, usual.flightBurnGal)
+            (session.cruiseAltitudeFt, session.takeoffFlapsDeg, session.cruisePower) = (usual.cruiseAltitudeFt, usual.takeoffFlapsDeg, usual.cruisePower)
+        }
         if flight.crew == .solo, let least = policy?.soloReserve.minutes { session.reserveMinutes = max(session.reserveMinutes ?? 0, least) }
         fillForecast(flight, weather: weather)
+    }
+
+    /// Its own aircraft or none. Never another one's weights.
+    private mutating func selectAircraft(of flight: PlannedFlight, fleet: Fleet?) {
         if let tail = flight.tailNumber, !profiles.contains(where: { $0.tailNumber == tail }), let fleet, let plane = fleet.aircraft.first(where: { $0.tailNumber == tail }) {
             save(fleet.profile(plane))
         }
-        // Its own aircraft or none. Never another one's weights.
         selectedProfileID = profiles.first { $0.tailNumber == flight.tailNumber }?.id
     }
 
     /// Puts the forecast for the start and the end of the flight into the calculators, in place of the weather that was there.
-    public mutating func fillForecast(_ flight: PlannedFlight, weather: [String: StationWeather]) {
-        let ends: [(WritableKeyPath<FlightSession, AirportConditions>, String, Date)] = [
-            (\.departure, flight.airport, flight.start), (\.destination, flight.destination ?? flight.airport, flight.end)]
-        for (end, code, time) in ends {
-            guard let station = weather[code] else { continue }
+    public mutating func fillForecast(_ flight: PlannedFlight, weather: [String: StationWeather], keepingChanges: Bool = false) {
+        typealias Path<Value> = WritableKeyPath<FlightSession, Value>
+        let ends: [(Path<AirportConditions>, Path<AirportConditions?>, String, Date)] = [
+            (\.departure, \.filledDeparture, flight.airport, flight.start), (\.destination, \.filledDestination, flight.destination ?? flight.airport, flight.end)]
+        for (end, filled, code, time) in ends {
+            guard let station = weather[code], !keepingChanges || session[keyPath: end] == (session[keyPath: filled] ?? AirportConditions()) else { continue }
             session[keyPath: end] = AirportConditions()
             session[keyPath: end].use(station.airport)
             if let metar = station.metar, abs(metar.observed.timeIntervalSince(time)) <= 3_600 {
@@ -186,7 +199,18 @@ extension AppState {
                 (session[keyPath: end].windFromDeg, session[keyPath: end].windSpeedKt, session[keyPath: end].gustKt) = (period?.windFromDeg, period?.windSpeedKt, period?.gustKt)
             }
             if let from = session[keyPath: end].windFromDeg, let best = station.airport.bestRunway(windFromDeg: from) { session[keyPath: end].use(best) }
+            session[keyPath: filled] = session[keyPath: end]
         }
+    }
+}
+
+extension AppState {
+    /// Newer weather is there than what the calculators use for this flight.
+    public func hasNewerForecast(for flight: PlannedFlight, weather: [String: StationWeather]) -> Bool {
+        guard session.plannedFlightID == flight.id else { return false }
+        var updated = self
+        updated.fillForecast(flight, weather: weather, keepingChanges: true)
+        return updated.session != session
     }
 }
 

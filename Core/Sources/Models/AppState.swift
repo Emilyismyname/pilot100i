@@ -73,6 +73,8 @@ public struct FlightSession: Codable, Equatable, Sendable {
     public var distanceMarginPercent: Double?
     /// The flight on the schedule these entries belong to.
     public var plannedFlightID: UUID?
+    /// The two airports as the forecast filled them in. Equal to the ones above until the pilot changes something.
+    var filledDeparture, filledDestination: AirportConditions?
 
     public init() {}
 
@@ -102,6 +104,19 @@ public struct SavedFlight: Codable, Identifiable, Equatable, Sendable {
     public var saved: Date
     public var profileID: UUID?
     public var session: FlightSession
+}
+
+/// What the pilot's flights usually start with. Chosen by the pilot, and always to be checked against the real aircraft.
+public struct UsualNumbers: Codable, Equatable, Sendable {
+    public var pilotLb, frontPassengerLb, fuelGal, taxiFuelLb, flightBurnGal, cruiseAltitudeFt: Double?
+    public var takeoffFlapsDeg: Int?
+    public var cruisePower: Int
+
+    public init(_ session: FlightSession) {
+        (pilotLb, frontPassengerLb, fuelGal) = (session.pilotLb, session.frontPassengerLb, session.fuelGal)
+        (taxiFuelLb, flightBurnGal, cruiseAltitudeFt) = (session.taxiFuelLb, session.flightBurnGal, session.cruiseAltitudeFt)
+        (takeoffFlapsDeg, cruisePower) = (session.takeoffFlapsDeg, session.cruisePower)
+    }
 }
 
 /// Copied from the logbook by the pilot. Never counted up from scheduled flights.
@@ -152,6 +167,7 @@ public struct AppState: Codable, Equatable, Sendable {
     /// Nil until the pilot says so, because a student pilot has stricter rules.
     public var isStudentPilot: Bool?
     public var homeAirport: String?
+    public var usualNumbers: UsualNumbers?
     public var experience: PilotExperience?
     /// Airports the pilot called familiar.
     public var familiarAirports: [String]?
@@ -175,7 +191,7 @@ public struct AppState: Codable, Equatable, Sendable {
         (fresh.flights, fresh.focusedFlightID, fresh.lessonMemory, fresh.ignoredEvents) = (flights, focusedFlightID, lessonMemory, ignoredEvents)
         (fresh.calendarID, fresh.importsEveryEvent, fresh.lastCalendarRefresh) = (calendarID, importsEveryEvent, lastCalendarRefresh)
         (fresh.minimums, fresh.isStudentPilot, fresh.experience, fresh.familiarAirports) = (minimums, isStudentPilot, experience, familiarAirports)
-        fresh.wantsReminders = wantsReminders
+        (fresh.wantsReminders, fresh.usualNumbers) = (wantsReminders, usualNumbers)
         self = fresh
     }
 

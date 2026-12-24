@@ -43,6 +43,15 @@ struct FratSheetView: View {
                 Text("What is in the calculators now is saved under Saved plans first.")
             }
         case let .success(sheet):
+            if model.state.hasNewerForecast(for: flight, weather: model.state.stationWeather ?? [:]) {
+                Section {
+                    WarningLabel(text: "There is newer weather than on this sheet.")
+                    Button("Put in the newest weather") { model.prepare(flight) }.bold()
+                }
+            }
+            if let usual = model.state.usualNumbers, usual.fuelGal != nil, usual.fuelGal == model.state.session.fuelGal {
+                Section { WarningLabel(text: "Fuel is your usual \(usual.fuelGal?.shown(1) ?? "") gal. Compare it with what is really on board.") }
+            }
             if sheet.missing > 0 {
                 Section {
                     WarningLabel(text: "\(sheet.missing) lines are still empty. Each says what it needs.")

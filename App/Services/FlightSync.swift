@@ -28,7 +28,7 @@ extension AppModel {
         } ?? []
     }
 
-    /// Everything the app can do by itself for one flight. Weights and weather the pilot already entered for it stay.
+    /// Everything the app can do by itself for one flight. What the pilot entered for it stays.
     func prepareEverything(_ id: UUID) async {
         while isRefreshing { try? await Task.sleep(for: .milliseconds(300)) }
         await refreshFlights(force: true)

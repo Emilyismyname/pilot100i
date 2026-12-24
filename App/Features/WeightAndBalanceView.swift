@@ -46,7 +46,7 @@ struct WeightAndBalanceView: View {
                     Text("The POH allows \(dataset.loading.taxiFuelAllowanceLb.shown()) lb for start, taxi and run-up. It publishes no baggage station, so baggage cannot be entered.")
                 }
             } else {
-                Text("Add or select an aircraft in the Aircraft tab first.").foregroundStyle(.secondary)
+                Text("Add or select an aircraft under More, Aircraft, first.").foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Weight and balance")

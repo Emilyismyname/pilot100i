@@ -138,6 +138,9 @@ final class ScheduleTests: XCTestCase {
         state.session.fuelGal = 40
         state.prepare(flight, weather: [:], policy: nil, fleet: fleet, at: now)
         XCTAssertEqual(state.session.fuelGal, 40, "opening it again keeps the entries")
+        flight.tailNumber = "N440U"
+        state.prepare(flight, weather: [:], policy: nil, fleet: fleet, at: now)
+        XCTAssertEqual(state.selectedProfile?.tailNumber, "N440U", "another aircraft was assigned")
         flight.tailNumber = nil
         flight.id = UUID()
         state.prepare(flight, weather: [:], policy: nil, fleet: fleet, at: now)

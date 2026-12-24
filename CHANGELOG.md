@@ -7,6 +7,8 @@
 - Reminders the evening before, three hours before and after a flight, if you want them.
 - My flight hours, OU's 84 approved cross-country airports, and the same flight at other times of the day.
 - A new flight can repeat every week.
+- Your usual numbers: save your weight, fuel, flaps and cruise once, and every new flight starts with them.
+- Newer weather replaces the old one in the calculators, except where you changed something. The sheet says when it is out of date.
 - Siri: "Prepare my next flight" and "FRAT progress".
 - Today: your next flight with a countdown, its Flight Outlook, what changed, and what is left to prepare.
 - Flights: a schedule you fill by hand, with Siri ("Schedule a flight in Pilot 100i") or from a calendar that Flight Schedule Pro writes to. A new time or aircraft unchecks what it affects.

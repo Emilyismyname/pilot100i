@@ -202,11 +202,18 @@ struct PlanningView: View {
                     } footer: {
                         Text("Replaces the airports, runways, temperatures and winds you entered. Weights and fuel stay.")
                     }
+                    Section {
+                        let isSaved = model.state.usualNumbers == UsualNumbers(model.state.session)
+                        Button(isSaved ? "These are my usual numbers" : "Make these my usual numbers") { model.state.usualNumbers = UsualNumbers(model.state.session) }.disabled(isSaved)
+                        if model.state.usualNumbers != nil { Button("Forget my usual numbers", role: .destructive) { model.state.usualNumbers = nil } }
+                    } footer: {
+                        Text("Your weight, the front seat on dual flights, fuel, taxi fuel, burn, flaps and cruise. Your next flights start with them, so you only correct what is different.")
+                    }
                 } else {
                     Section {
                         Button("Plan this flight") { model.prepare(flight) }
                     } footer: {
-                        Text("Fills in the airport, its forecast temperature and wind, the runway most into the wind, and \(flight.tailNumber ?? "no aircraft, because none is known"). What is in the calculators now is saved under Saved plans first.")
+                        Text("Fills in the airport, its forecast temperature and wind, the runway most into the wind, \(model.state.usualNumbers == nil ? "" : "your usual weights and fuel, ")and \(flight.tailNumber ?? "no aircraft, because none is known"). What is in the calculators now is saved under Saved plans first.")
                     }
                 }
                 Section {

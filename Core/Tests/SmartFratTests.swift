@@ -142,6 +142,32 @@ final class SmartFratTests: XCTestCase {
 
     private func feet(_ text: String?) throws -> Double { try XCTUnwrap(Double(XCTUnwrap(text).filter(\.isNumber))) }
 
+    func testUsualNumbersAndNewerWeather() throws {
+        try forecast(8)
+        let flight = flight()
+        var usual = FlightSession()
+        (usual.pilotLb, usual.frontPassengerLb, usual.fuelGal, usual.takeoffFlapsDeg) = (180, 160, 40, 25)
+        state.usualNumbers = UsualNumbers(usual)
+        func prepare() { state.prepare(flight, weather: state.stationWeather ?? [:], policy: policy, fleet: nil, at: now) }
+        prepare()
+        XCTAssertEqual(state.session.pilotLb, 180)
+        XCTAssertNil(state.session.frontPassengerLb, "a solo flight has nobody there")
+        XCTAssertEqual([state.session.fuelGal, state.session.departure.windSpeedKt], [40, 8])
+        XCTAssertFalse(state.hasNewerForecast(for: flight, weather: state.stationWeather ?? [:]))
+
+        state.session.fuelGal = 30
+        try forecast(12)
+        XCTAssertTrue(state.hasNewerForecast(for: flight, weather: state.stationWeather ?? [:]))
+        prepare()
+        XCTAssertEqual([state.session.fuelGal, state.session.departure.windSpeedKt], [30, 12], "new wind, the pilot's fuel")
+
+        state.session.departure.windSpeedKt = 20
+        try forecast(15)
+        prepare()
+        XCTAssertEqual(state.session.departure.windSpeedKt, 20, "typed by the pilot")
+        XCTAssertEqual(state.session.destination.windSpeedKt, 15)
+    }
+
     func testRemindersOnlyWhenWantedAndWithoutAnswers() throws {
         try state.schedule(flight())
         XCTAssertEqual(state.reminders(at: now, zone: policy.zone, policy: policy), [])
