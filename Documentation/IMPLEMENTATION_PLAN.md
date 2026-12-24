@@ -42,3 +42,17 @@ States: **done** (compiled and tested), **simulator** (used in an automated walk
 - [ ] Independent comparison of every dataset with the POH
 - [x] Install on the owner's iPhone with a free Apple ID (stops opening after 7 days, no paid account). GitHub builds the file with `app-file.yml`. The iMac is too old for this project
 - [ ] Physical iPhone test
+
+# Flight Outlook 2.0
+
+The owner's master prompt of 2026-12-23. Order: first the whole path from a reservation to the flight day, then depth. Details and priorities: `TASK_BACKLOG.md`.
+
+| Phase | Content | State |
+|---|---|---|
+| 0 | Audit, documents, sources, what Flight Schedule Pro and Apple allow | Done |
+| 1 | Schedule, next flight, Siri, calendar, OU rules, TAF, Flight Outlook, FRAT preparation, checklist, link to performance | Written, see `VALIDATION_REPORT.md` for its testing |
+| 2 | Reminders, better times nearby, weather along the route | Planned |
+| 3 | Instrument depth: freezing level, icing, winds aloft, approach minimums entered by hand | Planned |
+| 4 | Lesson and checkride preparation, debrief, currency | Debrief note done, rest planned |
+| 5 | Briefing to share, offline package, widget | Planned |
+| Blocked | iCloud sync, push, NOTAMs, direct Flight Schedule Pro | See `INTEGRATION_STATUS.md` |

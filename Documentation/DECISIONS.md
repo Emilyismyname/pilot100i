@@ -35,8 +35,17 @@
 | 31 | The climb gradient is an average over the whole climb without wind, from the pressure altitudes | Needs no figure the POH does not give. Said on screen not to be for obstacles |
 | 32 | No pictures of the POH's graphs in the app | Copyright. Every result names its figure and page |
 | 33 | OU's 28 aircraft are offered on the Aircraft page with weights from Flight Schedule Pro, never presented as the aircraft's own record. Useful load, serial numbers and equipment are left out | Owner's request, 2026-12-23. The warning goes once a record date is entered. Some serial numbers and useful loads in the source contradict each other, and the app needs none of them |
+| 34 | Siri and the calendar bring flights in. No direct connection to Flight Schedule Pro | Its documentation rules out phone apps. The owner suggested Siri on 2026-12-23 |
+| 35 | Five tabs: Today, Flights, Weather, Performance, More. The old dashboard is "Flight summary" under Performance | The master prompt. No calculator changed |
+| 36 | A missing forecast is never favorable, and a known violation shows even when other data is missing | The master prompt |
+| 37 | Broken only by TEMPO, PROB or in the hour before or after the flight is marginal, not unfavorable | A temporary limit is a reason to talk to the instructor, not a sure no |
+| 38 | 17 kt crosswind counts as a limit in the Flight Outlook only | OU makes the POH's demonstrated value its maximum (procedures p. 31). The calculators still call it demonstrated |
+| 39 | FRAT: the app suggests only where the form prints a box, and the pilot accepts each one. Answers are deleted once the flight has an outcome | The form has gaps, and the answers are about health and rest |
+| 40 | A flight that disappears from the calendar is marked, never deleted. A finished time is not taken as flown | Work on it stays, and only the pilot knows |
+| 41 | Weather for scheduled flights refreshes whenever the app opens, at most every 10 minutes | An old outlook is worse than a download. The switch in Settings is for the calculators |
+| 42 | A new installation starts in dark mode, and the app also runs on iPad | The master prompt. An existing choice stays |
 
-Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them.
+Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 42 were also made by Claude, from the owner's master prompt of 2026-12-23.
 
 ## Waiting for the owner
 - **B. Cruise speed conflict (U1).** Now: slower table value with a warning.

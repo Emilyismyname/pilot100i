@@ -35,7 +35,8 @@ final class AppModel {
     let policy = try? SchoolPolicy.bundled()
     let calendar = CalendarReader()
     var isRefreshing = false
-    var weatherProblem, calendarProblem: String?
+    var weatherProblem: String?
+    var calendarProblem: String?
     var skippedEvents = 0
     private(set) var canSave = false
     private(set) var lastSaveFailed = false

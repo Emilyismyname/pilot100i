@@ -13,3 +13,12 @@ Each graph has three stages: temperature and pressure altitude, then weight, the
 
 ## Weather and airports
 `AviationWeather` in the core makes the addresses and reads the answers. `AppModel` downloads them and fills `AirportConditions`. Calculators never call the network and do not know where a value came from.
+
+## Schedule and Flight Outlook
+- **`PlannedFlight`**: one flight, with its checklist, FRAT answers, outcome, changes and outlook history. Nil means not known. It lives in `AppState`.
+- **`AppState.merge`**: brings the schedule in line with calendar entries. Pure, so it is tested without a calendar. It marks what disappeared and never deletes. `noteChanges` decides which finished work a new time, aircraft or airport undoes.
+- **`StationWeather`**: everything downloaded for one airport, kept with its times. What fails to download keeps the old value and is named. Only advisories become unknown.
+- **`SchoolPolicy`**: OU's rules and FRAT from `ou-policy.json`, each with its page.
+- **`OutlookEngine`**: fixed rules, no scores and no AI. Input: flight, weather, policy, personal minimums, the time. Output: factors with value, limit, source and status. See `AVIATION_RULES.md`.
+- **App services**: `CalendarReader` (EventKit, read only), `FlightSync` (what to download and when), `Shortcuts` (Siri). Siri and the screens share `AppModel.shared`, so neither overwrites the other.
+- **Performance**: `AppState.prepare` puts a scheduled flight into the existing calculators. Their formulas did not change.

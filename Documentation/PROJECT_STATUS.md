@@ -4,10 +4,10 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 
 ## Where things stand
 - Public repository since 2026-12-23, no license, by the owner's choice: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.
-- Every open item in `ROADMAP.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
+- Every open item in `IMPLEMENTATION_PLAN.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
 - All POH data is `unverified` until an instructor checks it.
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
-- OU's 28 aircraft on the Aircraft page (decision 33) and a new app icon were merged into `main` on 2026-12-23, at the owner's word and without a complete screen test (see `VALIDATION.md`). The app file is on branch `app-file`.
+- OU's 28 aircraft on the Aircraft page (decision 33) and a new app icon were merged into `main` on 2026-12-23, at the owner's word and without a complete screen test (see `VALIDATION_REPORT.md`). The app file is on branch `app-file`.
 - Next, planned by the owner: a large new section of the app, in a new chat, from a master prompt. Start its branch from `origin/main`. A 7-day forecast was considered and dropped.
 
 ## Next steps

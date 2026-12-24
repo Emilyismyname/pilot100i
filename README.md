@@ -5,7 +5,7 @@ iPhone performance and flight planning aid for the Piper Pilot 100i (PA-28-181, 
 **Under development. Not validated for operational use.** It does not replace the approved POH, the aircraft's weight and balance record, weather, NOTAMs, regulations, school procedures or pilot judgment.
 
 ## Status
-See [ROADMAP](Documentation/ROADMAP.md) for features and [VALIDATION](Documentation/VALIDATION.md) for what has really been tested.
+See [IMPLEMENTATION_PLAN](Documentation/IMPLEMENTATION_PLAN.md) for features and [VALIDATION_REPORT](Documentation/VALIDATION_REPORT.md) for what has really been tested.
 
 ## Test the core (Windows, macOS or Linux)
 Needs Swift 6. On Windows, Smart App Control must allow the unsigned Swift toolchain (it blocks it on the owner's PC), and you also need Visual Studio Build Tools with the C++ tools and a Windows 11 SDK.

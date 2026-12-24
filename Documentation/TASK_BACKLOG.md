@@ -1,0 +1,37 @@
+# Task backlog
+
+## Critical
+- An instructor compares `ou-policy.json` with OU's documents, and the POH data with the POH
+- Walkthrough passes with the new tabs, and its pictures are looked at
+
+## High
+- One real Flight Schedule Pro event from the owner's calendar, to fit the reading of its text
+- First try on the real iPhone: Siri, calendar, sliders, no connection
+- Reminders on the iPhone: evening before, FRAT, outlook got worse
+- Unusual routes: destination weather along the way, not only at both ends
+
+## Medium
+- Better times nearby when the outlook is poor
+- Forecast freezing level, icing and winds aloft for instrument flights
+- Repeating flights
+- Offline package and a briefing to print or share
+- Lesson and checkride preparation per lesson
+- Currency and hours
+- Home Screen widget
+
+## Optional
+- What-if sliders for ceiling and wind
+- Map of the practice areas (needs exact outlines)
+- Radar picture
+- Statistics on canceled flights
+- Apple Watch, Live Activities
+
+## Blocked
+- Direct Flight Schedule Pro connection: not allowed for phone apps
+- iCloud sync, push notifications: paid Apple program
+- NOTAMs: no free source without an account was found yet
+- Approved cross-country airports, PRFs: documents missing
+- Which cruise speed is right (U1), "Archer III" label (U9): instructor
+
+## Completed
+- 2026-12-23: schedule, calendar connection, Siri shortcuts, TAF and general forecast, Flight Outlook, OU rules, FRAT preparation, personal minimums, checklist, practice areas, link to the calculators. State of testing: `VALIDATION_REPORT.md`

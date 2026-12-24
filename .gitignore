@@ -5,3 +5,5 @@
 xcuserdata/
 .DS_Store
 __pycache__/
+# Local copies of the POH and the school's documents
+/References/
