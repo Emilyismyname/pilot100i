@@ -1,24 +1,21 @@
-# Project status, 2026-12-23
+# Project status, 2026-12-24
 
 Read this first in a new session, then `CLAUDE.md`. Details live in the other documents and are not repeated here.
 
-## Flight Outlook 2.0: where the work stopped
-Branch `feature/flight-outlook`, started from `main` at 68d51fd. **Not merged**: that needs the owner's yes. The owner's app is still the version on `main`.
+## Flight Outlook 2.0 and the smart FRAT
+Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`. Merge state: MERGESTATE
 
-- **Phase:** 1 of the plan in `IMPLEMENTATION_PLAN.md`, the whole path from a reservation to the flight day.
-- **Written:** schedule, next flight, Siri, calendar connection, weather and forecasts, Flight Outlook, OU rules, FRAT preparation, personal minimums, checklist, practice areas, "Plan this flight", five tabs.
-- **Tested:** see the first rows of `VALIDATION_REPORT.md`.
-- **Not verified:** `ou-policy.json` against OU's documents by a second person, Siri and calendar on a real iPhone, iPad layout.
-- **New files:** `Core/Sources/Assessment`, `Core/Sources/Models/{PlannedFlight,Schedule,SchoolPolicy}.swift`, `Core/Sources/Weather/Forecast.swift`, `Core/Sources/Calculation/Sun.swift`, `App/Services`, `App/Components/OutlookViews.swift`, `App/Features/{Today,Schedule,Weather,Frat,School}*.swift`.
+- **Works from a reservation to the flight day:** schedule, Siri, calendar, forecasts, Flight Outlook, OU rules, smart FRAT with the sheet to copy to paper, reminders, checklist, "Prepare everything", the calculators.
+- **Smart FRAT:** `SMART_FRAT.md`. OU's real form was found on its public student page, so the owner's screenshots are only needed to compare.
+- **Code:** `Core/Sources/Assessment` (outlook, FRAT, front sheet, reminders), `Core/Sources/Models/{PlannedFlight,Schedule,SchoolPolicy}.swift`, `Core/Sources/Weather/Forecast.swift`, `App/Services`, `App/Features/{Today,Schedule,Weather,Frat,FratSheet,School}*.swift`.
 
 ### Next action
-1. Run the walkthrough with this branch (`CLAUDE.md`, App pictures), fix what fails in `UITests/WalkthroughTests.swift` or the app, and look at every picture from `40-` to `57-`.
-2. Show the owner the pictures and ask about the merge and a new app file.
-3. Then the High items in `TASK_BACKLOG.md`.
+The High items in `TASK_BACKLOG.md`. All of them need the owner, an instructor or a real iPhone.
 
 ### Waiting for the owner
 - Connect Flight Schedule Pro to Google Calendar and show one event as it appears there.
 - Ask the instructor the seven questions at the end of `AVIATION_RULES.md`, and whether this app may be used for homework weight and balance. OU forbids generative AI for coursework (procedures p. 8) and wants ForeFlight as the flight app (p. 44).
+- Send photos of their own FRAT sheets, blank and filled in, to compare with OU's public form.
 
 ## The version on `main`
 - Public repository since 2026-12-23, no license, by the owner's choice: https://github.com/Emilyismyname/pilot100i, branch `main`. Everything is pushed. CI also runs on `feature/` branches.

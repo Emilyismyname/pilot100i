@@ -44,8 +44,8 @@ extension OutlookEngine {
             var moved = flight
             (moved.start, moved.end) = (start, start.addingTimeInterval(length))
             let outlook = evaluate(moved, weather: weather, minimums: minimums, isStudentPilot: isStudentPilot, now: now)
-            // Outside the school's hours is no choice at all.
-            if outlook.factors.first(where: { $0.name == "School hours" })?.status != .unfavorable { slots.append(Slot(start: start, status: outlook.status, concern: outlook.concern?.name)) }
+            // Only within the school's normal hours.
+            if outlook.factors.first(where: { $0.name == "School hours" })?.status == .favorable { slots.append(Slot(start: start, status: outlook.status, concern: outlook.concern?.name)) }
             start += 3_600
         }
         return slots
