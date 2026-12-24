@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Smart FRAT: the app fills in what it can of OU's risk form for your next flight and shows where each answer comes from. You confirm those and answer the rest one by one. If the forecast changes later, the row asks for another look.
+- Copy to paper: both sides of OU's real form in its own order, front with weight and balance, wind, cruise and distances times 1.5, back with the FRAT points. Print it or share it as PDF.
+- "Prepare everything" on Today gets the weather, fills in the form and starts the calculators in one tap.
+- Reminders the evening before, three hours before and after a flight, if you want them.
+- My flight hours, OU's 84 approved cross-country airports, and the same flight at other times of the day.
+- Siri: "Prepare my next flight" and "FRAT progress".
 - Today: your next flight with a countdown, its Flight Outlook, what changed, and what is left to prepare.
 - Flights: a schedule you fill by hand, with Siri ("Schedule a flight in Pilot 100i") or from a calendar that Flight Schedule Pro writes to. A new time or aircraft unchecks what it affects.
 - Flight Outlook: compares the airport forecast with OU's limits, your own minimums, the hours of the day and sunset. Every line shows its limit, page and forecast time. Missing data is never green.

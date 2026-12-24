@@ -97,12 +97,13 @@ public struct FratSheet: Equatable, Sendable {
             }]))
 
         // Both ends, each with takeoff and landing. The burn is settled first, so it stays the same for both.
+        // Back at the same airport the weather may have changed, which makes it a second block.
         var both = state
         both.session.flightBurnGal = try? state.loading(dataset).flightBurnGal
-        let isLocal = session.destination.identifier == session.departure.identifier
-        for (name, airport) in isLocal ? [("departure", session.departure)] : [("departure", session.departure), ("destination", session.destination)] {
+        let isSamePlace = session.destination.identifier == session.departure.identifier
+        for (name, airport) in session.destination == session.departure ? [("departure", session.departure)] : [("departure", session.departure), ("arrival", session.destination)] {
             (both.session.departure, both.session.destination) = (airport, airport)
-            let title = airport.identifier.isEmpty ? "The \(name)" : airport.identifier
+            let title = airport.identifier.isEmpty ? "the \(name)" : airport.identifier + (isSamePlace && session.destination != session.departure ? ", \(name)" : "")
             func distance(_ label: String, _ phase: AircraftDataset.Phase) -> [Line] {
                 let result = Result { try Distance.forFlight(dataset, both, phase, over50Ft: true) }
                 let weight = (phase == .takeoff ? takeoff : landing).map { " at \(whole($0.weightLb)) lb" } ?? ""
