@@ -7,8 +7,8 @@ Read this first in a new session, then `CLAUDE.md`. Details live in the other do
 - Every open item in `ROADMAP.md` now needs a person or a real iPhone. On 2026-12-23 the owner asked Claude to finish the roadmap overnight on its own judgment. Decisions 22 to 32 come from that night and are the owner's to change.
 - All POH data is `unverified` until an instructor checks it.
 - Seen in the walkthrough: a swipe that starts on a slider may not scroll the page. Check how that feels on a real iPhone.
-- Branch `feature/ou-fleet` holds the current update: OU's 28 aircraft on the Aircraft page (decision 33) and a new app icon. Not merged yet. The owner checks it on the iPhone in place of a complete screen test. Merge it into `main` once they say it works. The app file is on branch `app-file`.
-- Next, planned by the owner: a large new section of the app, in a new chat, from a master prompt. Merge first, so it builds on this update. A 7-day forecast was considered and dropped.
+- OU's 28 aircraft on the Aircraft page (decision 33) and a new app icon were merged into `main` on 2026-12-23, at the owner's word and without a complete screen test (see `VALIDATION.md`). The app file is on branch `app-file`.
+- Next, planned by the owner: a large new section of the app, in a new chat, from a master prompt. Start its branch from `origin/main`. A 7-day forecast was considered and dropped.
 
 ## Next steps
 1. Done on 2026-12-23, as the owner reported: installed on the iPhone. Updates: `INSTALL.md`, last section. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
@@ -33,5 +33,5 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 - The repository is public since 2026-12-23, and GitHub does not charge public repositories for its standard Mac runners. On 2026-12-23 the Apple-chip runners (`macos-latest`) were full, and jobs failed after 15 minutes with "not acquired by Runner". So CI and the app file use `macos-26-intel`, where installing XcodeGen alone takes 12 minutes. The walkthrough needs `macos-latest`, about 13 minutes: on Intel the simulator is so slow that typed digits get lost and it fails. Put `[skip ci]` in documentation-only commits.
 - A passing walkthrough does not mean the screens look right. Look at the pictures.
 - The POH is `100ipoh.pdf` in the owner's Downloads folder. PDF page = printed page + 144 in Section 5. Never commit it or images of its pages.
-- Commit as `simpsonjood` with the `-c user.name` and `-c user.email` flags, using the address in `git log origin/main`. Start new branches from `origin/main`. The other local branches are out of date: never push or merge them.
+- The project folder is `Documents\Pilot100i` since 2026-12-23. Its Git settings already hold the right commit name and address: keep them. Start new branches from `origin/main`. Never push or merge a branch from an older copy of the project.
 - If git says "Filename too long", add `-c core.longpaths=true`.
