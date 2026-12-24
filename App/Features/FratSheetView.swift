@@ -208,6 +208,7 @@ private struct FratPDF: Transferable {
 struct FratPaper: View {
     let title: String
     let columns: [[(String, String)]]
+    let fontSize: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -215,13 +216,13 @@ struct FratPaper: View {
             Text(title).font(.system(size: 14, weight: .bold))
             HStack(alignment: .top, spacing: 24) {
                 ForEach(columns.indices, id: \.self) { column in
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: fontSize > 11 ? 8 : 3) {
                         ForEach(columns[column].indices, id: \.self) { row in
                             let label = columns[column][row].0, value = columns[column][row].1
                             HStack(alignment: .firstTextBaseline) {
-                                Text(label).font(.system(size: 10, weight: value.isEmpty ? .bold : .regular))
+                                Text(label).font(.system(size: fontSize, weight: value.isEmpty ? .bold : .regular))
                                 Spacer(minLength: 4)
-                                Text(value).font(.system(size: 10, weight: .semibold))
+                                Text(value).font(.system(size: fontSize, weight: .semibold))
                             }
                             .padding(.top, value.isEmpty ? 6 : 0)
                         }
@@ -247,11 +248,11 @@ struct FratPaper: View {
                 if let problem = front.loadProblem { left.append((problem, "____")) }
                 left += front.loads.map { ($0.label, [$0.weight, $0.arm, $0.moment].filter { !$0.isEmpty }.joined(separator: "  |  ")) }
             }
-            pages.append(FratPaper(title: "Front. \(name)", columns: [left, airports]))
+            pages.append(FratPaper(title: "Front. \(name)", columns: [left, airports], fontSize: 11))
         }
         var back = draft.entries.map { ($0.row.title, $0.status == .done ? $0.answer.map { "\($0.text)   \($0.points)" } ?? "____" : "____") }
         back.append(("TOTAL RISK SCORE", draft.isComplete ? "\(draft.score.total), \(draft.score.level.title)" : "____"))
-        pages.append(FratPaper(title: "Back, FRAT. \(name)", columns: [back]))
+        pages.append(FratPaper(title: "Back, FRAT. \(name)", columns: [back], fontSize: 13))
 
         let data = NSMutableData()
         var box = CGRect(x: 0, y: 0, width: 612, height: 792)

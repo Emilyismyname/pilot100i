@@ -2,11 +2,12 @@
 
 **Not validated for operational use.**
 
-| What | Status on 2026-12-23 |
+| What | Status on 2026-12-24 |
 |---|---|
-| Flight Outlook 2.0, core (branch `feature/flight-outlook`) | Compiled on GitHub, all 91 core tests pass (2026-12-23), 38 of them new. Expected values come from OU's documents, 14 CFR, the U.S. Naval Observatory and hand calculation |
-| Flight Outlook 2.0, app | Compiles for the simulator. **The walkthrough has not run yet, so no screen has been seen.** Siri, the calendar and iPad: never tried on any device |
-| OU rules and FRAT (`ou-policy.json`) | Copied once by Claude from the documents and page pictures. **Not checked by a second person** |
+| Flight Outlook and smart FRAT, core | COREROW |
+| The same on screen | SCREENROW **Never tried on a real iPhone or iPad:** Siri, the calendar, reminders, printing |
+| OU rules, FRAT and airport list (`ou-policy.json`) | Copied by Claude from the documents and page pictures. The FRAT was compared row by row with OU's own PDF of 15-Oct-2025, and the 84 airports and their fuel marks with the text of the list. **Not checked by a second person** |
+| Front of the form | Weights, arms and moments worked by hand for the POH's loading example, distances from `Tools/check_maths.py`, VO by hand. **Not compared with a sheet filled in by a person** |
 | Reading of forecasts | Tested with answers saved from the real services on 2026-12-23 and 24, from KOUN, KOKC and airports with snow, wind shear and changing weather |
 | Swift core and its tests | Compiled, all tests pass on GitHub's macOS runner (commit c0a2c29, 53 test functions) |
 | SwiftUI app | The three walkthrough tests pass in the iPhone simulator (commit 7140e7a). Its pictures were looked at there or in the run before: entries, results worked by hand, warnings, refusals, airport and live weather, fuel, sliders, °F, dark mode, restart, editing and deleting aircraft, dashboard order. An earlier run froze in the simulator: a freshly started app froze too, and it did not happen again. **Not tested on a real iPhone**, only installed there. Not seen on screen: hPa entry, too little fuel, the low taxi fuel warning, airports without a connection |

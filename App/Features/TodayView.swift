@@ -184,7 +184,7 @@ struct ChecklistView: View {
                             if isDone { model.state[flight: id]?.doneTasks.removeAll { $0 == task } } else { model.state[flight: id]?.doneTasks.append(task) }
                         } label: {
                             Label {
-                                Text(task.title).foregroundStyle(isDone ? .secondary : .primary)
+                                Text(task.title).foregroundStyle(isDone ? Color.secondary : .primary)
                             } icon: {
                                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle").foregroundStyle(isDone ? Color.green : .secondary)
                             }

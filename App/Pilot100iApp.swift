@@ -102,7 +102,16 @@ final class AppModel {
 
     private func report(_ id: String) async throws -> Metar? { try AviationWeather.metar(from: await download(AviationWeather.metarURL(id))) }
 
+    /// The government services sometimes fail for a moment, so a second try comes a second later.
     func download(_ url: URL) async throws -> Data {
+        do { return try await downloadOnce(url) } catch {
+            if (error as? URLError)?.code == .notConnectedToInternet { throw error }
+            try await Task.sleep(for: .seconds(1))
+            return try await downloadOnce(url)
+        }
+    }
+
+    private func downloadOnce(_ url: URL) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 15))
         guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
             throw PerformanceError.missingData("The weather service did not answer properly. Try again later.")

@@ -84,7 +84,7 @@ struct StationView: View {
                         ForEach(Array(taf.periods.enumerated()), id: \.offset) { PeriodRow(period: $0.element) }
                         DisclosureGroup("Original text") { Text(taf.raw).font(.footnote.monospaced()) }
                     } else {
-                        Text("None for this airport.").foregroundStyle(.secondary)
+                        Text(station.missing.contains("airport forecast") ? "Could not be downloaded. Pull down to try again." : "None for this airport.").foregroundStyle(.secondary)
                     }
                 } header: {
                     Text("Airport forecast (TAF)")
