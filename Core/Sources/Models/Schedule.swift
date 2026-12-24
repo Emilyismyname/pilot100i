@@ -197,6 +197,10 @@ extension AppState {
                 session[keyPath: end].oatC = station.hour(at: time)?.tempC
                 let period = station.taf?.periods.first { $0.isPrevailing && $0.from <= time && time < $0.to }
                 (session[keyPath: end].windFromDeg, session[keyPath: end].windSpeedKt, session[keyPath: end].gustKt) = (period?.windFromDeg, period?.windSpeedKt, period?.gustKt)
+                // Before the airport forecast reaches the flight, the general one gives a first idea.
+                if period == nil, let hour = station.hour(at: time) {
+                    (session[keyPath: end].windFromDeg, session[keyPath: end].windSpeedKt, session[keyPath: end].gustKt) = (hour.windFromDeg, hour.windSpeedKt, hour.gustKt)
+                }
             }
             if let from = session[keyPath: end].windFromDeg, let best = station.airport.bestRunway(windFromDeg: from) { session[keyPath: end].use(best) }
             session[keyPath: filled] = session[keyPath: end]

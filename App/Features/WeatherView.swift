@@ -50,7 +50,7 @@ struct StationSummary: View {
                 Text(station.airport.id).font(.headline)
                 if let category = station.metar?.category { CategoryBadge(category: category) }
                 Spacer()
-                if let metar = station.metar { Text(metar.observed.formatted(.relative(presentation: .numeric))).font(.footnote).foregroundStyle(.secondary) }
+                if let metar = station.metar { Text(metar.observed.ago).font(.footnote).foregroundStyle(.secondary) }
             }
             if let metar = station.metar {
                 Text([metar.windShown, metar.visibilityText, metar.tempC.map { "\($0.shown()) °C" }].compactMap { $0 }.joined(separator: ", "))
@@ -76,7 +76,7 @@ struct StationView: View {
                 } header: {
                     Text("Now")
                 } footer: {
-                    Text(station.missing.isEmpty ? "Downloaded \(station.retrieved.formatted(.relative(presentation: .numeric)))." : "Last tried \(station.retrieved.formatted(.relative(presentation: .numeric))). Not downloaded then: \(station.missing.joined(separator: ", ")). Older data may be shown.")
+                    Text(station.missing.isEmpty ? "Downloaded \(station.retrieved.ago)." : "Last tried \(station.retrieved.ago). Not downloaded then: \(station.missing.joined(separator: ", ")). Older data may be shown.")
                 }
                 Section {
                     if let taf = station.taf {

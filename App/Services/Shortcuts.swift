@@ -75,7 +75,7 @@ struct NextFlightIntent: AppIntent {
         if let outlook = model.outlook(for: flight), let retrieved = model.state.stationWeather?[flight.airport]?.retrieved {
             text += " The outlook is \(outlook.status.title.lowercased())"
             if let concern = outlook.concern { text += ", because of \(concern.name.lowercased())" }
-            text += ". Weather from \(retrieved.formatted(.relative(presentation: .numeric))). This is not a go decision."
+            text += ". Weather from \(retrieved.ago). This is not a go decision."
         } else {
             text += " Open the app to get its weather."
         }

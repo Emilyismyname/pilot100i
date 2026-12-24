@@ -100,7 +100,7 @@ struct MetarRows: View {
                 Text(metar.raw).font(.footnote.monospaced())
                 TimelineView(.everyMinute) { now in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Observed \(metar.observed.formatted(.relative(presentation: .numeric)))").font(.footnote).foregroundStyle(.secondary)
+                        Text("Observed \(metar.observed.ago)").font(.footnote).foregroundStyle(.secondary)
                         if metar.isOld(at: now.date) { WarningLabel(text: "Old weather. Get a newer report.") }
                     }
                 }

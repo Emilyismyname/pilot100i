@@ -155,3 +155,8 @@ extension Double {
     /// Rounded for display only. Calculations keep full precision.
     func shown(_ decimals: Int = 0) -> String { formatted(.number.precision(.fractionLength(decimals))) }
 }
+
+extension Date {
+    /// Such as "5 minutes ago".
+    var ago: String { timeIntervalSinceNow > -60 ? "just now" : formatted(.relative(presentation: .numeric)) }
+}

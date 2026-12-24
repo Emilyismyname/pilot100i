@@ -145,6 +145,14 @@ final class ScheduleTests: XCTestCase {
         flight.id = UUID()
         state.prepare(flight, weather: [:], policy: nil, fleet: fleet, at: now)
         XCTAssertNil(state.selectedProfile, "unknown aircraft, no weights")
+
+        // Two days ahead only the general forecast is there.
+        var far = PlannedFlight(start: hours(50), end: hours(52)), early = station
+        early.hours = early.hours.map { var hour = $0; (hour.windFromDeg, hour.windSpeedKt, hour.gustKt) = (180, 9, 14); return hour }
+        far.tailNumber = "N240U"
+        state.prepare(far, weather: ["KOUN": early], policy: nil, fleet: fleet, at: now)
+        XCTAssertEqual([state.session.departure.windFromDeg, state.session.departure.windSpeedKt, state.session.departure.gustKt], [180, 9, 14])
+        XCTAssertEqual(state.session.departure.runwayName, "18")
     }
 
     func testOldSavedDataStillLoadsAndResetKeepsFlights() throws {

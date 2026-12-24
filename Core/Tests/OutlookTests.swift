@@ -256,7 +256,7 @@ final class OutlookTests: XCTestCase {
     func testFratSuggestsOnlyWhatTheFormPrints() throws {
         let frat = policy.frat
         func points(_ row: String, _ measure: Frat.Measure, _ value: Double) -> Int? {
-            frat.draft(for: flight(), evidence: [measure: .init(value: value, text: "", source: "")], zone: policy.zone).entries.first { $0.id == row }?.suggestion?.points
+            frat.draft(for: flight(), evidence: [measure: .init(value: value, text: "", source: "")], zone: policy.zone, at: now).entries.first { $0.id == row }?.suggestion?.points
         }
         XCTAssertEqual([500, 1_000, 2_000, 3_000, 5_000, 12_000].map { points("ceiling", .ceilingFt, $0) }, [5, 4, 4, 3, 2, 1])
         XCTAssertEqual([2_500, 4_500, 9_500].map { points("ceiling", .ceilingFt, $0) }, [nil, nil, nil], "gaps in the form")

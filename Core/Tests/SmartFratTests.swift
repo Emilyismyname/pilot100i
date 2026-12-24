@@ -24,7 +24,7 @@ final class SmartFratTests: XCTestCase {
     private func forecast(_ speed: Double) throws { state.stationWeather = ["KOUN": try Samples.station(now: now, taf: Samples.period(wind: 180, speed), from: now, to: now.addingTimeInterval(30 * 3_600))] }
 
     private func draft(_ flight: PlannedFlight) -> Frat.Draft {
-        policy.frat.draft(for: flight, evidence: Frat.evidence(for: flight, state: state, fleet: nil, at: now), zone: policy.zone)
+        policy.frat.draft(for: flight, evidence: Frat.evidence(for: flight, state: state, fleet: nil, at: now), zone: policy.zone, at: now)
     }
 
     private func entry(_ row: String, _ flight: PlannedFlight) throws -> Frat.Entry { try XCTUnwrap(draft(flight).entries.first { $0.id == row }) }
@@ -63,6 +63,8 @@ final class SmartFratTests: XCTestCase {
         var flight = flight()
         for row in ["rest", "health", "notams"] { flight.answer(try entry(row, flight), points: 1, at: now) }
         XCTAssertEqual(draft(flight).count(.review), 3)
+        XCTAssertTrue(try entry("rest", flight).isForLater)
+        XCTAssertFalse(try entry("maintenance", flight).isForLater)
         let morning = flight.start.addingTimeInterval(-2 * 3_600)
         for row in ["rest", "health", "notams"] { flight.answer(try entry(row, flight), points: 1, at: morning) }
         XCTAssertEqual(draft(flight).count(.done), 3)

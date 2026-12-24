@@ -73,6 +73,9 @@ struct FlightSections: View {
             if Calendar.current.isDate(flight.start, inSameDayAs: now), flight.start > now {
                 Label("Be there by \(flight.start.addingTimeInterval(-15 * 60).formatted(date: .omitted, time: .shortened)), 15 minutes early (OU procedures, p. 10)", systemImage: "clock")
             }
+            if let zone = model.policy?.zone, zone.secondsFromGMT(for: flight.start) != TimeZone.current.secondsFromGMT(for: flight.start) {
+                WarningLabel(text: "This device is not on Oklahoma time. Flight times are shown in the device's time, the outlook in Oklahoma's.")
+            }
             if flight.isGoneFromCalendar { WarningLabel(text: "This flight is no longer in your calendar.") }
         }
         .sheet(isPresented: $editing) { FlightEditor(flight: flight) }
@@ -130,7 +133,7 @@ struct FlightSections: View {
             Section {
                 if let problem = model.calendarProblem { WarningLabel(text: problem) }
                 if let refreshed = model.state.lastCalendarRefresh {
-                    Text("Calendar read \(refreshed.formatted(.relative(presentation: .numeric)))").font(.footnote).foregroundStyle(.secondary)
+                    Text("Calendar read \(refreshed.ago)").font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
@@ -173,10 +176,19 @@ struct ChecklistView: View {
             if let flight = model.state[flight: id] {
                 Section {
                     ForEach(flight.tasks, id: \.self) { task in
-                        Toggle(task.title, isOn: .init(get: { flight.doneTasks.contains(task) }, set: { isDone in
-                            model.state[flight: id]?.doneTasks.removeAll { $0 == task }
-                            if isDone { model.state[flight: id]?.doneTasks.append(task) }
-                        }))
+                        let isDone = flight.doneTasks.contains(task)
+                        Button {
+                            if isDone { model.state[flight: id]?.doneTasks.removeAll { $0 == task } } else { model.state[flight: id]?.doneTasks.append(task) }
+                        } label: {
+                            Label {
+                                Text(task.title).foregroundStyle(isDone ? .secondary : .primary)
+                            } icon: {
+                                Image(systemName: isDone ? "checkmark.circle.fill" : "circle").foregroundStyle(isDone ? Color.green : .secondary)
+                            }
+                            .frame(minHeight: 44)
+                        }
+                        .accessibilityAddTraits(isDone ? .isSelected : [])
+                        .sensoryFeedback(.selection, trigger: isDone)
                     }
                 } footer: {
                     Text("Only you check these off. A new time, airport or aircraft unchecks what it affects.")

@@ -77,10 +77,11 @@ struct FratView: View {
                     Text("Preparation only. The official form still has to be filled in and signed.")
                 }
                 Section {
-                    let mine = draft.entries.filter { $0.status == .open || $0.status == .review }
+                    let mine = draft.entries.filter { ($0.status == .open || $0.status == .review) && !$0.isForLater }, later = draft.entries.filter { $0.status != .done && $0.isForLater }.count
                     if !mine.isEmpty {
-                        Button { asking = .init(ids: mine.map(\.id)) } label: { Label("Answer \(mine.count) remaining questions", systemImage: "text.bubble") }.bold()
+                        Button { asking = .init(ids: mine.map(\.id)) } label: { Label(mine.count == 1 ? "Answer 1 question" : "Answer \(mine.count) questions", systemImage: "text.bubble") }.bold()
                     }
+                    if later > 0 { Label("\(later) more on the day of the flight", systemImage: "calendar").foregroundStyle(.secondary) }
                     if draft.count(.suggested) > 0 {
                         NavigationLink { FratConfirmView(id: id) } label: { Label("Confirm \(draft.count(.suggested)) filled-in answers", systemImage: "wand.and.stars") }
                     }

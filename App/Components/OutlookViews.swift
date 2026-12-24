@@ -67,7 +67,7 @@ struct OutlookCard: View {
             if let concern = outlook.concern { Text("\(concern.name): \(concern.value)").font(.headline) }
             if let retrieved {
                 TimelineView(.everyMinute) { _ in
-                    Text("Weather from \(retrieved.formatted(.relative(presentation: .numeric)))").font(.footnote).foregroundStyle(.secondary)
+                    Text("Weather from \(retrieved.ago)").font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }

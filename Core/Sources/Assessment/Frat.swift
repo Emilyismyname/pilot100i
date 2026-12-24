@@ -56,6 +56,8 @@ public struct Frat: Decodable, Sendable {
         public let evidence: Evidence?
         /// Why it needs another look, or why the app cannot suggest anything.
         public let remark: String?
+        /// About rest, health and the like, and the day has not come. An answer now would not count.
+        public let isForLater: Bool
         public var id: String { row.id }
     }
     public struct Draft: Sendable {
@@ -86,15 +88,16 @@ public struct Frat: Decodable, Sendable {
     }
 
     /// The form for one flight, with what the app can fill in and what it cannot. Changes no answer.
-    public func draft(for flight: PlannedFlight, evidence: [Measure: Evidence], zone: TimeZone) -> Draft {
+    public func draft(for flight: PlannedFlight, evidence: [Measure: Evidence], zone: TimeZone, at now: Date) -> Draft {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         let entries = rows.map { row -> Entry in
             let known = row.measure.flatMap { evidence[$0] }
             let suggestion = known.flatMap { known in row.options.first { $0.covers(known.value) } }
+            let isForLater = row.isAboutToday == true && now < calendar.startOfDay(for: flight.start)
             guard let answer = flight.fratAnswers[row.id] else {
-                let remark = known != nil && suggestion == nil ? "No box on the form clearly fits. Ask your instructor." : nil
-                return Entry(row: row, status: suggestion == nil ? .open : .suggested, answer: nil, suggestion: suggestion, evidence: known, remark: remark)
+                let remark = known != nil && suggestion == nil ? "No box on the form clearly fits. Ask your instructor." : isForLater ? "Counts only on the day of the flight." : nil
+                return Entry(row: row, status: suggestion == nil ? .open : .suggested, answer: nil, suggestion: suggestion, evidence: known, remark: remark, isForLater: isForLater)
             }
             var remark: String?
             if row.isAboutToday == true, !calendar.isDate(answer.date, inSameDayAs: flight.start) {
@@ -104,7 +107,7 @@ public struct Frat: Decodable, Sendable {
             } else if suggestion == nil, answer.suggested != nil {
                 remark = "The app has no current value for this any more. Check it yourself."
             }
-            return Entry(row: row, status: remark == nil ? .done : .review, answer: row.options.first { $0.points == answer.points }, suggestion: suggestion, evidence: known, remark: remark)
+            return Entry(row: row, status: remark == nil ? .done : .review, answer: row.options.first { $0.points == answer.points }, suggestion: suggestion, evidence: known, remark: remark, isForLater: isForLater)
         }
         let answers = flight.fratAnswers.mapValues(\.points)
         let suggested = Dictionary(uniqueKeysWithValues: entries.compactMap { entry in entry.suggestion.map { (entry.id, $0.points) } })

@@ -13,7 +13,7 @@ extension AppModel {
     }
 
     func fratDraft(for flight: PlannedFlight) -> Frat.Draft? {
-        policy.map { $0.frat.draft(for: flight, evidence: Frat.evidence(for: flight, state: state, fleet: fleet, at: .now), zone: $0.zone) }
+        policy.map { $0.frat.draft(for: flight, evidence: Frat.evidence(for: flight, state: state, fleet: fleet, at: .now), zone: $0.zone, at: .now) }
     }
 
     func fratFront(for flight: PlannedFlight) throws -> FratSheet {

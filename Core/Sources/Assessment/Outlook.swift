@@ -39,9 +39,9 @@ public struct FlightOutlook: Equatable, Sendable {
     public let manualChecks: [String]
     public let horizon: String
 
-    /// What decides the status. A known problem comes before a missing forecast.
+    /// The first thing that led to the status, in the same order as `overall`.
     public var concern: OutlookFactor? {
-        for status in [OutlookStatus.unfavorable, .marginal, .insufficient] {
+        for status in [OutlookStatus.unfavorable, .insufficient, .marginal] {
             if let factor = factors.first(where: { $0.status == status }) { return factor }
         }
         return nil
@@ -183,7 +183,7 @@ public struct OutlookEngine: Sendable {
                 factors.append(.init(name: "Airport forecast", value: "Old", status: .insufficient, explanation: "A new one comes out about every six hours. Refresh.", data: source))
             } else if taf.from > flight.start.addingTimeInterval(Self.bufferSeconds) || taf.to < around.end {
                 let why = periods.isEmpty ? "It does not reach this flight yet. It usually covers the next 24 to 30 hours." : "It covers only part of the flight and the hour around it."
-                factors.append(.init(name: "Airport forecast", value: reach, status: .insufficient, explanation: why, data: source))
+                factors.append(.init(name: "Airport forecast", value: periods.isEmpty ? "Not out for this time yet" : "Covers only a part", status: .insufficient, explanation: "\(why) Now valid \(reach).", data: source))
             } else {
                 factors.append(.init(name: "Airport forecast", value: "Covers the flight", status: .favorable, explanation: "Valid \(reach).", data: source))
             }
@@ -419,7 +419,7 @@ public struct OutlookEngine: Sendable {
 
     private func show(_ date: Date, _ zone: TimeZone, day: Bool = false) -> String {
         let format = DateFormatter()
-        (format.locale, format.timeZone, format.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, day ? "EEE HH:mm" : "HH:mm")
+        (format.locale, format.timeZone, format.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, day ? "EEE h:mm a" : "h:mm a")
         return format.string(from: date)
     }
 }
