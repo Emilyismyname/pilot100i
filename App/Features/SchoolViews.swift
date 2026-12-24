@@ -197,3 +197,33 @@ struct ExperienceView: View {
         })
     }
 }
+
+/// OU's lowest heights for the lesson, also as altimeter altitudes near the airport.
+struct ManeuverHeightsView: View {
+    @Environment(AppModel.self) private var model
+    let isCommercial: Bool
+    let elevationFt: Double?
+
+    var body: some View {
+        List {
+            if let policy = model.policy {
+                Section {
+                    ForEach(policy.maneuvers.filter { $0.commercial == isCommercial }) { maneuver in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(maneuver.name)
+                            Text("Done above \(maneuver.completeAboveAglFt.shown()) ft AGL").font(.headline)
+                            if let elevationFt { Text("\((maneuver.completeAboveAglFt + elevationFt).shown()) ft on the altimeter over ground as high as the airport") }
+                            if let note = maneuver.note { Text(note) }
+                            Text(policy.cite(maneuver.source)).foregroundStyle(.secondary)
+                        }
+                        .font(.footnote)
+                        .accessibilityElement(children: .combine)
+                    }
+                } footer: {
+                    Text("The ground in the practice area may be higher than the airport. Look at your chart.")
+                }
+            }
+        }
+        .navigationTitle("Maneuver heights")
+    }
+}

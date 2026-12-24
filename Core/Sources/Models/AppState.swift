@@ -92,6 +92,9 @@ public enum Appearance: String, Codable, CaseIterable, Sendable {
     case system, light, dark
 }
 
+/// Saved by name, so never rename or remove one.
+public enum Accent: String, Codable, CaseIterable, Sendable { case blue, crimson, orange, green, purple }
+
 /// A section of the dashboard. Saved by name, so never rename or remove one.
 public enum DashboardSection: String, Codable, CaseIterable, Sendable {
     case aircraft, departure, destination, travel, fuel
@@ -136,6 +139,8 @@ public struct AppState: Codable, Equatable, Sendable {
     public var defaultProfileID, selectedProfileID: UUID?
     public var session = FlightSession()
     public var appearance = Appearance.dark
+    /// Nil is blue.
+    public var accent: Accent?
     /// General notes put away with "Got it", each tied to the dataset it was about.
     public var acknowledgedNotes: [String]?
     /// What a new flight starts with. No reserve means it is asked for.

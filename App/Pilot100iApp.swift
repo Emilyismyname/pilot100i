@@ -11,6 +11,7 @@ struct Pilot100iApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(model.state.appearance.colorScheme)
+                .tint(model.state.accent?.color)
                 .onChange(of: phase, initial: true) {
                     // Without a connection the old report stays, with its age.
                     guard phase == .active else { return model.planReminders() }
@@ -112,6 +113,19 @@ final class AppModel {
     private func save() {
         lastSaveFailed = false
         do { try store.save(state) } catch { lastSaveFailed = true; problem = "Changes could not be saved. \(error.localizedDescription)" }
+    }
+}
+
+extension Accent {
+    /// The system's own colors change with light and dark mode. Crimson does the same here, to stay readable on both.
+    var color: Color {
+        switch self {
+        case .blue: .blue
+        case .crimson: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.36, blue: 0.42, alpha: 1) : UIColor(red: 0.6, green: 0.05, blue: 0.12, alpha: 1) })
+        case .orange: .orange
+        case .green: .green
+        case .purple: .purple
+        }
     }
 }
 

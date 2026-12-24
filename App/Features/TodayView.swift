@@ -108,6 +108,9 @@ struct FlightSections: View {
                 NavigationLink { PlanningView(id: flight.id) } label: {
                     LabeledContent("Performance", value: performance)
                 }
+                if flight.lesson == .commercialManeuvers || flight.lesson == .privateManeuvers {
+                    NavigationLink("Maneuver heights") { ManeuverHeightsView(isCommercial: flight.lesson == .commercialManeuvers, elevationFt: station?.airport.elevationFt) }
+                }
                 if let policy = model.policy, flight.tasks.contains(.practiceArea) {
                     Picker("Practice area", selection: .init(get: { flight.practiceArea }, set: { model.state[flight: flight.id]?.practiceArea = $0 })) {
                         Text("Not chosen").tag(Int?.none)

@@ -17,6 +17,9 @@ struct SettingsView: View {
                 Text("Light").tag(Appearance.light)
                 Text("Dark").tag(Appearance.dark)
             }
+            Picker("Color", selection: .init(get: { model.state.accent ?? .blue }, set: { model.state.accent = $0 })) {
+                ForEach(Accent.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+            }
             Section {
                 NumericInput(label: "My safety margin", unit: "%", value: $model.state.defaultMarginPercent, range: 0...100, step: 5)
                 NumericInput(label: "My reserve", unit: "min", value: $model.state.defaultReserveMinutes, range: 0...120, step: 5)
