@@ -251,8 +251,11 @@ struct FratPaper: View {
                     return [(load.label, [load.weight, load.arm, load.moment].filter { !$0.isEmpty }.joined(separator: "  |  "))]
                 }
             }
-            if !front.warnings.isEmpty { airports += [("WARNINGS", "")] + front.warnings.map { ($0, "") } }
+            // More than five do not fit under two airports, and none may be cut off.
+            let warnings = [("WARNINGS", "")] + front.warnings.map { ($0, "") }, fits = front.warnings.count <= 5
+            if !front.warnings.isEmpty { airports += fits ? warnings : [("WARNINGS", "Next page")] }
             pages.append(FratPaper(title: "Front. \(name)", columns: [left, airports], fontSize: 11))
+            if !fits { pages.append(FratPaper(title: "Front, warnings. \(name)", columns: [warnings], fontSize: 13)) }
         }
         var back = draft.entries.map { ($0.row.title, $0.status == .done ? $0.answer.map { "\($0.text)   \($0.points)" } ?? "____" : "____") }
         back.append(("TOTAL RISK SCORE", draft.isComplete ? "\(draft.score.total), \(draft.score.level.title)" : "____"))

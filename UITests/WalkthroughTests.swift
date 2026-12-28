@@ -470,10 +470,10 @@ final class WalkthroughTests: XCTestCase {
         expect("2,007 ft")
         shot("24-flaps-up-tailwind")
         find(app.buttons["Airport and temperature"]).tap()
-        enter("Temperature, °C", "-4")
+        enter("Temperature, °F", "25") // the walkthrough left it in °F. -3.9 °C
         back()
         toTop()
-        // Off Fig. 5-7 by hand: 1,951 ft at 2,550 lb is below the lowest line, whose tailwind line gives 1,500 + 290 × 4.33 / 5.
+        // Off Fig. 5-7 by hand: about 1,953 ft at 2,550 lb is below the lowest line, whose tailwind line gives 1,500 + 290 × 4.33 / 5.
         expect("1,752 ft or less")
         shot("24b-takeoff-or-less")
         back()

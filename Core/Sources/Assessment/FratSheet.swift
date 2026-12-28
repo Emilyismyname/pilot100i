@@ -130,7 +130,7 @@ public struct FratSheet: Equatable, Sendable {
                             return try result.get().withMargin(percent: 50) > runway ? "Y, longer than the runway" : "N"
                         }]
             }
-            if let note = airport.altimeterNote { warnings.append("\(title): \(note)") }
+            if let note = airport.altimeterNote.map({ "\(airport.identifier): \($0)" }), !warnings.contains(note) { warnings.append(note) }
             blocks.append(Block(title: "Airport of intended use: \(title)", name: "distances", lines: [
                 line("Hd wnd", airport.runwayName.map { "Runway \($0)" }) { try headwind(airport) }, line("X-wnd") { "\(whole(abs(try airport.windComponents().crosswindKt))) kt" },
                 Line(label: "Rwy lngth", value: airport.runwayLengthFt.map { "\(whole($0)) ft" }, note: airport.runwayLengthFt == nil ? "Choose a runway." : nil)]
