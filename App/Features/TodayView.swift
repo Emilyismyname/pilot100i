@@ -52,6 +52,8 @@ struct OutcomeRow: View {
 struct FlightSections: View {
     @Environment(AppModel.self) private var model
     @State private var editing = false
+    /// What the last tap on "Update this flight" filled in.
+    @State private var updated: String?
     let flight: PlannedFlight
     let now: Date
 
@@ -102,7 +104,8 @@ struct FlightSections: View {
         }
         if flight.isInAircraft {
             Section {
-                Button { Task { await model.prepareEverything(flight.id) } } label: { Label("Prepare everything", systemImage: "wand.and.stars") }.bold().disabled(model.isRefreshing)
+                Button { Task { updated = await model.prepareEverything(flight.id) } } label: { Label("Update this flight", systemImage: "arrow.clockwise") }.bold().disabled(model.isRefreshing)
+                if let updated { Text(updated).font(.footnote).foregroundStyle(.secondary) }
                 NavigationLink { ChecklistView(id: flight.id) } label: { LabeledContent("Checklist", value: "\(flight.tasks.filter(flight.doneTasks.contains).count) of \(flight.tasks.count)") }
                 NavigationLink { FratView(id: flight.id) } label: { LabeledContent("Risk form (FRAT)", value: frat) }
                 NavigationLink { PlanningView(id: flight.id) } label: {
@@ -121,7 +124,7 @@ struct FlightSections: View {
             } header: {
                 Text("Prepare")
             } footer: {
-                Text("Gets the newest weather, fills in the risk form as far as the app can, and starts the calculators for this flight.")
+                Text("Update puts the newest weather, the runway most into the wind and this flight's aircraft into the calculators. What you typed for this flight stays.")
             }
             if model.state.wantsReminders == nil, flight.start > now {
                 Section {
@@ -166,7 +169,7 @@ struct FlightSections: View {
 
     private var performance: String {
         guard let sheet = try? model.fratFront(for: flight) else { return "Not started" }
-        return sheet.missing == 0 ? "Filled in" : "\(sheet.missing) lines empty"
+        return sheet.needs.isEmpty ? "Filled in" : "Needs \(sheet.needs.joined(separator: ", "))"
     }
 }
 
@@ -232,7 +235,7 @@ struct PlanningView: View {
                     }
                 }
                 Section {
-                    WarningLabel(text: "No forecast has an altimeter setting. Enter one, or fill in again within an hour of the flight.")
+                    WarningLabel(text: "No forecast has an altimeter setting. On the day of the flight the newest report's is filled in, with a label. Before that, enter one.")
                     WarningLabel(text: "The runway is only the one most into the wind. Check which is in use and open.")
                 }
             }

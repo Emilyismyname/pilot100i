@@ -155,6 +155,25 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(state.session.departure.runwayName, "18")
     }
 
+    func testAltimeterFromTheNewestReportOfTheDayIsLabelled() throws {
+        var state = AppState(), station = try Samples.station(now: now, taf: Samples.period(), from: now, to: hours(30))
+        station.metar = Metar(station: "KOUN", raw: "", observed: now, tempC: 5, altimeterInHg: 30.22, windSpeedKt: 6, gustKt: nil, windFromDeg: 160)
+        // Starts within an hour of the report, ends three hours after it. 9 AM to noon in Norman.
+        let soon = PlannedFlight(start: hours(0.5), end: hours(3))
+        state.prepare(soon, weather: ["KOUN": station], policy: nil, fleet: nil, at: now)
+        XCTAssertEqual([state.session.departure.altimeterInHg, state.session.destination.altimeterInHg], [30.22, 30.22])
+        XCTAssertNil(state.session.departure.altimeterNote)
+        XCTAssertEqual(state.session.destination.altimeterNote?.contains("not from the time of the flight"), true)
+        XCTAssertEqual(state.session.destination.windSpeedKt, 8, "wind still comes from the forecast")
+        XCTAssertEqual(try JSONDecoder().decode(AppState.self, from: JSONEncoder().encode(state)), state)
+        state.session.destination.altimeterInHg = 30.1
+        XCTAssertNil(state.session.destination.altimeterNote, "typed by the pilot")
+        let tomorrow = PlannedFlight(start: hours(20), end: hours(22))
+        state.prepare(tomorrow, weather: ["KOUN": station], policy: nil, fleet: nil, at: now)
+        XCTAssertNil(state.session.departure.altimeterInHg, "a report from another day is too old")
+        XCTAssertThrowsError(try state.session.departure.pressureAltitudeFt()) { XCTAssertEqual($0.localizedDescription, "Enter the altimeter setting. No forecast has one.") }
+    }
+
     func testOldSavedDataStillLoadsAndResetKeepsFlights() throws {
         var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(AppState())) as! [String: Any]
         saved["appearance"] = "system"

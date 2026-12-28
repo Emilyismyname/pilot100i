@@ -138,6 +138,7 @@ extension AirportConditions {
     /// Replaces all weather. What the report does not have becomes empty, never the old value.
     public mutating func use(_ metar: Metar) {
         self.metar = metar
+        earlierReport = nil
         oatC = metar.tempC
         altimeterInHg = metar.altimeterInHg
         windFromDeg = metar.windFromDeg

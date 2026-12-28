@@ -45,6 +45,40 @@ final class ForecastTests: XCTestCase {
         XCTAssertEqual(TafPeriod(clear).visibilitySM, 10)
     }
 
+    /// Open-Meteo's answer of 2026-12-27 for Norman, 8 PM the next day in UTC. Expected values worked out separately.
+    private func aloft(_ time: Int = 1798488000, windUnit: String = "kn") -> Data {
+        let levels: [(Int, Double, Double, Double, Double)] = [(1000, 196, 342, 18.2, 10.9), (950, 621, 342, 29.6, 7.2), (925, 839, 342, 30.8, 5), (900, 1062, 343, 31.5, 3.3), (850, 1523, 349, 35.8, 1.3),
+                                                               (800, 2009, 341, 33.9, -1), (750, 2521, 328, 34, -4.1), (700, 3061, 322, 30.6, -7.3), (650, 3633, 315, 32.3, -11.2)]
+        let units = levels.map { "\"geopotential_height_\($0.0)hPa\":\"m\",\"wind_direction_\($0.0)hPa\":\"°\",\"wind_speed_\($0.0)hPa\":\"\(windUnit)\",\"temperature_\($0.0)hPa\":\"°C\"" }
+        let values = levels.map { "\"geopotential_height_\($0.0)hPa\":[\($0.1)],\"wind_direction_\($0.0)hPa\":[\($0.2)],\"wind_speed_\($0.0)hPa\":[\($0.3)],\"temperature_\($0.0)hPa\":[\($0.4)]" }
+        return Data("{\"hourly_units\":{\"time\":\"unixtime\",\(units.joined(separator: ","))},\"hourly\":{\"time\":[\(time)],\(values.joined(separator: ","))}}".utf8)
+    }
+
+    func testWindsAloft() throws {
+        let airport = try Samples.airport(.now)
+        let start = date("2026-12-28T20:30:00Z")
+        XCTAssertEqual(WindsAloft.url(airport, at: start)?.absoluteString.hasPrefix("https://api.open-meteo.com/v1/gfs?latitude=35.2456&longitude=-97.4721&wind_speed_unit=kn&timeformat=unixtime&start_hour=2026-12-28T20:00&end_hour=2026-12-28T20:00&hourly=wind_speed_1000hPa,"), true)
+        let found = try WindsAloft.forecast(from: aloft(), for: airport, at: start, retrieved: start)
+        XCTAssertEqual(found.levels, ["030": "3431+04", "060": "3435+00", "090": "3333-05"])
+        XCTAssertThrowsError(try WindsAloft.forecast(from: aloft(), for: airport, at: start.addingTimeInterval(3_600), retrieved: start), "another hour")
+        XCTAssertThrowsError(try WindsAloft.forecast(from: aloft(windUnit: "km/h"), for: airport, at: start, retrieved: start), "another unit")
+        XCTAssertThrowsError(try WindsAloft.forecast(from: Data("{}".utf8), for: airport, at: start, retrieved: start))
+        let high = try XCTUnwrap(AviationWeather.airport(from: Data(#"[{"icaoId":"KHIG","name":"HIGH","source":"FAA","elev":600,"lat":35,"lon":-97,"runways":[]}]"#.utf8), retrieved: .now)) // 1,969 ft
+        XCTAssertNil(try WindsAloft.forecast(from: aloft(), for: high, at: start, retrieved: start).levels["030"], "too close to the ground")
+
+        XCTAssertEqual(WindsAloft.text(fromDeg: 270, speedKt: 15, celsius: 8), "2715+08")
+        XCTAssertEqual(WindsAloft.text(fromDeg: -2, speedKt: 105, celsius: -12), "8605-12")
+        XCTAssertEqual(WindsAloft.text(fromDeg: 40, speedKt: 4, celsius: 0), "9900+00")
+
+        var flight = PlannedFlight(start: start, end: start.addingTimeInterval(7_200))
+        flight.aloftForecast = found
+        XCTAssertEqual(flight.windAloft("060")?.isForecast, true)
+        flight.windsAloft["060"] = "3320-02"
+        XCTAssertEqual(flight.windAloft("060")?.text, "3320-02", "the pilot's own wins")
+        flight.start = start.addingTimeInterval(3_600)
+        XCTAssertNil(flight.windAloft("030"), "the flight was moved")
+    }
+
     func testGeneralForecast() throws {
         let place = try GeneralForecast.place(from: Data(#"{"properties":{"forecastGridData":"https://api.weather.gov/gridpoints/OUN/98,84","timeZone":"America/Chicago"}}"#.utf8))
         XCTAssertEqual(place.url.absoluteString, "https://api.weather.gov/gridpoints/OUN/98,84")

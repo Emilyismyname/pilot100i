@@ -150,7 +150,7 @@ extension AppState {
     }
 
     /// Fills the calculators for this flight from its forecast. The flight that was there is saved first.
-    /// The altimeter setting stays empty unless there is a report from within an hour of the start: no forecast has one.
+    /// No forecast has an altimeter setting. On the day of the flight the newest report's is used, with a label.
     public mutating func prepare(_ flight: PlannedFlight, weather: [String: StationWeather], policy: SchoolPolicy?, fleet: Fleet?, at now: Date) {
         defer { selectAircraft(of: flight, fleet: fleet) }
         // Again for the same flight: only newer weather, and only where the pilot changed nothing.
@@ -194,6 +194,11 @@ extension AppState {
             if let metar = station.metar, abs(metar.observed.timeIntervalSince(time)) <= 3_600 {
                 session[keyPath: end].use(metar)
             } else {
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = station.zone
+                if let report = station.metar, let setting = report.altimeterInHg, calendar.isDate(report.observed, inSameDayAs: flight.start) {
+                    (session[keyPath: end].altimeterInHg, session[keyPath: end].earlierReport) = (setting, report)
+                }
                 session[keyPath: end].oatC = station.hour(at: time)?.tempC
                 let period = station.taf?.periods.first { $0.isPrevailing && $0.from <= time && time < $0.to }
                 (session[keyPath: end].windFromDeg, session[keyPath: end].windSpeedKt, session[keyPath: end].gustKt) = (period?.windFromDeg, period?.windSpeedKt, period?.gustKt)

@@ -282,6 +282,8 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 60), "no weather")
         sleep(5)
         shot("42-today")
+        find(app.buttons["Update this flight"]).tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Filled in at'")).firstMatch.waitForExistence(timeout: 60), "says what it filled in")
         app.swipeUp()
         shot("43-today-prepare")
         toTop()

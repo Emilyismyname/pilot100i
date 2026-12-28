@@ -128,10 +128,18 @@ public struct PlannedFlight: Codable, Identifiable, Equatable, Sendable {
     public var fratAnswers: [String: FratAnswer] = [:]
     /// For the front of the form, looked up by the pilot: "030", "060", "090".
     public var windsAloft: [String: String] = [:]
+    /// Downloaded. Counts only where the pilot entered nothing.
+    public var aloftForecast: AloftForecast?
     public var history: [OutlookSnapshot] = []
     public var changes: [FlightChange] = []
 
     public init(start: Date, end: Date) { (self.start, self.end) = (start, end) }
+
+    public func windAloft(_ level: String) -> (text: String, isForecast: Bool)? {
+        if let own = windsAloft[level], !own.isEmpty { return (own, false) }
+        guard let aloftForecast, aloftForecast.fits(self) else { return nil }
+        return aloftForecast.levels[level].map { ($0, true) }
+    }
 
     public var isInAircraft: Bool { lesson?.isInAircraft ?? true }
     public var isActive: Bool { outcome == nil && !isGoneFromCalendar }

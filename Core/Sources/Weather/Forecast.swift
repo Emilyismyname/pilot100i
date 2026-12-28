@@ -232,6 +232,75 @@ extension AviationWeather {
     }
 }
 
+/// Winds and temperatures aloft for one flight, in the way briefings write them: "2715+08" is from 270° at 15 kt, 8 °C.
+public struct AloftForecast: Codable, Equatable, Sendable {
+    public let airport: String
+    /// The full hour in which the flight starts.
+    public let time: Date
+    public let retrieved: Date
+    /// By level: "030", "060", "090".
+    public let levels: [String: String]
+
+    /// False once the flight was moved.
+    public func fits(_ flight: PlannedFlight) -> Bool { airport == flight.airport && time <= flight.start && flight.start < time.addingTimeInterval(3_600) }
+}
+
+/// Open-Meteo hands out the government's weather models. Free for private apps that name it, no account. Not an official briefing.
+/// The official tables for the U.S. ended on 2026-11-03.
+public enum WindsAloft {
+    public static let levels = ["030", "060", "090"]
+    private static let pressures = [1_000, 950, 925, 900, 850, 800, 750, 700, 650]
+
+    public static func url(_ airport: Airport, at start: Date) -> URL? {
+        guard let latitude = airport.latitude, let longitude = airport.longitude else { return nil }
+        let format = DateFormatter()
+        (format.locale, format.timeZone, format.dateFormat) = (Locale(identifier: "en_US_POSIX"), TimeZone.gmt, "yyyy-MM-dd'T'HH:00")
+        let hour = format.string(from: start), layers = pressures.flatMap { level in ["wind_speed", "wind_direction", "temperature", "geopotential_height"].map { "\($0)_\(level)hPa" } }
+        return URL(string: String(format: "https://api.open-meteo.com/v1/gfs?latitude=%.4f&longitude=%.4f", locale: Locale(identifier: "en_US_POSIX"), latitude, longitude)
+            + "&wind_speed_unit=kn&timeformat=unixtime&start_hour=\(hour)&end_hour=\(hour)&hourly=\(layers.joined(separator: ","))")
+    }
+
+    /// Between two of the model's levels, by their height. A level it does not reach, or within 1,500 ft of the ground, stays empty.
+    public static func forecast(from data: Data, for airport: Airport, at start: Date, retrieved: Date) throws -> AloftForecast {
+        struct Answer: Decodable { let hourly_units: [String: String], hourly: [String: [Double?]] }
+        let unreadable = PerformanceError.invalid("Open-Meteo sent something this app cannot read.")
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data), let seconds = answer.hourly["time"]?.compactMap({ $0 }).first else { throw unreadable }
+        let time = Date(timeIntervalSince1970: seconds)
+        guard time <= start, start < time.addingTimeInterval(3_600) else { throw unreadable }
+        func value(_ name: String, _ level: Int, _ unit: String) throws -> Double? {
+            let key = "\(name)_\(level)hPa"
+            // Another unit than expected would give wrong numbers without anyone noticing.
+            guard answer.hourly_units[key] == unit else { throw unreadable }
+            return answer.hourly[key]?.compactMap { $0 }.first
+        }
+        var points: [(ft: Double, east: Double, north: Double, celsius: Double)] = []
+        for level in pressures {
+            guard let meters = try value("geopotential_height", level, "m"), let from = try value("wind_direction", level, "°"),
+                  let speed = try value("wind_speed", level, "kn"), let celsius = try value("temperature", level, "°C") else { continue }
+            points.append((meters / 0.3048, speed * sin(from * .pi / 180), speed * cos(from * .pi / 180), celsius))
+        }
+        points.sort { $0.ft < $1.ft }
+        var found: [String: String] = [:]
+        for level in levels {
+            guard let hundreds = Double(level), hundreds * 100 >= airport.elevationFt + 1_500 else { continue }
+            func read(_ part: (Int) -> Double) -> Double? { try? interpolate(hundreds * 100, points.indices.map { (points[$0].ft, part($0)) }, input: "Altitude", unit: "ft") }
+            guard let east = read({ points[$0].east }), let north = read({ points[$0].north }), let celsius = read({ points[$0].celsius }) else { continue }
+            found[level] = text(fromDeg: atan2(east, north) * 180 / .pi, speedKt: hypot(east, north), celsius: celsius)
+        }
+        guard !found.isEmpty else { throw unreadable }
+        return AloftForecast(airport: airport.id, time: time, retrieved: retrieved, levels: found)
+    }
+
+    /// Light and variable is 9900. From 100 kt on, 50 is added to the direction. Nil from 200 kt, which this cannot write.
+    static func text(fromDeg: Double, speedKt: Double, celsius: Double) -> String? {
+        let speed = Int(speedKt.rounded()), temperature = String(format: "%+03d", Int(celsius.rounded()))
+        guard speed < 200 else { return nil }
+        if speed < 5 { return "9900" + temperature }
+        let tens = (Int((fromDeg / 10).rounded()) + 35) % 36 + 1 // 1 to 36, north is 36
+        return String(format: "%02d%02d", tens + (speed >= 100 ? 50 : 0), speed % 100) + temperature
+    }
+}
+
 /// The National Weather Service's general forecast for the next week, api.weather.gov. Free, no account.
 public enum GeneralForecast {
     public static func pointURL(_ airport: Airport) -> URL? {

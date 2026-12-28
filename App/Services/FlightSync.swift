@@ -28,11 +28,20 @@ extension AppModel {
         } ?? []
     }
 
-    /// Everything the app can do by itself for one flight. What the pilot entered for it stays.
-    func prepareEverything(_ id: UUID) async {
+    /// Everything the app can do by itself for one flight. What the pilot entered for it stays. Returns what is filled in now.
+    @discardableResult
+    func prepareEverything(_ id: UUID) async -> String {
         while isRefreshing { try? await Task.sleep(for: .milliseconds(300)) }
         await refreshFlights(force: true)
-        if let flight = state[flight: id] { prepare(flight) }
+        guard let flight = state[flight: id] else { return "" }
+        prepare(flight)
+        let departure = state.session.departure
+        var filled: [String] = []
+        if weatherProblem == nil, departure.oatC != nil { filled.append("the newest weather") }
+        if WindsAloft.levels.contains(where: { flight.windAloft($0)?.isForecast == true }) { filled.append("winds aloft") }
+        if let runway = departure.runwayName { filled.append("runway \(runway)") }
+        if let tail = state.selectedProfile?.tailNumber { filled.append(tail) }
+        return filled.isEmpty ? "Nothing could be filled in yet." : "Filled in at \(Date.now.formatted(date: .omitted, time: .shortened)): \(filled.joined(separator: ", "))."
     }
 
     /// Calendar first, because it decides which forecasts are needed.
@@ -52,7 +61,21 @@ extension AppModel {
             current.record(outlook, at: .now)
             if current != state[flight: flight.id] { state[flight: flight.id] = current }
         }
+        await refreshWindsAloft(soon, force: force)
         planReminders()
+    }
+
+    private func refreshWindsAloft(_ flights: [PlannedFlight], force: Bool) async {
+        var failed = false
+        for flight in flights {
+            if !force, let known = flight.aloftForecast, known.fits(flight), Date.now.timeIntervalSince(known.retrieved) < 10 * 60 { continue }
+            guard let airport = state.stationWeather?[flight.airport]?.airport, let url = WindsAloft.url(airport, at: flight.start) else { continue }
+            do {
+                let found = try WindsAloft.forecast(from: await download(url), for: airport, at: flight.start, retrieved: .now)
+                state[flight: flight.id]?.aloftForecast = found
+            } catch { failed = true }
+        }
+        if failed { weatherProblem = [weatherProblem, "The winds aloft could not be downloaded."].compactMap { $0 }.joined(separator: "\n") }
     }
 
     func refreshStations(_ codes: [String]) async {

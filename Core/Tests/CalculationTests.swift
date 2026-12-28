@@ -163,8 +163,6 @@ final class DistanceTests: XCTestCase {
         refused(0, -1, 2_400, 0)
         refused(0, 15, 2_551, 0)
         refused(0, 15, 2_400, -5.1)
-        refused(0, 0, 2_050, 0) // below the lowest weight line once that has left the graph
-        refused(0, 0, 1_999, 0)
         refused(-500, 51, 2_400, 0) // being below sea level does not excuse too much heat, weight or tailwind
         refused(-500, 15, 2_551, 0)
         refused(-500, 15, 1_999, -5.1)
@@ -193,6 +191,26 @@ final class DistanceTests: XCTestCase {
             shows(try at(6_000, 2_400, 20), try at(6_000, 2_400, 15), [wind])
             shows(try at(-500, 1_900, 0), try at(0, 2_000, 0), [altitude, weight])
         }
+    }
+
+    func testTakeoffBelowTheLowestLineShowsTheMostItCanBe() throws {
+        func takeoff(_ altitude: Double, _ oat: Double, _ weight: Double, _ wind: Double) throws -> DistanceResult {
+            try Distance.evaluate(dataset, .takeoff, flapsDeg: 0, over50Ft: true, pressureAltitudeFt: altitude, oatC: oat, weightLb: weight, headwindKt: wind)
+        }
+        // The owner's flight of 2026-12-27. Read by eye off Fig. 5-7: the line from 2,000 ft is at about 1,375 ft at 2,242 lb.
+        let cold = try takeoff(906, 5, 2_242, 0)
+        XCTAssertEqual(cold.distanceFt, 1_375, accuracy: 15)
+        XCTAssertEqual(cold.trace.category, .graphEdge)
+        XCTAssertEqual(cold.trace.warnings, ["\(Int(cold.distanceFt).formatted()) ft or less. The graph has no line for shorter distances."])
+        // At 2,250 lb the graph has both lines. The limit for less weight must not be below that reading.
+        let exact = try takeoff(906, 5, 2_250, 0)
+        XCTAssertEqual(exact.trace.category, .interpolated)
+        XCTAssertGreaterThanOrEqual(cold.distanceFt, exact.distanceFt)
+        XCTAssertLessThanOrEqual(try takeoff(906, 5, 2_242, 6).distanceFt, cold.distanceFt)
+        XCTAssertGreaterThan(try takeoff(906, 5, 2_242, -3).distanceFt, cold.distanceFt, "a tailwind makes it longer")
+        // By eye: that line ends at about 1,090 ft at 2,000 lb. Lighter than the graph goes also says so.
+        XCTAssertEqual(try takeoff(0, 0, 2_000, 0).distanceFt, 1_090, accuracy: 15)
+        XCTAssertEqual(try takeoff(0, 0, 1_999, 0).trace.warnings.count, 2)
     }
 
     func testLandingBelowTheScaleShowsItsBottom() throws {

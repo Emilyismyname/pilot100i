@@ -86,16 +86,15 @@ struct FratSheetView: View {
 
     private func aloft(_ block: FratSheet.Block, _ flight: PlannedFlight) -> some View {
         Section {
-            ForEach(["030", "060", "090"], id: \.self) { level in
-                LabeledContent(level) {
-                    TextField("Such as 2715+08", text: .init(get: { flight.windsAloft[level] ?? "" }, set: { model.state[flight: id]?.windsAloft[level] = $0 }))
-                        .multilineTextAlignment(.trailing).autocorrectionDisabled().accessibilityLabel("Wind and temperature at \(level)")
-                }
+            ForEach(block.lines, id: \.label) { line in
+                SheetLine(line: line)
+                TextField("From your briefing, such as 2715+08", text: .init(get: { flight.windsAloft[line.label] ?? "" }, set: { model.state[flight: id]?.windsAloft[line.label] = $0 }))
+                    .autocorrectionDisabled().accessibilityLabel("Wind and temperature at \(line.label) from your briefing")
             }
         } header: {
             Text(block.title)
         } footer: {
-            Text("Take these from your briefing. The free service for them was switched off.")
+            Text("What you type replaces the computer forecast, which is for the hour the flight starts. Forecast by [Open-Meteo](https://open-meteo.com), CC BY 4.0.")
         }
     }
 

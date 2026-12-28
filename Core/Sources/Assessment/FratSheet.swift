@@ -11,6 +11,8 @@ public struct FratSheet: Equatable, Sendable {
     public struct Load: Hashable, Sendable { public let label, weight, arm, moment: String }
     public struct Block: Hashable, Sendable {
         public let title: String
+        /// In a few words, for "Needs winds aloft".
+        public let name: String
         public let lines: [Line]
     }
 
@@ -22,6 +24,9 @@ public struct FratSheet: Equatable, Sendable {
     /// Belong to the numbers above and go wherever they go, also on paper.
     public let warnings: [String]
     public var missing: Int { (loadProblem == nil ? 0 : 1) + blocks.flatMap(\.lines).filter { $0.value == nil }.count }
+
+    /// The parts that still have empty lines.
+    public var needs: [String] { (loadProblem == nil ? [] : ["weights"]) + blocks.filter { $0.lines.contains { $0.value == nil } }.map(\.name) }
 
     /// Uses the calculators' entries, which must belong to this flight.
     public static func front(_ flight: PlannedFlight, state: AppState, dataset: AircraftDataset, fleet: Fleet?, zone: TimeZone) throws -> FratSheet {
@@ -36,7 +41,7 @@ public struct FratSheet: Equatable, Sendable {
         let format = DateFormatter()
         (format.locale, format.timeZone, format.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, "MM/dd/yyyy")
         let plane = fleet?.aircraft.first { $0.tailNumber == flight.tailNumber }
-        var blocks = [Block(title: "Top", lines: [
+        var blocks = [Block(title: "Top", name: "aircraft", lines: [
             Line(label: "Aircraft", value: flight.tailNumber.map { [plane?.number, $0].compactMap { $0 }.joined(separator: " / ") }, note: flight.tailNumber == nil ? "Enter the tail number in the flight." : nil),
             Line(label: "Date", value: format.string(from: flight.start), note: nil)])]
 
@@ -66,14 +71,14 @@ public struct FratSheet: Equatable, Sendable {
         } catch { loadProblem = error.localizedDescription }
 
         let own = MinimumsProfile.of(flight).flatMap { state.minimums?[$0.rawValue] }, hint = "Set it under More, Personal minimums."
-        blocks.append(Block(title: "Personal minimums", lines: [
+        blocks.append(Block(title: "Personal minimums", name: "personal minimums", lines: [
             entered("Head wind", own?.windKt, "kt", hint, "Your limit for wind with gusts."), entered("X-wind", own?.crosswindKt, "kt", hint), entered("Ceiling", own?.ceilingFt, "ft", hint),
             Line(label: "Visibility", value: own?.visibilitySM.map { "\($0.formatted()) SM" }, note: own?.visibilitySM == nil ? hint : nil)]))
 
         let here = session.departure
         let kind = here.metar == nil && here.oatC != nil ? "Forecast" : nil
-        blocks.append(Block(title: here.identifier.isEmpty ? "Conditions" : "Conditions at \(here.identifier)", lines: [
-            Line(label: "Alt set", value: here.altimeterInHg.map { String(format: "%.2f inHg", $0) }, note: here.altimeterInHg == nil ? "Never forecast. Take it from the ATIS or a report." : nil),
+        blocks.append(Block(title: here.identifier.isEmpty ? "Conditions" : "Conditions at \(here.identifier)", name: "weather", lines: [
+            Line(label: "Alt set", value: here.altimeterInHg.map { String(format: "%.2f inHg", $0) }, note: here.altimeterInHg == nil ? "Never forecast. Take it from the ATIS or a report." : here.altimeterNote),
             line("Surface wind", kind) { try wind(here) }, line("Pressure alt") { "\(whole(try here.pressureAltitudeFt())) ft" },
             line("Headwind") { try headwind(here) }, line("Temperature", kind) {
                 guard let oat = here.oatC else { throw PerformanceError.missingData("Enter temperature.") }
@@ -84,16 +89,19 @@ public struct FratSheet: Equatable, Sendable {
                 return "\(whole(try Atmosphere.densityAltitude(pressureAltitudeFt: here.pressureAltitudeFt(), oatC: oat))) ft"
             }]))
 
-        blocks.append(Block(title: "Wind and temp aloft", lines: ["030", "060", "090"].map { level in
-            let text = flight.windsAloft[level] ?? ""
-            return Line(label: level, value: text.isEmpty ? nil : text, note: text.isEmpty ? "Look it up in your briefing and type it in." : nil)
+        blocks.append(Block(title: "Wind and temp aloft", name: "winds aloft", lines: WindsAloft.levels.map { level -> Line in
+            guard let wind = flight.windAloft(level) else { return Line(label: level, value: nil, note: "Look it up in your briefing and type it in.") }
+            return Line(label: level, value: wind.text, note: wind.isForecast ? "Computer forecast. Compare with your briefing." : nil)
         }))
+        if WindsAloft.levels.contains(where: { flight.windAloft($0)?.isForecast == true }) {
+            warnings.append("Winds aloft are a computer forecast by Open-Meteo, not an official one. Compare them with your briefing.")
+        }
 
         let cruise = Result { () throws -> CruiseResult in
             guard let altitude = session.cruiseAltitudeFt, let oat = session.cruiseOATC else { throw PerformanceError.missingData("Enter cruise altitude and temperature.") }
             return try Cruise.performance(dataset, percentPower: session.cruisePower, pressureAltitudeFt: altitude, oatC: oat)
         }
-        blocks.append(Block(title: "Cruise", lines: [
+        blocks.append(Block(title: "Cruise", name: "cruise", lines: [
             line("%BHP") { "\(try cruise.get().percentPower)" }, line("TAS") { "\(whole(try cruise.get().tasKt)) kt" }, line("RPM") { whole(try cruise.get().rpm) },
             line("Va", "VO at takeoff weight, POH p. \(dataset.maneuveringSpeed.source.page)") {
                 guard let takeoff else { throw PerformanceError.missingData("Needs the takeoff weight.") }
@@ -111,7 +119,7 @@ public struct FratSheet: Equatable, Sendable {
             func distance(_ label: String, _ phase: AircraftDataset.Phase) -> [Line] {
                 let result = Result { try Distance.forFlight(dataset, both, phase, over50Ft: true) }
                 let weight = (phase == .takeoff ? takeoff : landing).map { " at \(whole($0.weightLb)) lb" } ?? ""
-                let edges = (try? result.get())?.trace.warnings ?? [], notes = ["Over 50 ft\(weight)."] + edges
+                let edges = (try? result.get())?.trace.warnings.filter { $0 != airport.altimeterNote } ?? [], notes = ["Over 50 ft\(weight)."] + edges
                 warnings += edges.map { "\(label), \(title): \($0)" }
                 return [line(label, notes.joined(separator: " ")) { "\(whole(try result.get().distanceFt)) ft" },
                         line("x 1.5") { "\(whole(try result.get().withMargin(percent: 50))) ft" },
@@ -120,7 +128,8 @@ public struct FratSheet: Equatable, Sendable {
                             return try result.get().withMargin(percent: 50) > runway ? "Y, longer than the runway" : "N"
                         }]
             }
-            blocks.append(Block(title: "Airport of intended use: \(title)", lines: [
+            if let note = airport.altimeterNote { warnings.append("\(title): \(note)") }
+            blocks.append(Block(title: "Airport of intended use: \(title)", name: "\(name) distances", lines: [
                 line("Hd wnd", airport.runwayName.map { "Runway \($0)" }) { try headwind(airport) }, line("X-wnd") { "\(whole(abs(try airport.windComponents().crosswindKt))) kt" },
                 Line(label: "Rwy lngth", value: airport.runwayLengthFt.map { "\(whole($0)) ft" }, note: airport.runwayLengthFt == nil ? "Choose a runway." : nil)]
                 + distance("T/O dist", .takeoff) + distance("Lndg dist", .landing)))

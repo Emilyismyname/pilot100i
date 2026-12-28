@@ -170,8 +170,17 @@ final class SmartFratTests: XCTestCase {
         (here.identifier, here.elevationFt, here.altimeterInHg, here.oatC, here.runwayMagneticDeg, here.windFromDeg, here.windSpeedKt, here.variationEastDeg) = ("KOUN", 1_000, 28.8557, 30, 270, 280, 20, 10)
         (state.session.departure, state.session.destination, state.session.takeoffFlapsDeg) = (here, here, 25)
         (state.session.pilotLb, state.session.frontPassengerLb, state.session.fuelGal, state.session.taxiFuelLb, state.session.flightBurnGal) = (180, 160, 40, 8, 20)
-        let sheet = try FratSheet.front(flight, state: state, dataset: dataset, fleet: nil, zone: policy.zone)
+        var sheet = try FratSheet.front(flight, state: state, dataset: dataset, fleet: nil, zone: policy.zone)
         XCTAssertEqual(sheet.warnings.filter { $0.contains("Graph stops at 15 kt") }.count, 2, "takeoff and landing, 20 kt on the nose")
+        XCTAssertEqual(sheet.needs, ["personal minimums", "winds aloft", "cruise", "departure distances"], "no runway length")
+        // A computer forecast and an earlier altimeter setting say so, once, also on paper.
+        flight.aloftForecast = AloftForecast(airport: "KOUN", time: flight.start, retrieved: now, levels: ["030": "3431+04", "060": "3435+00", "090": "3333-05"])
+        here.earlierReport = Metar(station: "KOUN", raw: "", observed: now, tempC: 5, altimeterInHg: 28.8557, windSpeedKt: 6, gustKt: nil, windFromDeg: 160)
+        (state.session.departure, state.session.destination) = (here, here)
+        sheet = try FratSheet.front(flight, state: state, dataset: dataset, fleet: nil, zone: policy.zone)
+        XCTAssertFalse(sheet.needs.contains("winds aloft"))
+        XCTAssertEqual(sheet.warnings.filter { $0.contains("Open-Meteo") }.count, 1)
+        XCTAssertEqual(sheet.warnings.filter { $0.contains("altimeter setting is from") }.count, 1)
         XCTAssertTrue(FratSheet.text(sheet, draft(flight), flight: flight).contains("Graph stops at 15 kt"))
     }
 

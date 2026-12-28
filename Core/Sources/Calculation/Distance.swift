@@ -42,16 +42,21 @@ public enum Distance {
         let airport = phase == .takeoff ? state.session.departure : state.session.destination
         guard let oat = airport.oatC else { throw PerformanceError.missingData("Enter temperature.") }
         let loads = try WeightAndBalance.evaluate(dataset, profile: profile, loading: state.loading(dataset))
-        return try evaluate(
+        let result = try evaluate(
             dataset, phase, flapsDeg: flaps, over50Ft: over50Ft, pressureAltitudeFt: airport.pressureAltitudeFt(), oatC: oat,
             weightLb: (phase == .takeoff ? loads.takeoff : loads.landing).weightLb,
             headwindKt: usingWind ? airport.windComponents().headwindKt : 0)
+        guard let note = airport.altimeterNote else { return result }
+        var trace = result.trace
+        trace.warnings.append(note)
+        return DistanceResult(distanceFt: result.distanceFt, trace: trace)
     }
 
     /// Follows the graph's three sections. Between two printed lines the distance is shared out in proportion.
     /// Below the lowest altitude or weight, or above the strongest headwind, the real distance is shorter than at the
     /// graph's edge, so the edge is used and labelled (decision 15). The same goes for a landing shown to be no longer than the bottom
-    /// of the distance scale (decision 16). Anything else off the graph is refused.
+    /// of the distance scale (decision 16), and for a takeoff below the lowest printed line, which shows the most it can be (decision 52).
+    /// Anything else off the graph is refused.
     public static func evaluate(
         _ dataset: AircraftDataset, _ phase: AircraftDataset.Phase, flapsDeg: Int, over50Ft: Bool,
         pressureAltitudeFt: Double, oatC: Double, weightLb: Double, headwindKt: Double
@@ -73,10 +78,13 @@ public enum Distance {
         let atMaxWeight = try readAltitudeLines(lines, pressureAltitudeFt: altitude, oatC: oatC)
         let noWind = try adjust(chart, Reading(ft: atMaxWeight), forWeight: weight)
         var distance = try adjust(chart, noWind, forHeadwind: headwind)
-        if phase == .landing, distance.ft <= chart.minFt {
+        if distance.ft <= chart.minFt {
             distance = Reading(ft: chart.minFt, isAtMost: true)
             edges.append("\(Int(chart.minFt).formatted()) ft or less. The graph stops here.")
-        } else if distance.isAtMost || !(chart.minFt...chart.maxFt).contains(distance.ft) {
+        } else if phase == .takeoff, distance.isAtMost, distance.ft <= chart.maxFt {
+            distance.ft.round(.up)
+            edges.append("\(Int(distance.ft).formatted()) ft or less. The graph has no line for shorter distances.")
+        } else if distance.isAtMost || distance.ft > chart.maxFt {
             throw offChart(chart, headwind == 0 ? "weight" : "wind")
         }
 
@@ -130,9 +138,9 @@ public enum Distance {
         let sorted = lines.sorted { $0.x < $1.x }
         guard let first = sorted.first, let last = sorted.last, distance.ft <= last.x else { throw offChart(chart, section) }
         if distance.ft < first.x {
-            guard chart.phase == .landing else { throw offChart(chart, section) }
             // A shorter distance stays shorter, so the lowest printed line is the most it can be.
-            return Reading(ft: first.y, isAtMost: true)
+            // Less weight or a headwind (lines going down) also never makes it longer than it was. A tailwind does.
+            return Reading(ft: first.y <= first.x ? min(first.y, distance.ft) : first.y, isAtMost: true)
         }
         return Reading(ft: try interpolate(distance.ft, sorted, input: "Distance", unit: "ft"), isAtMost: distance.isAtMost)
     }

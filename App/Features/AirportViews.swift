@@ -117,6 +117,7 @@ struct AtmosphereView: View {
                 }
                 NumericInput(label: "Elevation", unit: "ft", value: airport.elevationFt, range: -300...10_000, step: 10)
                 NumericInput(label: "Altimeter", unit: "inHg", value: airport.altimeterInHg, range: 28...31, step: 0.01, decimals: 2)
+                if let note = airport.wrappedValue.altimeterNote { WarningLabel(text: note) }
                 NumericInput(label: "Temperature", unit: "°C", value: airport.oatC, range: -30...50, decimals: 1)
             }
         }

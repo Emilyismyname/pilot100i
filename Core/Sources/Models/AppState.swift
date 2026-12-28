@@ -37,13 +37,20 @@ public struct AirportConditions: Codable, Equatable, Sendable {
     public var airport: Airport?
     public var runwayName: String?
     public var metar: Metar?
+    /// The report the altimeter setting was borrowed from, because there is none from the time of the flight yet.
+    public var earlierReport: Metar?
 
     public init() {}
 
+    /// Goes wherever a number that uses this altimeter setting goes. Gone once the pilot enters another one.
+    public var altimeterNote: String? {
+        guard let earlierReport, earlierReport.altimeterInHg == altimeterInHg else { return nil }
+        return "The altimeter setting is from the \(earlierReport.observed.formatted(date: .omitted, time: .shortened)) report, not from the time of the flight. Update it before you go."
+    }
+
     public func pressureAltitudeFt() throws -> Double {
-        guard let elevationFt, let altimeterInHg else {
-            throw PerformanceError.missingData("Enter elevation and altimeter setting.")
-        }
+        guard let elevationFt else { throw PerformanceError.missingData("Enter elevation and altimeter setting.") }
+        guard let altimeterInHg else { throw PerformanceError.missingData("Enter the altimeter setting. No forecast has one.") }
         return try Atmosphere.pressureAltitude(elevationFt: elevationFt, altimeterInHg: altimeterInHg)
     }
 
