@@ -27,7 +27,7 @@ The High items in `TASK_BACKLOG.md`. All of them need the owner, an instructor o
 - OU's 28 aircraft on the Aircraft page (decision 33) and a new app icon were merged into `main` on 2026-12-23, at the owner's word and without a complete screen test (see `VALIDATION_REPORT.md`). The app file is on branch `app-file`.
 
 ## Next steps for `main`
-1. Done on 2026-12-23, as the owner reported: installed on the iPhone. Updates: `INSTALL.md`, last section. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i.ipa`.
+1. Done on 2026-12-23, as the owner reported: installed on the iPhone. Updates: `INSTALL.md`, last section. The app file is on branch `app-file`, and a copy is in the owner's Jude Vault, `Files/Pilot100i rev 2.ipa`. Each new build gets the next rev number (`INSTALL.md`).
 2. Try everything on the iPhone: sliders, keyboard, airports without a connection, text size, VoiceOver.
 3. The instructor checks the POH data with the check sheet.
 

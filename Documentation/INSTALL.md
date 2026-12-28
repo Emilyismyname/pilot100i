@@ -7,7 +7,7 @@ Checked on 2026-12-23:
 - AltServer 1.8.7 for Windows does not work on the owner's PC: Smart App Control blocks its signing library `ldid.dll`, which is not signed. Leave Smart App Control on.
 
 ## Make the app file
-`git push -f origin main:build-app`, wait about 3 minutes, `git fetch origin app-file`, then `git show origin/app-file:Pilot100i.ipa > Pilot100i.ipa`. The commit message on `app-file` is the commit it was built from.
+`git push -f origin main:build-app`, wait about 3 minutes, `git fetch origin app-file`, then `git show origin/app-file:Pilot100i.ipa > Pilot100i.ipa`. The commit message on `app-file` is the commit it was built from. In the owner's Jude Vault, `Files`, every build gets the next number and the older ones stay: `Pilot100i rev 2.ipa` (66c283f, 2026-12-28), then rev 3.
 
 ## First time, about 20 minutes, by the owner
 1. On the iMac, go to altstore.io and download **AltServer macOS**. Move it to Applications and open it. A small icon appears in the menu bar at the top.
@@ -16,10 +16,10 @@ Checked on 2026-12-23:
 4. Click the AltServer icon, **Install AltStore**, then the iPhone. Sign in with an Apple ID. A separate free one keeps the main account out of it.
 5. On the iPhone: Settings, General, **VPN & Device Management**, tap the Apple ID, tap **Trust**.
 6. On the iPhone: Settings, Privacy & Security, turn on **Developer Mode**. The iPhone restarts.
-7. Get `Pilot100i.ipa` onto the iPhone: in the OneDrive app, open Jude Vault, Files, `Pilot100i.ipa`, and save it to the Files app.
-8. Open AltStore, **My Apps**, tap **+**, and choose `Pilot100i.ipa`.
+7. Get `Pilot100i.ipa` onto the iPhone: in the OneDrive app, open Jude Vault, Files, the `Pilot100i rev` file with the highest number, and save it to the Files app.
+8. Open AltStore, **My Apps**, tap **+**, and choose that file.
 
 ## Keeping it working
 An app signed with a free Apple ID opens for 7 days. AltStore renews it by itself when the iMac is awake, AltServer is open there and both are on the same Wi-Fi. By hand: AltStore, My Apps, **Refresh All**.
 
-A newer `Pilot100i.ipa` goes over the old one in the same way. Do not delete the app first: that also deletes the aircraft and flights in it.
+A newer rev goes over the old one in the same way. Do not delete the app first: that also deletes the aircraft and flights in it.
