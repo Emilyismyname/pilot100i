@@ -9,7 +9,7 @@ Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`.
 - **Smart FRAT:** `SMART_FRAT.md`. OU's real form was found on its public student page, so the owner's screenshots are only needed to compare.
 - **Code:** `Core/Sources/Assessment` (outlook, FRAT, front sheet, reminders), `Core/Sources/Models/{PlannedFlight,Schedule,SchoolPolicy}.swift`, `Core/Sources/Weather/Forecast.swift`, `App/Services`, `App/Features/{Today,Schedule,Weather,Frat,FratSheet,School}*.swift`.
 
-- **Fewer blank lines on the sheet (2026-12-27, branch `feature/fewer-blanks`, not merged yet):** decisions 52 to 54. Asked for by the owner after using the app on their iPhone. State of testing: `VALIDATION_REPORT.md`.
+- **Fewer blank lines on the sheet (2026-12-27, branch `feature/fewer-blanks`, not merged yet, app file built from 66c283f and in the owner's vault):** decisions 52 to 54. Asked for by the owner after using the app on their iPhone. State of testing: `VALIDATION_REPORT.md`.
 
 ### Next action
 The High items in `TASK_BACKLOG.md`. All of them need the owner, an instructor or a real iPhone.
