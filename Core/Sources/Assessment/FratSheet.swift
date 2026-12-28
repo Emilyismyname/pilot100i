@@ -26,7 +26,9 @@ public struct FratSheet: Equatable, Sendable {
     public var missing: Int { (loadProblem == nil ? 0 : 1) + blocks.flatMap(\.lines).filter { $0.value == nil }.count }
 
     /// The parts that still have empty lines.
-    public var needs: [String] { (loadProblem == nil ? [] : ["weights"]) + blocks.filter { $0.lines.contains { $0.value == nil } }.map(\.name) }
+    public var needs: [String] {
+        (loadProblem == nil ? [] : ["weights"]) + blocks.filter { $0.lines.contains { $0.value == nil } }.map(\.name).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
 
     /// Uses the calculators' entries, which must belong to this flight.
     public static func front(_ flight: PlannedFlight, state: AppState, dataset: AircraftDataset, fleet: Fleet?, zone: TimeZone) throws -> FratSheet {
@@ -129,7 +131,7 @@ public struct FratSheet: Equatable, Sendable {
                         }]
             }
             if let note = airport.altimeterNote { warnings.append("\(title): \(note)") }
-            blocks.append(Block(title: "Airport of intended use: \(title)", name: "\(name) distances", lines: [
+            blocks.append(Block(title: "Airport of intended use: \(title)", name: "distances", lines: [
                 line("Hd wnd", airport.runwayName.map { "Runway \($0)" }) { try headwind(airport) }, line("X-wnd") { "\(whole(abs(try airport.windComponents().crosswindKt))) kt" },
                 Line(label: "Rwy lngth", value: airport.runwayLengthFt.map { "\(whole($0)) ft" }, note: airport.runwayLengthFt == nil ? "Choose a runway." : nil)]
                 + distance("T/O dist", .takeoff) + distance("Lndg dist", .landing)))
