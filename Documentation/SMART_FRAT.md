@@ -12,8 +12,8 @@ Public on OU's student resources page: `risk-management-and-weight-balance.pdf`,
 | Weight and balance table | Calculated. Pilot, passengers and fuel are entered. The Pilot 100i has no baggage station in its POH, so those lines say so |
 | Forward and aft limits | From the POH envelope at takeoff weight |
 | Personal minimums | From the pilot's own list |
-| Altimeter, pressure and density altitude, temperature, wind | Report within an hour of the flight, or forecast. The altimeter is never forecast |
-| Winds aloft 3,000, 6,000, 9,000 ft | By hand. The government service that had them was switched off |
+| Altimeter, pressure and density altitude, temperature, wind | Report within an hour of the flight, or forecast. The altimeter is never forecast: on the day of the flight the newest report's is used, with a label (decision 53) |
+| Winds aloft 3,000, 6,000, 9,000 ft | Computer forecast by Open-Meteo for the hour of the start, labelled, until the pilot types what the briefing says (decision 54) |
 | Cruise power, TAS, RPM | From the cruise calculator |
 | Va | VO from the POH, interpolated for weight as the POH allows |
 | Airports: wind, runway, takeoff and landing distance, times 1.5, longer than the runway? | Calculated, over 50 ft |

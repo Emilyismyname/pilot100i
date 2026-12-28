@@ -202,8 +202,8 @@ final class DistanceTests: XCTestCase {
         XCTAssertEqual(cold.distanceFt, 1_375, accuracy: 15)
         XCTAssertEqual(cold.trace.category, .graphEdge)
         XCTAssertEqual(cold.trace.warnings, ["\(Int(cold.distanceFt).formatted()) ft or less. The graph has no line for shorter distances."])
-        // At 2,250 lb the graph has both lines. The limit for less weight must not be below that reading.
-        let exact = try takeoff(906, 5, 2_250, 0)
+        // Just above 2,250 lb the graph still has both lines. The limit for less weight must not be below that reading.
+        let exact = try takeoff(906, 5, 2_251, 0)
         XCTAssertEqual(exact.trace.category, .interpolated)
         XCTAssertGreaterThanOrEqual(cold.distanceFt, exact.distanceFt)
         XCTAssertLessThanOrEqual(try takeoff(906, 5, 2_242, 6).distanceFt, cold.distanceFt)

@@ -21,7 +21,7 @@ A flight given to Siri and the same one from the calendar (start within 15 minut
 A paper form. OU's public pages have no online version, no login and nowhere to send it, so the app makes a sheet to copy from and never submits anything.
 
 ## Winds aloft
-The free government tables were switched off in 2026 with the model behind them (aviationweather.gov answers with that notice). The pilot types them in from the briefing.
+The free government tables were switched off in 2026 with the model behind them (aviationweather.gov answers with that notice). Since 2026-12-27 the app fills in a computer forecast from Open-Meteo (its GFS forecast, no account), labelled as such. Its terms were read that day: free for private apps without ads or subscriptions, under 10,000 calls a day, named with CC BY 4.0. The pilot can type over it from the briefing.
 
 ## Apple, with a free Apple ID
 | Feature | Possible |

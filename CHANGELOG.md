@@ -1,9 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Takeoff in cool weather at light weights shows "... ft or less" from the lowest line of the POH graph instead of a blank.
+- On the day of the flight, takeoff, landing and altitudes use the newest report's altimeter setting until there is one for the time of the flight. A label with the time of the report goes with it, also on paper.
+- Winds and temperatures aloft at 3,000, 6,000 and 9,000 ft are filled in from a computer forecast by Open-Meteo, labelled. What you type from your briefing replaces them.
+- Today says what a flight still needs, such as "Needs winds aloft", instead of counting empty lines.
 - Smart FRAT: the app fills in what it can of OU's risk form for your next flight and shows where each answer comes from. You confirm those and answer the rest one by one. If the forecast changes later, the row asks for another look.
 - Copy to paper: both sides of OU's real form in its own order, front with weight and balance, wind, cruise and distances times 1.5, back with the FRAT points. Print it or share it as PDF.
-- "Prepare everything" on Today gets the weather, fills in the form and starts the calculators in one tap.
+- "Update this flight" on Today gets the weather, puts it into the calculators and says what it filled in.
 - Reminders the evening before, three hours before and after a flight, if you want them.
 - My flight hours, OU's 84 approved cross-country airports, and the same flight at other times of the day.
 - Choose the app's color, crimson too. Maneuver lessons show OU's lowest heights, also as altimeter readings.

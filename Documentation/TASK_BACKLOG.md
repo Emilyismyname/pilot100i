@@ -30,7 +30,7 @@
 - iCloud sync, push notifications: paid Apple program
 - NOTAMs: no free source without an account was found yet
 - PRFs: documents missing
-- Winds aloft: the free service was switched off in 2026
+- Official winds aloft: the U.S. tables ended on 2026-11-03. The app uses a computer forecast instead (decision 54)
 - Which cruise speed is right (U1), "Archer III" label (U9): instructor
 
 ## Completed

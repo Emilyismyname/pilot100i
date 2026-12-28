@@ -53,6 +53,9 @@
 | 49 | Reminders only after the pilot says yes, and without any answers in them | A lock screen can be read by others |
 | 50 | "My usual numbers" fill weight, fuel, taxi fuel, burn, flaps and cruise into a new flight. The sheet then says to compare the fuel with what is on board | One entry instead of many on every flight. They are the pilot's own numbers |
 | 51 | Newer weather replaces only what the pilot did not touch. Two days ahead the wind comes from the general forecast | Old weather on the sheet would be wrong, and typed values must win |
+| 52 | A takeoff below the lowest printed line of its graph shows the value on that line as "or less", labelled. Landing keeps decision 16 | Owner's decision, 2026-12-27. Before, flaps-up distances were blank below about 20 °C at training weights. A shorter distance stays shorter through the graph, so the real one cannot be longer |
+| 53 | On the day of the flight the newest report's altimeter setting is used when none is from within an hour of the start or end. Its time goes with every number that uses it | Owner's decision, 2026-12-27. Otherwise the landing half of the sheet stayed blank until the flight was nearly over |
+| 54 | Winds aloft come from Open-Meteo, labelled as a computer forecast to compare with the briefing. Typed values win. Nothing within 1,500 ft of the ground | Owner's decision, 2026-12-27. The official U.S. tables ended on 2026-11-03. Free for private apps without ads or subscriptions, if named (CC BY 4.0) |
 
 Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 51 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
 
