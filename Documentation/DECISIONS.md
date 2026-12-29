@@ -62,6 +62,7 @@
 | 58 | Takeoff and landing colder than the graph use its coldest temperature, labelled. A landing below the lowest printed line shows the most it can be, like a takeoff (replaces the refusal in 16 and 52) | Owner's decision, 2026-12-28. Every line of the six graphs gets shorter when colder and none cross, so the real distance cannot be longer. Before, all distances were blank below about -2 °C at Norman |
 | 59 | The syllabus is the pilot's own PDF, read on the device each time and never saved as text, sent or put in the repository. Only its own words are shown, and missing parts are named | Owner's rules, 2026-12-28. Tests and pictures use a made-up syllabus |
 | 60 | The next lesson is suggested after a completed flight, the same one again after any other outcome. The pilot always chooses | Owner's request, 2026-12-28. The second half is Claude's |
+| 61 | Build and test on the owner's iMac first, GitHub second | Owner's decision, 2026-12-29, to save time. The iMac now has macOS 15 and Xcode 26.3, which replaces what decision 12 says about it. It is never a GitHub runner, because the repository is public |
 
 Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 51 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
 

@@ -48,8 +48,14 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 - Will not pay for anything (decision 12).
 - Signs in to accounts and enters passwords themselves.
 
+## Building on the owner's iMac (since 2026-12-29)
+2017 Intel iMac, macOS 15.8.5, Xcode 26.3, iOS 26.3.1 simulator, iPhone 17 Pro. Never update macOS there without asking the owner. Everything runs through `Tools/imac.sh`.
+- **`testXWidget` fails there:** the simulator's own Home Screen (SpringBoard) crashed in both runs when the widget was added. The preview before that shows the flight correctly. Check the widget on GitHub or the real iPhone.
+- **The app sometimes does not come to rest.** On 2026-12-29, in the first run, every step on the cruise page waited 60 seconds, 20 minutes in all, until the test left the page. The second run had none of it. Same symptom as at da4eed3 on Weight and balance. Cause unknown. Look for `App animations complete notification not received` in the log.
+- The first run after a new simulator fails while it sets itself up. Run it again.
+
 ## Things that cost time
-- Smart App Control blocks Swift on the PC. Leave it on. GitHub's Mac is the compiler. To see why a run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
+- Smart App Control blocks Swift on the PC. Leave it on. The iMac and GitHub's Macs compile. To see why a GitHub run failed: open its job page while signed in and fetch the `data-log-url` of the failed `check-step`.
 - The repository is public since 2026-12-23, and GitHub does not charge public repositories for its standard Mac runners. On 2026-12-23 the Apple-chip runners (`macos-latest`) were full, and jobs failed after 15 minutes with "not acquired by Runner". So CI and the app file use `macos-26-intel`, where installing XcodeGen alone takes 12 minutes. The walkthrough needs `macos-latest`, about 13 minutes: on Intel the simulator is so slow that typed digits get lost and it fails. Put `[skip ci]` in documentation-only commits.
 - A fast compile check without touching `shots`: push a throwaway branch `feature/...` whose `ci.yml` says `macos-latest`. About 2 minutes when Apple-chip Macs are free. Delete the branch afterwards.
 - `shots` and `screenshots` are shared by all sessions. The last run to finish wins.

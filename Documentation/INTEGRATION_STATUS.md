@@ -37,6 +37,6 @@ From Apple's table of supported capabilities for iOS, column for a free account,
 | | |
 |---|---|
 | Windows PC | Smart App Control blocks Swift. Editing, Python checks and Git only |
-| Owner's iMac (macOS 13.7) | Too old for the Xcode this project needs |
-| GitHub's Macs | Compile, test, photograph and build the app file, free for a public repository |
+| Owner's iMac (macOS 15.8.5, Xcode 26.3) | Compiles, tests, photographs and builds the app file with `Tools/imac.sh`. Used first. Not for the widget test |
+| GitHub's Macs | Backup. Compile, test, photograph and build the app file, free for a public repository |
 | Oldest iOS | 17.0, unchanged |

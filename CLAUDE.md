@@ -5,13 +5,14 @@ Native iPhone and iPad planning aid for flight training at OU in the Piper Pilot
 Starting a new session: read `Documentation/PROJECT_STATUS.md` first.
 
 ## Commands
-- Core tests: `swift test --package-path Core`. **Blocked on the owner's PC**: Smart App Control refuses the unsigned Swift toolchain. Do not work around it. Use CI, or ask the owner.
+- **On the owner's iMac, use `Tools/imac.sh` first and GitHub second** (decision 61): `check` (core tests and app build, 2 minutes), `app-file` (unsigned .ipa in `/tmp/pilot100i-app-file`, 2 minutes), `shots` (screen test, pictures in `/tmp/shots`, about 32 minutes, one run at a time). `testXWidget` cannot pass there, see `Documentation/PROJECT_STATUS.md`.
+- Core tests: `swift test --package-path Core`. **Blocked on the owner's PC**: Smart App Control refuses the unsigned Swift toolchain. Do not work around it. Use the iMac or CI.
 - Maths check without Swift: `python Tools/check_maths.py`
 - Distance graphs: `python -X utf8 Tools/digitize_charts.py <POH pdf> <empty work folder>` rewrites `distanceCharts` in the dataset (about a minute, Windows). Then run `check_maths.py`.
 - Transcription check: `python Tools/check_cruise_tables.py <POH pdf>`
-- App pictures: first check with `gh run list --branch shots` that no other session's run is going, then `git push -f origin <branch>:shots`, then fetch branch `screenshots` (pictures and `log.txt`, about 5 minutes). Look at the pictures, a pass is not enough.
-- App file for a real iPhone (unsigned): `git push -f origin main:build-app`, then fetch branch `app-file` (about 3 minutes).
-- App (macOS only): `xcodegen`, then build scheme `Pilot100i`. The owner works on Windows and their iMac is too old for this project, so CI (`.github/workflows/ci.yml`) is the only app compiler so far.
+- App pictures on GitHub: first check with `gh run list --branch shots` that no other session's run is going, then `git push -f origin <branch>:shots`, then fetch branch `screenshots` (pictures and `log.txt`, about 5 minutes). Look at the pictures, a pass is not enough.
+- App file for a real iPhone (unsigned) on GitHub: `git push -f origin main:build-app`, then fetch branch `app-file` (about 3 minutes).
+- App (macOS only): `xcodegen`, then build scheme `Pilot100i`. The iMac has Xcode 26.3 since 2026-12-29. CI (`.github/workflows/ci.yml`) is the backup.
 - On Windows the project path can hit the 260-character limit. Keep file names short.
 
 ## Rules that must not be broken
