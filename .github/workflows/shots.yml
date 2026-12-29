@@ -25,6 +25,8 @@ jobs:
       - shell: bash
         run: |
           udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          # Ready before the first test. Otherwise a busy Mac takes too long to open the app.
+          xcrun simctl bootstatus "$udid" -b
           xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i ${{ matrix.only }} -destination "id=$udid" -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -default-test-execution-time-allowance 1500 CODE_SIGN_IDENTITY=- 2>&1 | tee /tmp/full.log
       - if: always()
         run: |
