@@ -9,7 +9,7 @@ Checked on 2026-12-23:
 ## Make the app file
 On the iMac: `Tools/imac.sh app-file`, about 2 minutes, makes `/tmp/pilot100i-app-file/Pilot100i.ipa`.
 
-On GitHub: `git push -f origin main:build-app`, wait about 3 minutes, `git fetch origin app-file`, then `git show origin/app-file:Pilot100i.ipa > Pilot100i.ipa`. The commit message on `app-file` is the commit it was built from. In the owner's Jude Vault, `Files`, every build gets the next number and the older ones stay: `Pilot100i rev 2.ipa` (66c283f, 2026-12-28), then rev 3.
+On GitHub: `git push -f origin main:build-app`, wait about 3 minutes, `git fetch origin app-file`, then `git show origin/app-file:Pilot100i.ipa > Pilot100i.ipa`. The commit message on `app-file` is the commit it was built from. In the owner's Jude Vault, `Files`, every build gets the next number and the older ones stay: `Pilot100i rev 2.ipa` (66c283f, 2026-12-28), `Pilot100i rev 3.ipa` (942cde5, 2026-12-29, built on the iMac), then rev 4.
 
 ## First time, about 20 minutes, by the owner
 1. On the iMac, go to altstore.io and download **AltServer macOS**. Move it to Applications and open it. A small icon appears in the menu bar at the top.
