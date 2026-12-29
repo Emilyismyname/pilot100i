@@ -14,7 +14,7 @@ struct Pilot100iApp: App {
                 .tint(model.state.accent?.color)
                 .onChange(of: phase, initial: true) {
                     // Without a connection the old report stays, with its age.
-                    guard phase == .active else { return model.planReminders() }
+                    guard phase == .active else { model.planReminders(); return model.updateWidget() }
                     Task { await model.refreshFlights(force: false) }
                     if model.state.refreshesWeather == true { Task { try? await model.refreshWeather() } }
                 }
@@ -41,6 +41,8 @@ final class AppModel {
     var skippedEvents = 0
     /// The tab on screen, so that Siri can open one.
     var tab = "Today"
+    /// The flight whose risk form is being gone through, from Siri or a button.
+    var fratRun: UUID?
     private(set) var canSave = false
     private(set) var lastSaveFailed = false
     private let store = StateStore(url: URL.applicationSupportDirectory.appending(path: "state.json"))

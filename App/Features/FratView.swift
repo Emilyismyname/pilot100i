@@ -113,7 +113,7 @@ struct FratView: View {
     }
 }
 
-private struct FratScore: View {
+struct FratScore: View {
     let draft: Frat.Draft
     let frat: Frat
 
@@ -173,6 +173,8 @@ struct FratQuestions: View {
     @State private var index = 0
     let id: UUID
     let rows: [String]
+    /// What comes after the last row, instead of closing.
+    var finished: (() -> Void)?
 
     var body: some View {
         NavigationStack {
@@ -239,15 +241,16 @@ struct FratQuestions: View {
     }
 
     private func next() {
-        if index + 1 < rows.count { index += 1 } else { dismiss() }
+        if index + 1 < rows.count { index += 1 } else if let finished { finished() } else { dismiss() }
     }
 }
 
 /// Everything the app filled in, with where it comes from, to confirm at once.
-private struct FratConfirmView: View {
+struct FratConfirmView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let id: UUID
+    var finished: (() -> Void)?
 
     var body: some View {
         List {
@@ -259,7 +262,7 @@ private struct FratConfirmView: View {
                 Section {
                     Button("These \(entries.count) are right") {
                         for entry in entries { model.state[flight: id]?.answer(entry, points: entry.suggestion?.points, at: .now) }
-                        dismiss()
+                        if let finished { finished() } else { dismiss() }
                     }
                     .bold()
                 }

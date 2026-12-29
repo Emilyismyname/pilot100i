@@ -18,6 +18,7 @@ struct RootView: View {
             guard let field = note.object as? UITextField else { return }
             DispatchQueue.main.async { field.selectAll(nil) }
         }
+        .sheet(isPresented: $model.fratRun.isPresent) { if let id = model.fratRun { FratRun(id: id) } }
         .alert("Attention", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
             Button("OK") {}
         } message: {
@@ -81,5 +82,13 @@ struct MoreView: View {
             }
             Section { NavigationLink("Settings") { SettingsView().navigationTitle("Settings") } }
         }
+    }
+}
+
+private extension Optional {
+    /// For a sheet. Closing it sets nil.
+    var isPresent: Bool {
+        get { self != nil }
+        set { if !newValue { self = nil } }
     }
 }

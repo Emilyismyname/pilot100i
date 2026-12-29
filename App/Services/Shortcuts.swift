@@ -1,5 +1,6 @@
 import AppIntents
 import PerformanceCore
+import UserNotifications
 
 /// The lessons Siri offers. A copy, because the system only reads such lists from the app itself.
 enum LessonChoice: String, AppEnum {
@@ -70,16 +71,118 @@ struct NextFlightIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let model = AppModel.shared
         guard let flight = model.nextFlight else { return .result(dialog: "You have no flight on the schedule.") }
-        // Siri waits a few seconds only, so this uses the last download and says how old it is.
-        var text = "Your next flight is \(flight.name) on \(flight.start.formatted(date: .complete, time: .shortened))."
-        if let outlook = model.outlook(for: flight), let retrieved = model.state.stationWeather?[flight.airport]?.retrieved {
-            text += " The outlook is \(outlook.status.title.lowercased())"
-            if let concern = outlook.concern { text += ", because of \(concern.name.lowercased())" }
-            text += ". Weather from \(retrieved.ago). This is not a go decision."
-        } else {
-            text += " Open the app to get its weather."
+        // Uses the last download, so it answers at once, and says how old it is.
+        return .result(dialog: "\(model.spokenOutlook(flight))")
+    }
+}
+
+/// Works with the app closed, so the pilot can let the Shortcuts app run it at set times.
+struct CheckFlightIntent: AppIntent {
+    static let title: LocalizedStringResource = "Check my next flight"
+    static let description = IntentDescription("Gets the newest weather without opening the app and tells you the outlook and what changed. Made for an automation, such as every day at 6 AM.")
+
+    @Parameter(title: "Show a notification", description: "Only for a flight within the next two days.", default: true) var notifies: Bool
+
+    init() {}
+    init(notifies: Bool) { self.notifies = notifies }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        model.readCalendar()
+        guard let id = model.nextFlight?.id else { return .result(dialog: "You have no flight on the schedule.") }
+        let before = model.state[flight: id]?.history.last?.status
+        await model.refreshInTime()
+        guard let flight = model.state[flight: id], flight.isActive else { return .result(dialog: "Your next flight is no longer on the schedule. Open the app.") }
+        let text = model.spokenOutlook(flight, before: before)
+        if notifies, flight.start < .now.addingTimeInterval(48 * 3_600) {
+            let content = UNMutableNotificationContent()
+            (content.title, content.body, content.sound) = (model.outlook(for: flight)?.status.title ?? "Your next flight", text, .default)
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "check", content: content, trigger: nil))
         }
         return .result(dialog: "\(text)")
+    }
+}
+
+/// Opens the app and goes through the whole form. Only the pilot answers what only the pilot can know.
+struct CompleteFratIntent: AppIntent {
+    static let title: LocalizedStringResource = "Complete my FRAT"
+    static let description = IntentDescription("Opens the app, fills in what it can and asks you the rest, one question after the other.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let model = AppModel.shared
+        guard let flight = model.nextFlight else { throw ShortcutProblem("You have no flight on the schedule. Add one first.") }
+        model.tab = "Today"
+        model.fratRun = flight.id
+        return .result()
+    }
+}
+
+struct FlightNumbersIntent: AppIntent {
+    static let title: LocalizedStringResource = "Takeoff and landing numbers"
+    static let description = IntentDescription("Reads out distances, winds, weight and balance and every warning for your next flight.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        guard let flight = model.nextFlight else { return .result(dialog: "You have no flight on the schedule.") }
+        guard let sheet = try? model.fratFront(for: flight) else { return .result(dialog: "The numbers for \(flight.name) are not filled in yet. Say: Prepare my next flight in Pilot 100i.") }
+        let isOld = model.state.hasNewerForecast(for: flight, weather: model.state.stationWeather ?? [:])
+        return .result(dialog: "For \(flight.name). \(sheet.spoken)\(isOld ? " There is newer weather than in these numbers. Open the app to put it in." : "")")
+    }
+}
+
+struct AircraftOptions: DynamicOptionsProvider {
+    @MainActor
+    func results() async throws -> [String] { AppModel.shared.fleet?.aircraft.map { "\($0.number), \($0.tailNumber)" } ?? [] }
+}
+
+struct ChangeAircraftIntent: AppIntent {
+    static let title: LocalizedStringResource = "Change my aircraft"
+    static let description = IntentDescription("Puts another OU aircraft in your next flight, after you say yes.")
+
+    @Parameter(title: "Aircraft", description: "Such as Crimson 15 or N240U.", requestValueDialog: "Which aircraft? Say its number, such as Crimson 15.", optionsProvider: AircraftOptions()) var aircraft: String
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        guard let old = model.nextFlight else { throw ShortcutProblem("You have no flight on the schedule.") }
+        guard let plane = model.fleet?.aircraft(spoken: aircraft) else { throw $aircraft.needsValueError("I did not find that one in OU's list. Which aircraft?") }
+        guard plane.tailNumber != old.tailNumber else { return .result(dialog: "\(old.name) already has \(plane.number), \(plane.tailNumber).") }
+        guard try await $aircraft.requestConfirmation(for: aircraft, dialog: "Change \(old.name) from \(old.tailNumber ?? "no aircraft") to \(plane.number), \(plane.tailNumber)?") else { return .result(dialog: "Nothing was changed.") }
+        // The app may have changed something while Siri waited.
+        guard var flight = model.state[flight: old.id] else { throw ShortcutProblem("That flight is gone.") }
+        var edited = flight
+        edited.tailNumber = plane.tailNumber
+        flight.apply(edited, at: .now)
+        model.state[flight: flight.id] = flight
+        if model.state.session.plannedFlightID == flight.id { model.prepare(flight) }
+        guard model.canSave, !model.lastSaveFailed else { throw ShortcutProblem("The change could not be saved. Open the app.") }
+        return .result(dialog: "\(flight.name) now has \(plane.number), \(plane.tailNumber). Check its weight and balance and its squawks again.")
+    }
+}
+
+struct ChangeFuelIntent: AppIntent {
+    static let title: LocalizedStringResource = "Change my fuel"
+    static let description = IntentDescription("Sets the usable fuel for your next flight, after you say yes.")
+
+    @Parameter(title: "Usable fuel, gallons", requestValueDialog: "How many gallons of usable fuel are on board?") var gallons: Double
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let model = AppModel.shared
+        guard let flight = model.nextFlight, let dataset = model.dataset else { throw ShortcutProblem("You have no flight on the schedule.") }
+        guard model.state.session.plannedFlightID == flight.id else { throw ShortcutProblem("The numbers for \(flight.name) are not filled in yet. Say: Prepare my next flight in Pilot 100i.") }
+        guard (0...dataset.limits.usableFuelGal).contains(gallons) else { throw $gallons.needsValueError("The tanks hold \(dataset.limits.usableFuelGal.formatted()) usable gallons. How many are on board?") }
+        guard try await $gallons.requestConfirmation(for: gallons, dialog: "Set usable fuel for \(flight.name) to \(gallons.formatted()) gallons?") else { return .result(dialog: "Nothing was changed.") }
+        guard model.state.session.plannedFlightID == flight.id else { throw ShortcutProblem("Another flight is open in the calculators now. Nothing was changed.") }
+        model.state.session.fuelGal = gallons
+        guard model.canSave, !model.lastSaveFailed else { throw ShortcutProblem("The change could not be saved. Open the app.") }
+        let sheet = try? model.fratFront(for: flight)
+        let balance = sheet?.loadProblem ?? (sheet?.isWithinLimits == true ? "Weight and balance is within the limits." : "Weight and balance is outside the limits. Open the app.")
+        return .result(dialog: "Usable fuel is now \(gallons.formatted()) gallons. \(balance)")
     }
 }
 
@@ -114,6 +217,14 @@ struct FratProgressIntent: AppIntent {
     }
 }
 
+extension AppModel {
+    func spokenOutlook(_ flight: PlannedFlight, before: OutlookStatus? = nil) -> String {
+        let station = state.stationWeather?[flight.airport]
+        let problem = weatherProblem != nil || station?.missing.isEmpty == false ? "Some of the weather could not be downloaded." : nil
+        return Spoken.outlook(flight, outlook(for: flight).map { ($0.status, $0.concern?.name) }, before: before, retrieved: station?.retrieved, problem: problem, at: .now)
+    }
+}
+
 struct ShortcutProblem: Error, CustomLocalizedStringResourceConvertible {
     let text: String
     init(_ text: String) { self.text = text }
@@ -121,7 +232,18 @@ struct ShortcutProblem: Error, CustomLocalizedStringResourceConvertible {
 }
 
 struct FlightShortcuts: AppShortcutsProvider {
+    /// The system takes ten at most. "FRAT" is also a name of the app (Support/App-Info.plist), so "Complete my FRAT" is enough.
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: CompleteFratIntent(), phrases: ["Complete my FRAT in \(.applicationName)", "Let's complete my FRAT in \(.applicationName)", "Complete my \(.applicationName)", "Let's complete my \(.applicationName)", "Do my \(.applicationName)"],
+                    shortTitle: "Complete my FRAT", systemImageName: "checkmark.circle")
+        AppShortcut(intent: CheckFlightIntent(notifies: false), phrases: ["Check my next flight in \(.applicationName)", "Check my flight in \(.applicationName)"],
+                    shortTitle: "Check my flight", systemImageName: "cloud.sun")
+        AppShortcut(intent: FlightNumbersIntent(), phrases: ["Takeoff numbers in \(.applicationName)", "Read my numbers in \(.applicationName)", "Landing numbers in \(.applicationName)"],
+                    shortTitle: "Takeoff numbers", systemImageName: "ruler")
+        AppShortcut(intent: ChangeAircraftIntent(), phrases: ["Change my aircraft in \(.applicationName)", "Change my plane in \(.applicationName)"],
+                    shortTitle: "Change my aircraft", systemImageName: "airplane")
+        AppShortcut(intent: ChangeFuelIntent(), phrases: ["Change my fuel in \(.applicationName)", "Set my fuel in \(.applicationName)"],
+                    shortTitle: "Change my fuel", systemImageName: "fuelpump")
         AppShortcut(intent: ScheduleFlightIntent(), phrases: ["Schedule a flight in \(.applicationName)", "Add a flight to \(.applicationName)", "New flight in \(.applicationName)"],
                     shortTitle: "Schedule a flight", systemImageName: "calendar.badge.plus")
         AppShortcut(intent: NextFlightIntent(), phrases: ["What is my next flight in \(.applicationName)", "Next flight in \(.applicationName)", "Flight outlook in \(.applicationName)"],

@@ -20,6 +20,11 @@ jobs:
         run: |
           mkdir -p /tmp/out/Payload && cd /tmp/out
           cp -R /tmp/build/Build/Products/Release-iphoneos/Pilot100i.app Payload/
+          # AltStore only gives the app and its widget their shared place when the file asks for it.
+          for part in Payload/Pilot100i.app/PlugIns/Pilot100iWidget.appex Payload/Pilot100i.app; do
+            codesign -f -s - --entitlements "$GITHUB_WORKSPACE/Support/Shared.entitlements" "$part"
+            codesign -d --entitlements - --xml "$part" | grep -q group.com.example.pilot100i
+          done
           plutil -p Payload/Pilot100i.app/Info.plist | grep -E 'MinimumOSVersion|CFBundleIdentifier|CFBundleShortVersionString'
           zip -qr Pilot100i.ipa Payload && rm -r Payload
           git init -q -b app-file && git add .

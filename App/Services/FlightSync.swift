@@ -1,5 +1,6 @@
 import Foundation
 import PerformanceCore
+import WidgetKit
 
 /// Keeps the schedule and its forecasts current.
 extension AppModel {
@@ -63,6 +64,31 @@ extension AppModel {
         }
         await refreshWindsAloft(soon, force: force)
         planReminders()
+        updateWidget()
+    }
+
+    /// For Siri and automations, which are stopped after about half a minute. What is not here by then stays as it was.
+    func refreshInTime() async {
+        let work = Task {
+            while isRefreshing, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
+            await refreshFlights(force: true)
+        }
+        let limit = Task {
+            try await Task.sleep(for: .seconds(20))
+            work.cancel()
+        }
+        await work.value
+        if work.isCancelled { weatherProblem = "Not all the weather could be downloaded in time." }
+        limit.cancel()
+    }
+
+    func updateWidget() {
+        guard let policy, canSave else { return }
+        let engine = OutlookEngine(policy: policy, crosswindLimitKt: dataset?.demonstratedCrosswindKt), state = state
+        let moments = state.widgetMoments(at: .now) { flight, time in
+            engine.evaluate(flight, weather: state.stationWeather ?? [:], minimums: state.minimums ?? [:], isStudentPilot: state.isStudentPilot, now: time)
+        }
+        if WidgetStore.save(moments) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     private func refreshWindsAloft(_ flights: [PlannedFlight], force: Bool) async {
@@ -116,6 +142,7 @@ extension AppModel {
             station.timeZone = place.timeZone ?? station.timeZone
             if let hours = await attempt("general forecast", { try GeneralForecast.hours(from: await self.download(place.url)) }) { station.hours = hours }
         }
+        guard !Task.isCancelled else { return }
         (station.missing, station.retrieved) = (missing, .now)
         weatherProblem = missing.isEmpty ? nil : "Not downloaded for \(code): \(missing.joined(separator: ", "))."
         state.stationWeather = (state.stationWeather ?? [:]).merging([code: station]) { $1 }

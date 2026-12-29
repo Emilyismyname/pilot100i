@@ -1,35 +1,6 @@
 import PerformanceCore
 import SwiftUI
 
-extension OutlookStatus {
-    var title: String {
-        switch self {
-        case .favorable: "Favorable"
-        case .marginal: "Marginal"
-        case .unfavorable: "Unfavorable"
-        case .insufficient: "Not enough information"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .favorable: .green
-        case .marginal: .yellow
-        case .unfavorable: .red
-        case .insufficient: .gray
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .favorable: "checkmark.circle.fill"
-        case .marginal: "exclamationmark.triangle.fill"
-        case .unfavorable: "xmark.octagon.fill"
-        case .insufficient: "questionmark.circle.fill"
-        }
-    }
-}
-
 /// The colors pilots know: VFR green, MVFR blue, IFR red, LIFR magenta. Always with the word.
 struct CategoryBadge: View {
     let category: String

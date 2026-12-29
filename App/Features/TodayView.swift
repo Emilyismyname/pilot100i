@@ -105,6 +105,7 @@ struct FlightSections: View {
         if flight.isInAircraft {
             Section {
                 Button { Task { updated = await model.prepareEverything(flight.id) } } label: { Label("Update this flight", systemImage: "arrow.clockwise") }.bold().disabled(model.isRefreshing)
+                Button { model.fratRun = flight.id } label: { Label("Complete my FRAT", systemImage: "checklist") }.bold()
                 if let updated { Text(updated).font(.footnote).foregroundStyle(.secondary) }
                 NavigationLink { ChecklistView(id: flight.id) } label: { LabeledContent("Checklist", value: "\(flight.tasks.filter(flight.doneTasks.contains).count) of \(flight.tasks.count)") }
                 NavigationLink { FratView(id: flight.id) } label: { LabeledContent("Risk form (FRAT)", value: frat) }

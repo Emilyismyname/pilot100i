@@ -36,6 +36,7 @@ struct SettingsView: View {
                 Toggle("Reminders about my flights", isOn: .init(get: { model.state.wantsReminders == true }, set: { isOn in
                     if isOn { Task { await model.turnOnReminders() } } else { model.state.wantsReminders = false; model.planReminders() }
                 }))
+                NavigationLink("Siri and automatic checks") { SiriHelpView() }
             }
             Section {
                 Toggle("Refresh weather when the app opens", isOn: .init(get: { model.state.refreshesWeather ?? false }, set: { model.state.refreshesWeather = $0 }))

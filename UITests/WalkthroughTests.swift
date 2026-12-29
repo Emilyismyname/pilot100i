@@ -354,6 +354,19 @@ final class WalkthroughTests: XCTestCase {
         find(app.buttons["Update this flight"]).tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Filled in at'")).firstMatch.waitForExistence(timeout: 60), "says what it filled in")
         shot("48b2-updated")
+        // What "Hey Siri, complete my FRAT" opens.
+        find(app.buttons["Complete my FRAT"]).tap()
+        let option = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' points'")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 90), "asks the first question")
+        shot("48d-run-question")
+        for _ in 0..<22 where app.staticTexts["The words and points are the form's own."].waitForExistence(timeout: 2) { option.tap() }
+        let right = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'are right'")).firstMatch
+        if right.waitForExistence(timeout: 2) { find(right).tap() } // only if the forecast changed since
+        expect("more on the day of the flight")
+        expect("Front of the sheet")
+        shot("48e-run-result")
+        app.buttons["Done"].firstMatch.tap()
+        toTop()
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance,'")).firstMatch).tap()
         shot("48c-performance")
         app.buttons["Flight summary"].firstMatch.tap()
@@ -439,6 +452,50 @@ final class WalkthroughTests: XCTestCase {
     }
 
     /// Runs after that and goes on from the walkthrough's flight.
+    /// Puts the widget on the simulator's Home Screen.
+    func testXWidget() throws {
+        app.launch()
+        app.buttons["Add a flight"].tap()
+        choose("Lesson", "Commercial maneuvers")
+        choose("Flight rules", "VFR")
+        choose("Crew", "Dual")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Weather from'")).firstMatch.waitForExistence(timeout: 60), "no weather")
+        sleep(5)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 2)
+        if home.buttons["Edit"].waitForExistence(timeout: 5) { home.buttons["Edit"].tap() }
+        shot("60-home-edit")
+        let add = home.buttons["Add Widget"].firstMatch
+        if add.waitForExistence(timeout: 5) { add.tap() }
+        let search = home.searchFields.firstMatch
+        if search.waitForExistence(timeout: 10) { search.tap(); home.typeText("Pilot") }
+        sleep(2)
+        shot("61-widget-search")
+        let found = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Pilot 100i'")).allElementsBoundByIndex.last { $0.isHittable }
+        found?.tap()
+        sleep(3)
+        shot("62-widget-gallery")
+        let place = home.buttons.matching(NSPredicate(format: "label ENDSWITH 'Add Widget'")).firstMatch
+        if place.waitForExistence(timeout: 5) { place.tap() }
+        sleep(2)
+        if home.buttons["Done"].exists { home.buttons["Done"].tap() }
+        sleep(4)
+        shot("63-widget")
+        XCTAssertTrue(home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Commercial maneuvers'")).firstMatch.waitForExistence(timeout: 10), "the widget shows the flight")
+        app.activate()
+        root("Flights")
+        showActions(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Commercial maneuvers'")).firstMatch)
+        app.buttons["Remove"].firstMatch.tap()
+        app.buttons["Remove flight"].firstMatch.tap()
+        more("Settings")
+        find(app.buttons["Siri and automatic checks"]).tap()
+        expect("Complete my FRAT")
+        shot("64-siri-help")
+    }
+
     func testYSlidersAircraftAndPreferences() throws {
         app.launch()
         open("Weight and balance")
