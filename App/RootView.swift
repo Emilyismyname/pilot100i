@@ -72,6 +72,7 @@ struct MoreView: View {
         List {
             Section {
                 NavigationLink("Aircraft") { AircraftListView().navigationTitle("Aircraft") }
+                NavigationLink("My syllabus") { SyllabusListView() }
                 NavigationLink("Personal minimums") { MinimumsView() }
                 NavigationLink("My flight hours") { ExperienceView() }
             }

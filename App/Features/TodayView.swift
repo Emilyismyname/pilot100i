@@ -102,6 +102,7 @@ struct FlightSections: View {
                 Button("Got it") { model.state[flight: flight.id]?.changes = [] }
             }
         }
+        LessonSection(flight: flight)
         if flight.isInAircraft {
             Section {
                 Button { Task { updated = await model.prepareEverything(flight.id) } } label: { Label("Update this flight", systemImage: "arrow.clockwise") }.bold().disabled(model.isRefreshing)

@@ -16,9 +16,9 @@ jobs:
         # Side by side. The sliders and the large text use what the walkthrough leaves behind, so those stay together and in this order.
         include:
           - part: flights
-            only: -only-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -only-testing:Pilot100iUITests/WalkthroughTests/testXWidget
+            only: -only-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -only-testing:Pilot100iUITests/WalkthroughTests/testBLessonBrief -only-testing:Pilot100iUITests/WalkthroughTests/testXWidget
           - part: calculators
-            only: -skip-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -skip-testing:Pilot100iUITests/WalkthroughTests/testXWidget
+            only: -skip-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -skip-testing:Pilot100iUITests/WalkthroughTests/testBLessonBrief -skip-testing:Pilot100iUITests/WalkthroughTests/testXWidget
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen

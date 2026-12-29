@@ -132,6 +132,8 @@ public struct PlannedFlight: Codable, Identifiable, Equatable, Sendable {
     public var aloftForecast: AloftForecast?
     public var history: [OutlookSnapshot] = []
     public var changes: [FlightChange] = []
+    /// Chosen by the pilot from their own syllabus.
+    public var syllabusLesson: SyllabusLink?
 
     public init(start: Date, end: Date) { (self.start, self.end) = (start, end) }
 

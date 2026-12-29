@@ -452,6 +452,90 @@ final class WalkthroughTests: XCTestCase {
     }
 
     /// Runs after that and goes on from the walkthrough's flight.
+    /// With a made-up syllabus in the layout of OU's. The real one never goes to GitHub.
+    func testBLessonBrief() throws {
+        let file = "/tmp/made-up-syllabus.pdf"
+        try madeUpSyllabus().write(to: URL(fileURLWithPath: file))
+        app.launchEnvironment["SYLLABUS_PDF"] = file
+        app.launch()
+        app.buttons["Add a flight"].tap()
+        choose("Lesson", "Commercial maneuvers")
+        choose("Flight rules", "VFR")
+        choose("Crew", "Dual")
+        app.buttons["Save"].tap()
+        find(app.buttons["Add your syllabus"]).tap()
+        app.buttons["Add a syllabus PDF"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '3 lessons found, STAGE X'")).firstMatch.waitForExistence(timeout: 20))
+        expect("MADE-UP FLYING (0000)")
+        shot("70-syllabus")
+        app.buttons["Add a syllabus PDF"].tap()
+        expect("already in the app")
+        app.alerts.buttons["OK"].tap()
+        back()
+        expect("Suggested from your last lesson")
+        shot("71-lesson-suggested")
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lesson,' OR label BEGINSWITH 'Lesson, Not'")).firstMatch).tap()
+        expect("STAGE X FLIGHT LESSON 2 SOLO-LOCAL, page 3")
+        shot("72-lesson-list")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'STAGE X FLIGHT LESSON 1'")).firstMatch.tap()
+        find(app.buttons["Lesson brief"]).tap()
+        expect("Fold a paper airplane")
+        expect("first exactly, then quickly.") // the wrapped line is put together again
+        expect("Sharp creases")
+        shot("73-brief")
+        app.swipeUp()
+        expect("within one finger's width.")
+        expect("No notes yet")
+        shot("74-brief-more")
+        find(app.buttons["See syllabus page 2"]).tap()
+        sleep(2)
+        shot("75-syllabus-page")
+        back()
+        back()
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lesson,'")).firstMatch).tap()
+        find(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'STAGE X FLIGHT LESSON 3'")).firstMatch).tap()
+        find(app.buttons["Lesson brief"]).tap()
+        expect("Runs on to the next page") // the page after it has no heading
+        _ = find(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not found under this heading'")).firstMatch)
+        expect("Not found under this heading")
+        shot("76-brief-missing")
+        app.terminate()
+        app.launch()
+        find(app.buttons["Lesson brief"]).tap()
+        expect("STAGE X FLIGHT LESSON 3") // kept after a restart
+        more("My syllabus")
+        showActions(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '3 lessons found'")).firstMatch)
+        app.buttons["Remove"].firstMatch.tap()
+        app.buttons["Remove syllabus"].firstMatch.tap()
+        root("Today")
+        find(app.buttons["Lesson brief"]).tap()
+        expect("is not in the app any more")
+        root("Flights")
+        showActions(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Commercial maneuvers'")).firstMatch)
+        app.buttons["Remove"].firstMatch.tap()
+        app.buttons["Remove flight"].firstMatch.tap()
+    }
+
+    private func madeUpSyllabus() -> Data {
+        let page = CGRect(x: 0, y: 0, width: 792, height: 612), line = String(repeating: "_", count: 60)
+        let pages: [(left: [String], right: [String])] = [
+            (["MADE-UP FLYING (0000)", "FLIGHT TRAINING SYLLABUS 2026-JAN-01"], []),
+            (["Dual  Solo  Pre  GI", "1.0  0.5", "STAGE X FLIGHT LESSON 1 DUAL-LOCAL", "LESSON OBJECTIVE:", "Fold a paper airplane and fly it across the room,", "first exactly, then quickly.", "CONTENT:", "Lesson Review", "    Sharp creases", "    Smooth throws"],
+             ["COMPLETION STANDARDS:", "The paper airplane lands on the table", "within one finger's width.", "INSTRUCTOR NOTES:", line, line]),
+            (["STAGE X FLIGHT LESSON 2 SOLO-LOCAL", "LESSON OBJECTIVE:", "Fly it alone.", "CONTENT:", "Longer throws"], ["COMPLETION STANDARDS:", "It comes back."]),
+            (["STAGE X FLIGHT LESSON 3 QUIZ", "LESSON OBJECTIVE: Tell how it was folded.", "CONTENT:", "Paper sizes"], []),
+            (["Runs on to the next page"], []),
+        ]
+        return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+            for content in pages {
+                context.beginPage()
+                for (x, lines) in [(40.0, content.left), (420.0, content.right)] {
+                    for (row, text) in lines.enumerated() { (text as NSString).draw(at: CGPoint(x: x, y: 40 + Double(row) * 18), withAttributes: [.font: UIFont.systemFont(ofSize: 11)]) }
+                }
+            }
+        }
+    }
+
     /// Puts the widget on the simulator's Home Screen.
     func testXWidget() throws {
         app.launch()

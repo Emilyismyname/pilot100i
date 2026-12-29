@@ -12,6 +12,7 @@ struct Pilot100iApp: App {
                 .environment(model)
                 .preferredColorScheme(model.state.appearance.colorScheme)
                 .tint(model.state.accent?.color)
+                .task { await model.loadSyllabi() }
                 .onChange(of: phase, initial: true) {
                     // Without a connection the old report stays, with its age.
                     guard phase == .active else { model.planReminders(); return model.updateWidget() }
@@ -36,6 +37,7 @@ final class AppModel {
     let policy = try? SchoolPolicy.bundled()
     let calendar = CalendarReader()
     var isRefreshing = false
+    var syllabi: [Syllabus] = []
     var weatherProblem: String?
     var calendarProblem: String?
     var skippedEvents = 0

@@ -171,23 +171,11 @@ private struct PaperPreview: View {
     let paper: FratPDF
 
     var body: some View {
-        PDFPage(data: FratPaper.pdf(front: paper.front, draft: paper.draft, flight: paper.flight))
+        PDFViewer(document: PDFDocument(data: FratPaper.pdf(front: paper.front, draft: paper.draft, flight: paper.flight)))
             .ignoresSafeArea(edges: .bottom)
             .navigationTitle("Both pages").navigationBarTitleDisplayMode(.inline)
             .toolbar { ShareLink(item: paper, preview: SharePreview("FRAT draft")) }
     }
-}
-
-private struct PDFPage: UIViewRepresentable {
-    let data: Data
-
-    func makeUIView(context: Context) -> PDFView {
-        let view = PDFView()
-        (view.autoScales, view.document) = (true, PDFDocument(data: data))
-        return view
-    }
-
-    func updateUIView(_ view: PDFView, context: Context) {}
 }
 
 /// Made only when shared, and never left behind as a file.
