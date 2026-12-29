@@ -472,9 +472,9 @@ final class WalkthroughTests: XCTestCase {
         expect("already in the app")
         app.alerts.buttons["OK"].tap()
         back()
-        expect("Suggested from your last lesson")
+        expect("Suggested next")
         shot("71-lesson-suggested")
-        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lesson,' OR label BEGINSWITH 'Lesson, Not'")).firstMatch).tap()
+        openLessons()
         expect("STAGE X FLIGHT LESSON 2 SOLO-LOCAL, page 3")
         shot("72-lesson-list")
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'STAGE X FLIGHT LESSON 1'")).firstMatch.tap()
@@ -492,7 +492,7 @@ final class WalkthroughTests: XCTestCase {
         shot("75-syllabus-page")
         back()
         back()
-        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lesson,'")).firstMatch).tap()
+        openLessons()
         find(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'STAGE X FLIGHT LESSON 3'")).firstMatch).tap()
         find(app.buttons["Lesson brief"]).tap()
         expect("Runs on to the next page") // the page after it has no heading
@@ -514,6 +514,10 @@ final class WalkthroughTests: XCTestCase {
         showActions(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Commercial maneuvers'")).firstMatch)
         app.buttons["Remove"].firstMatch.tap()
         app.buttons["Remove flight"].firstMatch.tap()
+    }
+
+    private func openLessons() {
+        find(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Lesson' OR label BEGINSWITH 'Lesson,'")).firstMatch).tap()
     }
 
     private func madeUpSyllabus() -> Data {
@@ -539,11 +543,13 @@ final class WalkthroughTests: XCTestCase {
     /// Puts the widget on the simulator's Home Screen.
     func testXWidget() throws {
         app.launch()
-        app.buttons["Add a flight"].tap()
-        choose("Lesson", "Commercial maneuvers")
-        choose("Flight rules", "VFR")
-        choose("Crew", "Dual")
-        app.buttons["Save"].tap()
+        if app.buttons["Add a flight"].waitForExistence(timeout: 5) { // there already if the test before stopped halfway
+            app.buttons["Add a flight"].tap()
+            choose("Lesson", "Commercial maneuvers")
+            choose("Flight rules", "VFR")
+            choose("Crew", "Dual")
+            app.buttons["Save"].tap()
+        }
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Weather from'")).firstMatch.waitForExistence(timeout: 60), "no weather")
         sleep(5)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")

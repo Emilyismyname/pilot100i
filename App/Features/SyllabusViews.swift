@@ -78,7 +78,7 @@ struct LessonSection: View {
                     Button { model.state[flight: flight.id]?.syllabusLesson = next } label: {
                         VStack(alignment: .leading) {
                             Text("Use \(next.heading)")
-                            Text("Suggested from your last lesson").font(.footnote).foregroundStyle(.secondary)
+                            Text("Suggested next").font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }
