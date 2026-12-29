@@ -10,19 +10,45 @@ jobs:
   walkthrough:
     runs-on: macos-latest # the Intel Macs need over 45 minutes for this
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Side by side. The sliders and the large text use what the walkthrough leaves behind, so those stay together and in this order.
+        include:
+          - part: flights
+            only: -only-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -only-testing:Pilot100iUITests/WalkthroughTests/testXWidget
+          - part: calculators
+            only: -skip-testing:Pilot100iUITests/WalkthroughTests/testAFlightOutlook -skip-testing:Pilot100iUITests/WalkthroughTests/testXWidget
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen
       - shell: bash
         run: |
           udid=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i -destination "id=$udid" -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -default-test-execution-time-allowance 1500 CODE_SIGN_IDENTITY=- 2>&1 | tee /tmp/full.log
+          xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i ${{ matrix.only }} -destination "id=$udid" -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -default-test-execution-time-allowance 1500 CODE_SIGN_IDENTITY=- 2>&1 | tee /tmp/full.log
       - if: always()
-        env:
-          TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots
-          grep -E 'error:|warning:|Test Case|AUDIT|\*\*' /tmp/full.log | sort -u > log.txt || true
+          grep -E 'error:|warning:|Test Case|AUDIT|\*\*' /tmp/full.log | sort -u > "log-${{ matrix.part }}.txt" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.part }}
+          path: /tmp/shots
+          retention-days: 1
+  publish:
+    needs: walkthrough
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/shots
+          merge-multiple: true
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/shots && cat log-*.txt > log.txt
           git init -q -b screenshots && git add .
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$GITHUB_SHA"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" screenshots
