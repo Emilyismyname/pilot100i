@@ -5,7 +5,7 @@ Native iPhone and iPad planning aid for flight training at OU in the Piper Pilot
 Starting a new session: read `Documentation/PROJECT_STATUS.md` first.
 
 ## Commands
-- **On the owner's iMac, use `Tools/imac.sh` first and GitHub second** (decision 61): `check` (core tests and app build, 2 minutes), `app-file` (unsigned .ipa in `/tmp/pilot100i-app-file`, 2 minutes), `shots` (screen test, pictures in `/tmp/shots`, about 32 minutes, one run at a time). `testXWidget` cannot pass there, see `Documentation/PROJECT_STATUS.md`.
+- **On the owner's iMac, use `Tools/imac.sh` first and GitHub second** (decision 61): `check` (core tests and app build, 2 minutes), `app-file` (unsigned .ipa in `/tmp/pilot100i-app-file`, 2 minutes), `shots` (screen test, pictures in `/tmp/shots`, about 30 minutes, one run at a time). It leaves out `testXWidget`, see `Documentation/PROJECT_STATUS.md`.
 - Core tests: `swift test --package-path Core`. **Blocked on the owner's PC**: Smart App Control refuses the unsigned Swift toolchain. Do not work around it. Use the iMac or CI.
 - Maths check without Swift: `python Tools/check_maths.py`
 - Distance graphs: `python -X utf8 Tools/digitize_charts.py <POH pdf> <empty work folder>` rewrites `distanceCharts` in the dataset (about a minute, Windows). Then run `check_maths.py`.

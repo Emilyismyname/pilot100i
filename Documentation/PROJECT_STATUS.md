@@ -50,8 +50,8 @@ Climb graphs are rebuilt with `python -X utf8 Tools/digitize_climb.py <POH pdf> 
 
 ## Building on the owner's iMac (since 2026-12-29)
 2017 Intel iMac, macOS 15.8.5, Xcode 26.3, iOS 26.3.1 simulator, iPhone 17 Pro. Never update macOS there without asking the owner. Everything runs through `Tools/imac.sh`.
-- **`testXWidget` fails there:** the simulator's own Home Screen (SpringBoard) crashed in both runs when the widget was added. The preview before that shows the flight correctly. Check the widget on GitHub or the real iPhone.
-- **The app sometimes does not come to rest.** On 2026-12-29, in the first run, every step on the cruise page waited 60 seconds, 20 minutes in all, until the test left the page. The second run had none of it. Same symptom as at da4eed3 on Weight and balance. Cause unknown. Look for `App animations complete notification not received` in the log.
+- **`testXWidget` is left out there:** the simulator's own Home Screen (SpringBoard) crashes when the widget is added, in Apple's animation code (`SBHRippleSimulation`). The same 4 out of 4 times, on iPhone 17 Pro and iPhone 16e, also with Reduce Motion. The preview before that shows the flight correctly. The test also covers removing a flight by swipe and the Siri help page. Both worked on 2026-12-29 but are now only covered on GitHub.
+- **The app sometimes does not come to rest.** On 2026-12-29, in the first run, every step on the cruise page waited 60 seconds, 20 minutes in all, until the test left the page. The second run had none of it. Same symptom as at da4eed3 on Weight and balance. Cause unknown: 40 more tries of typing and tapping Done did not bring it back, and no code of the app animates on that page. The app kept answering every tap. When it happens in `Tools/imac.sh shots`, `/tmp/shots/log-stall-*.txt` records what the app was doing.
 - The first run after a new simulator fails while it sets itself up. Run it again.
 
 ## Things that cost time

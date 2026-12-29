@@ -52,14 +52,21 @@ shots)
     local name=$1; shift
     # GitHub gives every part a new Mac. Here a fresh app does the same.
     xcrun simctl uninstall "$udid" com.example.pilot100i.Pilot100i
+    # Rarely the app does not come to rest and every step waits a minute. Then this records once what the app was doing.
+    (until grep -qs 'animations complete notification not received' "/tmp/shots/log-full-$name.txt"; do sleep 5; done
+      sample "$(pgrep -n -f 'Pilot100i.app/Pilot100i$')" 5 -file "/tmp/shots/log-stall-$name.txt") > /dev/null 2>&1 &
+    local watcher=$!
     xcodebuild test -project Pilot100i.xcodeproj -scheme Pilot100i "$@" -destination "id=$udid" -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 -default-test-execution-time-allowance 1500 CODE_SIGN_IDENTITY=- 2>&1 | tee "/tmp/shots/log-full-$name.txt" || failed=1
+    kill $watcher 2> /dev/null || true
     grep -E 'error:|warning:|Test Case|AUDIT|\*\*' "/tmp/shots/log-full-$name.txt" | sort -u > "/tmp/shots/log-$name.txt" || true
   }
   # The order of shots.yml. A failed part does not stop the next one.
   part flights "-only-testing:$tests/testAFlightOutlook"
-  part lesson "-only-testing:$tests/testBLessonBrief" "-only-testing:$tests/testXWidget"
+  # Without testXWidget: adding any widget crashes the simulator's own Home Screen on this Mac (SBHRippleSimulation). GitHub still runs it.
+  part lesson "-only-testing:$tests/testBLessonBrief"
   part calculators "-skip-testing:$tests/testAFlightOutlook" "-skip-testing:$tests/testBLessonBrief" "-skip-testing:$tests/testXWidget"
   echo "Pictures and logs: /tmp/shots"
+  echo "NOT TESTED HERE: the widget (testXWidget). Check it on GitHub or the real iPhone."
   exit $failed
   ;;
 

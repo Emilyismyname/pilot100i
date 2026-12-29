@@ -407,6 +407,7 @@ final class WalkthroughTests: XCTestCase {
         expect("Commercial maneuvers")
         shot("50-flights")
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Calendar connection'")).firstMatch).tap()
+        XCTAssertTrue(app.navigationBars["Calendar connection"].waitForExistence(timeout: 5), "the calendar page did not open")
         shot("51-calendar")
         root("Weather")
         shot("52-weather")
