@@ -21,4 +21,5 @@ Each graph has three stages: temperature and pressure altitude, then weight, the
 - **`SchoolPolicy`**: OU's rules and FRAT from `ou-policy.json`, each with its page.
 - **`OutlookEngine`**: fixed rules, no scores and no AI. Input: flight, weather, policy, personal minimums, the time. Output: factors with value, limit, source and status. See `AVIATION_RULES.md`.
 - **App services**: `CalendarReader` (EventKit, read only), `FlightSync` (what to download and when), `Shortcuts` (Siri). Siri and the screens share `AppModel.shared`, so neither overwrites the other.
+- **Siri, automatic check, widget**: `Spoken.swift` in the core makes every sentence and the widget's list of moments, so they are tested. `Shared/` belongs to the app and the widget. The widget reads one small file without anything from the risk form.
 - **Performance**: `AppState.prepare` puts a scheduled flight into the existing calculators. Their formulas did not change.

@@ -11,6 +11,8 @@ Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`.
 
 - **Fewer blank lines on the sheet (2026-12-27, branch `feature/fewer-blanks`, not merged yet, app file built from 66c283f and in the owner's vault):** decisions 52 to 54. Asked for by the owner after using the app on their iPhone. State of testing: `VALIDATION_REPORT.md`.
 
+- **Siri and widget (2026-12-28, branch `feature/siri`, on top of `feature/fewer-blanks`, not merged yet):** decisions 55 to 57. State of testing: `VALIDATION_REPORT.md`.
+
 ### Next action
 The High items in `TASK_BACKLOG.md`. All of them need the owner, an instructor or a real iPhone.
 

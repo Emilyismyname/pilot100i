@@ -53,9 +53,9 @@ public enum Distance {
     }
 
     /// Follows the graph's three sections. Between two printed lines the distance is shared out in proportion.
-    /// Below the lowest altitude or weight, or above the strongest headwind, the real distance is shorter than at the
-    /// graph's edge, so the edge is used and labelled (decision 15). The same goes for a landing shown to be no longer than the bottom
-    /// of the distance scale (decision 16), and for a takeoff below the lowest printed line, which shows the most it can be (decision 52).
+    /// Below the lowest altitude, weight or temperature, or above the strongest headwind, the real distance is shorter than at the
+    /// graph's edge, so the edge is used and labelled (decisions 15 and 58). The same goes for a distance shown to be no longer than the bottom
+    /// of the scale (decision 16), and for one below the lowest printed line, which shows the most it can be (decisions 52 and 58).
     /// Anything else off the graph is refused.
     public static func evaluate(
         _ dataset: AircraftDataset, _ phase: AircraftDataset.Phase, flapsDeg: Int, over50Ft: Bool,
@@ -75,16 +75,27 @@ public enum Distance {
         let headwind = headwindKt > chart.headwindMaxKt ? edge(chart.headwindMaxKt, headwindKt, "kt", "headwind") : headwindKt
 
         let lines = chart.altitudes.map { AircraftDataset.AltitudeLine(pressureAltitudeFt: $0.pressureAltitudeFt, oatC: $0.oatC, values: $0.ft) }
-        let atMaxWeight = try readAltitudeLines(lines, pressureAltitudeFt: altitude, oatC: oatC)
+        var temperature = oatC
+        // Above the graph's top altitude there is no line to find the coldest temperature on. The reading below refuses it.
+        if oatC.isFinite, let line = lines.last(where: { $0.pressureAltitudeFt <= altitude }), let start = line.oatC.first {
+            let next = lines.first { $0.pressureAltitudeFt >= altitude } ?? line
+            // Colder than either line begins, at the same distance from the standard temperature.
+            let coldest = max(start - (altitude - line.pressureAltitudeFt) / 500, next.oatC[0] - (altitude - next.pressureAltitudeFt) / 500)
+            if oatC < coldest - 1e-6 {
+                temperature = coldest
+                edges.append(String(format: "Graph stops at %.1f °C for this altitude. Value shown is for %.1f °C, not your %.1f °C.", coldest, coldest, oatC))
+            }
+        }
+        let atMaxWeight = try readAltitudeLines(lines, pressureAltitudeFt: altitude, oatC: temperature)
         let noWind = try adjust(chart, Reading(ft: atMaxWeight), forWeight: weight)
         var distance = try adjust(chart, noWind, forHeadwind: headwind)
         if distance.ft <= chart.minFt {
             distance = Reading(ft: chart.minFt, isAtMost: true)
             edges.append("\(Int(chart.minFt).formatted()) ft or less. The graph stops here.")
-        } else if phase == .takeoff, distance.isAtMost, distance.ft <= chart.maxFt {
+        } else if distance.isAtMost, distance.ft <= chart.maxFt {
             distance.ft.round(.up)
             edges.append("\(Int(distance.ft).formatted()) ft or less. The graph has no line for shorter distances.")
-        } else if distance.isAtMost || distance.ft > chart.maxFt {
+        } else if distance.ft > chart.maxFt {
             throw offChart(chart, headwind == 0 ? "weight" : "wind")
         }
 

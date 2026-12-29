@@ -12,11 +12,11 @@
 
 ## Medium
 - Forecast freezing level and icing for instrument flights
+- Siri: "Finish my flight" with hours and currency, and sending the sheet to the instructor
 - Changing all weeks of a repeated flight at once
 - Offline package and a briefing to print or share
 - Lesson and checkride preparation per lesson
 - Currency and hours
-- Home Screen widget
 
 ## Optional
 - What-if sliders for ceiling and wind

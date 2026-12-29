@@ -12,7 +12,7 @@ Sources: developer.flightschedulepro.com/templates/documentation.html, flightsch
 | Way | State |
 |---|---|
 | By hand | Built |
-| Siri and the Shortcuts app: "Schedule a flight in Pilot 100i", "Next flight in Pilot 100i", "Prepare my next flight in Pilot 100i", "FRAT progress in Pilot 100i" | Built. **Never spoken to on a real iPhone** |
+| Siri and the Shortcuts app: "Schedule a flight in Pilot 100i", "Next flight in Pilot 100i", "Prepare my next flight in Pilot 100i", "FRAT progress in Pilot 100i", "Complete my FRAT", "Check my next flight in Pilot 100i", "Takeoff numbers in Pilot 100i", "Change my aircraft in Pilot 100i", "Change my fuel in Pilot 100i" | Built. **Never spoken to on a real iPhone** |
 | Calendar: Flight Schedule Pro to Google Calendar to iPhone Calendar to the app | Built and tested with made-up events. **What Flight Schedule Pro really writes in an event is unknown**, and so are its delay and what it does with a canceled reservation. One real event would settle the first |
 
 A flight given to Siri and the same one from the calendar (start within 15 minutes) become one.
@@ -27,8 +27,8 @@ The free government tables were switched off in 2026 with the model behind them 
 | Feature | Possible |
 |---|---|
 | Calendar reading, Shortcuts | Yes |
-| Widgets with shared data (App Groups) | Yes by Apple's table, not tried with AltStore |
-| Local notifications | Yes, built. The device shows them by itself at set times. The app cannot watch the weather while it is closed |
+| Widgets with shared data (App Groups) | Yes by Apple's table. Built. AltStore's code gives the app and the widget a shared group when the file asks for one, which `app-file.yml` takes care of. **Not tried on a real iPhone.** The widget needs a second App ID of the free account's ten |
+| Local notifications | Yes, built. The device shows them by itself at set times. The app cannot watch the weather by itself while it is closed. An automation in the Shortcuts app can run "Check my next flight" at set times |
 | iCloud sync, push notifications, WeatherKit | No, needs the paid program |
 
 From Apple's table of supported capabilities for iOS, column for a free account, read 2026-12-23.

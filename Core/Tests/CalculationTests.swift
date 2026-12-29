@@ -160,7 +160,8 @@ final class DistanceTests: XCTestCase {
         }
         refused(8_001, 0, 2_400, 0)
         refused(0, 51, 2_400, 0)
-        refused(0, -1, 2_400, 0)
+        refused(0, -.infinity, 2_400, 0)
+        refused(8_001, -40, 2_400, 0)
         refused(0, 15, 2_551, 0)
         refused(0, 15, 2_400, -5.1)
         refused(-500, 51, 2_400, 0) // being below sea level does not excuse too much heat, weight or tailwind
@@ -225,10 +226,39 @@ final class DistanceTests: XCTestCase {
         let roll = try landing(false, 0, 0, 2_000, 15)
         XCTAssertEqual(roll.distanceFt, 600)
         XCTAssertEqual(roll.trace.warnings, ["600 ft or less. The graph stops here."])
-        // Below the lowest printed line but not shown to be under 1,200 ft: still no number.
-        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, 3))
-        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, -3))
-        XCTAssertThrowsError(try landing(true, 0, 0, 2_050, 0))
+        // Below the lowest printed line but not shown to be under 1,200 ft: the most it can be. Worked out by a second program from the same lines.
+        for (wind, most) in [(3.0, 1_243.0), (0, 1_254), (-3, 1_434)] {
+            let result = try landing(true, 0, 0, 2_050, wind)
+            XCTAssertEqual(result.distanceFt, most, accuracy: 1)
+            XCTAssertEqual(result.trace.warnings, ["\(Int(result.distanceFt).formatted()) ft or less. The graph has no line for shorter distances."])
+        }
+    }
+
+    func testColderThanTheGraphShowsItsColdestLine() throws {
+        func takeoff(_ altitude: Double, _ oat: Double) throws -> DistanceResult {
+            try Distance.evaluate(dataset, .takeoff, flapsDeg: 0, over50Ft: true, pressureAltitudeFt: altitude, oatC: oat, weightLb: 2_550, headwindKt: 0)
+        }
+        // The coldest points of Fig. 5-7: 1,719 ft at sea level and 0 °C, 1,951 ft at 2,000 ft and -4 °C. Halfway is 1,835 ft at -2 °C.
+        let cold = try takeoff(1_000, -20)
+        XCTAssertEqual(cold.distanceFt, 1_835, accuracy: 1)
+        XCTAssertEqual(cold.trace.category, .graphEdge)
+        XCTAssertEqual(cold.trace.warnings, ["Graph stops at -2.0 °C for this altitude. Value shown is for -2.0 °C, not your -20.0 °C."])
+        XCTAssertEqual(try takeoff(1_000, -2).trace.category, .interpolated)
+        // No blank is left for any training weight, wind and temperature at Norman, and colder is never shown longer.
+        for chart in dataset.distanceCharts {
+            for altitude in stride(from: 500.0, through: 2_000, by: 500) {
+                for weight in stride(from: 1_950.0, through: 2_550, by: 100) {
+                    for wind in [-4.0, 0, 8, 20] {
+                        var last = 0.0
+                        for oat in stride(from: -25.0, through: 40, by: 5) {
+                            let result = try Distance.evaluate(dataset, chart.phase, flapsDeg: chart.flapsDeg, over50Ft: chart.over50Ft, pressureAltitudeFt: altitude, oatC: oat, weightLb: weight, headwindKt: wind)
+                            XCTAssertGreaterThanOrEqual(result.distanceFt, last, "\(chart.source.item) \(altitude) \(oat) \(weight) \(wind)")
+                            last = result.distanceFt - 1 // "or less" is rounded up to a whole foot
+                        }
+                    }
+                }
+            }
+        }
     }
 
     func testUsesThePlannedFlight() throws {

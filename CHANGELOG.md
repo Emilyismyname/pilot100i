@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- "Hey Siri, complete my FRAT" opens the app, gets the newest weather, asks what only you can answer one question after the other, lets you confirm the rest at once and shows the result with what the front of the sheet still needs. The same button is on Today.
+- "Check my next flight" works with the app closed. In a Shortcuts automation it checks the weather at the times you choose and shows a notification with the outlook and what changed.
+- Siri reads out takeoff and landing numbers with every warning, and changes the aircraft or the fuel of your next flight after you say yes.
+- Takeoff and landing are no longer blank on cold days or for light landings. They show the edge of the POH graph with a label. The real distance is shorter.
+- Home Screen widget with your next flight and its outlook. It turns gray when the weather gets old.
 - Takeoff in cool weather at light weights shows "... ft or less" from the lowest line of the POH graph instead of a blank.
 - On the day of the flight, takeoff, landing and altitudes use the newest report's altimeter setting until there is one for the time of the flight. A label with the time of the report goes with it, also on paper.
 - Winds and temperatures aloft at 3,000, 6,000 and 9,000 ft are filled in from a computer forecast by Open-Meteo, labelled. What you type from your briefing replaces them.
