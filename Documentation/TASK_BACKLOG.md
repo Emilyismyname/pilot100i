@@ -15,7 +15,7 @@
 - Siri: "Finish my flight" with hours and currency, and sending the sheet to the instructor
 - Changing all weeks of a repeated flight at once
 - Offline package and a briefing to print or share
-- Lesson and checkride preparation per lesson
+- Checkride preparation
 - Currency and hours
 
 ## Optional

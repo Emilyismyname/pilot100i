@@ -10,6 +10,7 @@ None of these files is in the repository (copyright). The first two are in the o
 | OU Risk Management and Weight & Balance form, `risk-management-and-weight-balance.pdf` | On the site since 2025-11-06, FRAT of 15-Oct-2025 | 2 | `b4623549d4bc13bfa14823dc86617aab8d5a2d65ccfc499268cbc9d73912bc89` | The sheet to copy to paper, FRAT |
 | OU Approved Cross Country Destination List, `approved-cross-country-and-fuel-list-destinations-2025.pdf` | 1/3/2025 | 1 | `775876b4bdb14d3d8d69667826e609040a13f770f5f11672faa9a4da66743f59` | 84 airports with fuel |
 | Aircraft weights from Flight Schedule Pro | 2026-12-22 | | | `ou-fleet.json` |
+| AVIA 4552 Commercial Flying, syllabus of 2026-AUG-17, on OU's student page. The file there named REV4 is older (2025-AUG-15) | read 2026-12-28 to learn the layout | | | Not in the repository. The pilot adds their own copy to the app |
 | `ifh.pdf`, `ac 90-107.pdf`, `Instrument Ground Syllabus.pdf` | not checked | | | Not used yet |
 
 In both OU documents the PDF page equals the printed page. The newer Procedures win where the two disagree.

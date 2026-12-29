@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Lesson brief: add your syllabus as a PDF once, choose its lesson for each flight, and read objective, content, completion standards and your last debrief in one place. Only the syllabus's own words, with the page itself one tap away. What is not there is said to be missing.
 - "Hey Siri, complete my FRAT" opens the app, gets the newest weather, asks what only you can answer one question after the other, lets you confirm the rest at once and shows the result with what the front of the sheet still needs. The same button is on Today.
 - "Check my next flight" works with the app closed. In a Shortcuts automation it checks the weather at the times you choose and shows a notification with the outlook and what changed.
 - Siri reads out takeoff and landing numbers with every warning, and changes the aircraft or the fuel of your next flight after you say yes.

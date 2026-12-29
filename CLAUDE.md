@@ -24,7 +24,7 @@ Starting a new session: read `Documentation/PROJECT_STATUS.md` first.
 - OU's rules live in `Core/Sources/Resources/ou-policy.json` with document, item and page. Never invent, soften or guess one. A row of the FRAT with no box for a value gets no suggestion.
 - In the Flight Outlook missing or old data is never favorable, a known violation is never averaged away, and nothing says "go". App-own cautions are labelled as such.
 - 17 kt crosswind is demonstrated, not a limit in the POH. OU makes it one (decision 38). Green never means a flight is safe.
-- Do not commit the POH, the OU documents or images of their pages (copyright). Local copies go in `References/`, which Git ignores.
+- Do not commit the POH, the OU documents or images of their pages (copyright). The same goes for any syllabus, its text included, also in tests and pictures (decision 59). Local copies go in `References/`, which Git ignores.
 
 ## Layout
 - `Core/`: Swift package `PerformanceCore`. All maths, data, state and saving. No UI imports.

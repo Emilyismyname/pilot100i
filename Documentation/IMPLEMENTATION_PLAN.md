@@ -55,7 +55,7 @@ The owner's master prompt of 2026-12-23. Order: first the whole path from a rese
 | 2 | Reminders, better times nearby | Simulator, reminders never seen to arrive |
 | 2b | Weather along the route | Planned |
 | 3 | Instrument depth: freezing level, icing, winds aloft, approach minimums entered by hand | Planned |
-| 4 | Lesson and checkride preparation, debrief, currency | Debrief note done, rest planned |
+| 4 | Lesson and checkride preparation, debrief, currency | Debrief note and lesson brief from the pilot's own syllabus done, rest planned |
 | 5 | Siri: complete the FRAT, automatic check, numbers, aircraft and fuel. Widget | Simulator, Siri itself never spoken to |
 | 5b | Briefing to share, offline package | Planned |
 | Blocked | iCloud sync, push, NOTAMs, direct Flight Schedule Pro | See `INTEGRATION_STATUS.md` |

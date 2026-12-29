@@ -13,6 +13,8 @@ Built 2026-12-23 and 24. What is tested and what is not: `VALIDATION_REPORT.md`.
 
 - **Siri and widget (2026-12-28, branch `feature/siri`, on top of `feature/fewer-blanks`, not merged yet):** decisions 55 to 57. State of testing: `VALIDATION_REPORT.md`.
 
+- **Lesson brief (2026-12-28, same branch):** decisions 59 and 60. Code: `Core/Sources/Models/Syllabus.swift`, `App/Services/SyllabusFiles.swift`, `App/Features/SyllabusViews.swift`. OU's real syllabus was only split up on the PC with another PDF reader (all 26 lessons found), never by the app itself.
+
 ### Next action
 The High items in `TASK_BACKLOG.md`. All of them need the owner, an instructor or a real iPhone.
 

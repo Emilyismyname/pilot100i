@@ -60,6 +60,8 @@
 | 56 | The outlook may stand in a notification and on the Home Screen, answers and score never. Siri reads numbers only together with their warnings, and changes an aircraft or fuel only after a yes | Owner's choice of features, 2026-12-28. The limits are Claude's, in line with 36, 37 and 49 |
 | 57 | Automatic checks run through the owner's own automation in Apple's Shortcuts app | The only free way to look at the weather at set times while the app is closed |
 | 58 | Takeoff and landing colder than the graph use its coldest temperature, labelled. A landing below the lowest printed line shows the most it can be, like a takeoff (replaces the refusal in 16 and 52) | Owner's decision, 2026-12-28. Every line of the six graphs gets shorter when colder and none cross, so the real distance cannot be longer. Before, all distances were blank below about -2 °C at Norman |
+| 59 | The syllabus is the pilot's own PDF, read on the device each time and never saved as text, sent or put in the repository. Only its own words are shown, and missing parts are named | Owner's rules, 2026-12-28. Tests and pictures use a made-up syllabus |
+| 60 | The next lesson is suggested after a completed flight, the same one again after any other outcome. The pilot always chooses | Owner's request, 2026-12-28. The second half is Claude's |
 
 Decisions 22 to 32 were made by Claude on 2026-12-23. The owner had asked it to finish the roadmap on its own judgment, and can change any of them. Decisions 35 to 51 were also made by Claude, from the owner's prompts of 2026-12-23 and 24.
 
